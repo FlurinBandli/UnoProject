@@ -86,9 +86,9 @@ Das Projekt ist in folgende Phasen unterteilt:
 ## Team
 
 -   **Projektleitung:** Andy Nguyen
--   **Backend:** Jonathan Furrer, Flavio Yesildag, Matteo Piatti, Artjan Illi
--   **Frontend:** Flurin Bandli, Matteo Piatti
--   **IMD:** Anastasia Calia, Eric Novotny, Pascale Heijdemann, Nataschja van Zanten
+-   **Backend:** Jonathan Furrer, Flavio Yesildag
+-   **Frontend:** Flurin Bandli
+-   **IMD:** Anastasia Calia, Eric Novotny
 
 ## Deployment
 
