@@ -15,9 +15,12 @@ return new class extends Migration
     {
         Schema::create('cards', function (Blueprint $table) {
             $table->id();
-            $table->integer("action");
-            $table->integer("image");
-            $table->integer("color");
+            $table->unsignedBigInteger("action_id");
+            $table->foreign('action_id')->references('id')->on('actions');
+            $table->unsignedBigInteger("image_id");
+            $table->foreign('image_id')->references('id')->on('pictures');
+            $table->unsignedBigInteger("color_id");
+            $table->foreign('color_id')->references('id')->on('colors');
         });
     }
 

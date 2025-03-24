@@ -16,7 +16,8 @@ return new class extends Migration
         Schema::create('games', function (Blueprint $table) {
             $table->id();
             $table->integer("game_code");
-            $table->integer("host");
+            $table->unsignedBigInteger('host_id');
+            $table->foreign('host_id')->references('id')->on('users');
         });
     }
 
