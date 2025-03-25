@@ -21,6 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'games_played',
+        'games_won',
     ];
 
     /**
