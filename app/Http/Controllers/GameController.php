@@ -3,21 +3,39 @@
 namespace App\Http\Controllers;
 
 use App\Models\Card;
+use App\Models\User;
+use Illuminate\Http\Request;
 
 class GameController extends Controller{
-    // filled with dummies for testing
-    public $players= ['player1', 'player2', 'player3', 'player4'];
+    public $players= [];
+    public $hands= [];
     public $currentPlayer;
+    public $currentPlayerIndex = 0;
     public $currentTurn= 0;
-    // true = clockwise, false = counter-clockwise
-    public $direction= true;
+    public $direction= true;  // true = clockwise, false = counter-clockwise
     public $topCard;
     public $currentPenalty = 0;
     public $isGameOver = false;
 
+    public function __construct(){
+        $this->players = User::limit(4)->get();
+        $this->topCard = $this->drawCard();
+        foreach($this->players as $player) {
+        $this->hands[$player->id] = $this->drawStartingHand();
+        }
+
+    }
 
     public function drawCard(){
         return Card::inRandomOrder()->first();
+    }
+
+    public function drawStartingHand() {
+        $hand = [];
+        for ($i=0; $i<7; $i++) {
+            $hand[] = $this->drawCard();
+        }
+        return $hand;
     }
 
     public function startGame() {
@@ -25,7 +43,7 @@ class GameController extends Controller{
         $this->currentPlayer = $this->players[$startPlayer];
         $this->direction = true;
 
-        return response()->json(['currentPlayer' => $this->currentPlayer, 'direction' => $this->direction]);
+        return response()->json(['currentPlayer' => $this->currentPlayer, 'direction' => $this->direction, 'topCard' => $this->topCard]);
     }
 
     public function startTurn(){
@@ -33,28 +51,73 @@ class GameController extends Controller{
         $this->currentTurn++;
     }
 
-    public function dealCards(){}
+    public function dealCards(){
+        foreach ($this->players as $player) {
+            $player->hand = $this->hands[$player->id];
+        }
+    }
+    public function setDirection($card){
+        if ($card->action == 'reverse') {
+            $this->direction = !$this->direction;
+        }
+    }
 
-    public function checkValidInput(){}
+    public function checkValidInput(){
+        foreach ($this->hands[$this->currentPlayer->id] as $card) {
+            if ($card->action == $this->topCard->action) {
+                return true;
+            }
+            else {
+                return false;
+            }
+        }
+    }
 
-    public function drawCardIfNoValidInput(){}
+    public function drawCardIfNoValidInput(){
+        if (!$this->checkValidInput()){
+            $this->hands[$this->currentPlayer->id][] = $this->drawCard();
+        }
+    }
 
-    public function setDirection(){}
+    public function checkUnoCall(){
+        if (count($this->hands[$this->currentPlayer->id]) == 1) {
+            return true;
+        }
+        else {
+            return false;
+        }
 
-    public function checkUnoCall(){}
+    }
 
     public function applyPenalty(){}
 
-    public function checkWinner(){}
+    public function checkWinner(){
+        foreach ($this->players as $player) {
+            if (count($this->hands[$player->id]) == 0) {
+                $this->isGameOver = true;
+                return $player;
+            }
+        }
+        return null;
+    }
 
     public function getGameState(){}
 
     public function endTurn(){}
 
-    public function nextPlayer(){}
+    public function nextPlayer(){
+        if ($this->direction){
+            $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
+        } else {
+            $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
+        }
+        return $this->players[$this->currentPlayerIndex];
+    }
 
     public function applyHouseRules(){}
 
-    public function endGame(){}
+    public function endGame(){
+
+    }
 
 }
