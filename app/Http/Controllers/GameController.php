@@ -17,6 +17,8 @@ class GameController extends Controller{
     public $currentPenalty = 0;
     public $isGameOver = false;
 
+
+
     public function __construct(){
         $this->players = User::limit(4)->get();
         $this->topCard = $this->drawCard();
@@ -47,7 +49,7 @@ class GameController extends Controller{
     }
 
     public function startTurn(){
-        $this->currentPlayer = $this->nextPlayer();
+        $this->currentPlayer = $this->endTurn();
         $this->currentTurn++;
     }
 
@@ -80,16 +82,15 @@ class GameController extends Controller{
     }
 
     public function checkUnoCall(){
-        if (count($this->hands[$this->currentPlayer->id]) == 1) {
-            return true;
-        }
-        else {
-            return false;
-        }
+        return (count($this->hands[$this->currentPlayer->id]) == 1);
 
     }
 
-    public function applyPenalty(){}
+    public function applyPenalty(){
+        for ($i = 0; $i < 2; $i++) {
+            $this->hands[$this->currentPlayer->id] [] = $this->drawCard();
+        }
+    }
 
     public function checkWinner(){
         foreach ($this->players as $player) {
@@ -101,9 +102,25 @@ class GameController extends Controller{
         return null;
     }
 
-    public function getGameState(){}
+    public function getGameState(){
+        return response()->json([
+            'players' =>$this->players,
+            'currentPlayer' => $this->currentPlayer,
+            'direction' => $this->direction,
+            'topCard' => $this->topCard,
+            'gameOver' => $this->isGameOver,
+        ]);
+    }
 
-    public function endTurn(){}
+    public function endTurn(){
+        if ($this->checkWinner()){
+            $this->isGameOver = true;
+            return $this->endGame();
+        }
+        else {
+            return $this->nextPlayer();
+        }
+    }
 
     public function nextPlayer(){
         if ($this->direction){
@@ -114,10 +131,17 @@ class GameController extends Controller{
         return $this->players[$this->currentPlayerIndex];
     }
 
-    public function applyHouseRules(){}
+    public function applyHouseRules($rules){
+        foreach ($rules as $rule){
+            // input game rules
+        }
+    }
 
     public function endGame(){
-
+        $winner = $this->checkWinner();
+        if ($winner) {
+            return response()->json(['message' => 'Game Over', 'winner' => $winner]);
+        }
     }
 
 }
