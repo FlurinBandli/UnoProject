@@ -20,11 +20,9 @@ class GameController extends Controller{
     // Konstruktor, der die Spieler und die oberste Karte initialisiert
     public function __construct(){
         $this->players = User::limit(4)->get();
-        $this->topCard = $this->drawCard();
-        foreach($this->players as $player) {
-        $this->hands[$player->id] = $this->drawStartingHand();
+        $this->drawStartingHand();
         }
-    }
+
 
     // zufälligen Spieler auswählen, der das Spiel beginnt und die Richtung festlegen
     public function startGame() {
@@ -36,7 +34,7 @@ class GameController extends Controller{
         }
 
     // Speichert alle Karten der Spieler in der Datenbank
-    public function dealCards(){
+    public function storePlayerCards(){
         foreach ($this->players as $player) {
             $player->update([
                 'hand' => json_encode ($this->hands[$player->id])
@@ -78,12 +76,16 @@ class GameController extends Controller{
     }
 
     // solange Karten ziehen, bis es sieben Karten sind
+    // Getestet: Gibt 7 Karten und 1 topCard aus. Funktioniert nur bis max 8 Spieler momentan
     public function drawStartingHand() {
-        $hand = [];
-        for ($i=0; $i<7; $i++) {
-            $hand[] = $this->drawCard();
+
+        $cards = Card::inRandomOrder()->take(count($this->players) * 7 + 1)->get();
+
+        foreach ($this->players as $player) {
+            $this->hands[$player->id] = $cards->pop(7);
         }
-        return $hand;
+
+        $this->topCard = $cards->pop();
     }
 
     // Wenn Uno reverse gespielt wird, die Richtung ändern
@@ -152,4 +154,22 @@ class GameController extends Controller{
             'gameOver' => $this->isGameOver,
         ]);
     }
+
+    //Testmethoden
+    public function testDrawStartingHand()
+{
+
+    $this->players = User::limit(4)->get();
+    $this->drawStartingHand();
+
+    $handsOutput = [];
+    foreach ($this->players as $player) {
+        $handsOutput[$player->id] = $this->hands[$player->id];
+    }
+
+    return response()->json([
+        'topCard' => $this->topCard,
+        'hands' => $handsOutput
+    ]);
+}
 }
