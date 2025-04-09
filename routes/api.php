@@ -21,3 +21,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 // Test Routes
 Route::post('/game/draw-starting-hand', [GameController::class, 'testDrawStartingHand']);
+Route::post('/game/start-game', [GameController::class, 'testStartGame']);
+Route::post('game/next-player', [GameController::class, 'testNextPlayer']);
+Route::post('game/end-turn', [GameController::class, 'testEndTurn']);
+Route::post('game/draw-card', [GameController::class, 'testDrawCard']);

@@ -23,14 +23,16 @@ class GameController extends Controller{
         $this->drawStartingHand();
         }
 
-
     // zufälligen Spieler auswählen, der das Spiel beginnt und die Richtung festlegen
     public function startGame() {
-        $startPlayer = array_rand($this->players);
-        $this->currentPlayer = $this->players[$startPlayer];
+        $this->currentPlayer = $this->players->random();
         $this->direction = true;
 
-        return response()->json(['currentPlayer' => $this->currentPlayer, 'direction' => $this->direction, 'topCard' => $this->topCard]);
+        return response()->json([
+            'currentPlayer' => $this->currentPlayer,
+            'direction' => $this->direction,
+            'topCard' => $this->topCard
+            ]);
         }
 
     // Speichert alle Karten der Spieler in der Datenbank
@@ -154,22 +156,4 @@ class GameController extends Controller{
             'gameOver' => $this->isGameOver,
         ]);
     }
-
-    //Testmethoden
-    public function testDrawStartingHand()
-{
-
-    $this->players = User::limit(4)->get();
-    $this->drawStartingHand();
-
-    $handsOutput = [];
-    foreach ($this->players as $player) {
-        $handsOutput[$player->id] = $this->hands[$player->id];
-    }
-
-    return response()->json([
-        'topCard' => $this->topCard,
-        'hands' => $handsOutput
-    ]);
-}
 }
