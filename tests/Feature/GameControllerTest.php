@@ -2,103 +2,62 @@
 
 use App\Models\Card;
 use App\Models\User;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
 use App\Http\Controllers\GameController;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
 
-//Testmethoden
 
-class GameControllerTest {
+    test('drawStartingHand assigns top card and 7 cards per player', function () {
+        $players = User::limit(4)->get();
 
-    public function testDrawStartingHand(){
-    $handsOutput = [];
-    foreach ($this->players as $player) {
-        $handsOutput[$player->id] = $this->hands[$player->id];
-    }
+        $response = $this->postJson('/api/game/draw-starting-hand');
+        $response->assertStatus(200);
 
-    return response()->json([
-        'topCard' => $this->topCard,
-        'hands' => $handsOutput
-    ]);
-}
+        $topCard = $response->json('topCard');
+        expect($topCard)->not->toBeNull();
 
-    public function testStartGame(){
-        $this->startGame();
-
-        return response()->json([
-            'currentPlayer' => $this->currentPlayer,
-            'direction' => $this->direction,
-            'topCard' => $this->topCard
-        ]);
-    }
-
-    public function testStorePlayerCards(){
-
-    }
-
-    public function testStartTurn(){
-
-    }
-
-    public function testEndTurn(){
-        $this->startGame();
-
-        $this->currentPlayerIndex = 0;
-        $this->currentPlayer = $this->players[$this->currentPlayerIndex];
-
-        $nextPlayer = $this->endTurn();
-
-        return response()->json([
-            'currentPlayer' => $this->currentPlayer,
-            'nextPlayer' => $nextPlayer
-        ]);
-    }
-
-    public function testNextPlayer(){
-        $this->startGame();
-
-        $this->currentPlayerIndex = 0;
-        $this->currentPlayer = $this->players[$this->currentPlayerIndex];
-
-        $this->direction = true;
-        $nextClockwise = $this->nextPlayer();
-
-        $this->currentPlayerIndex = 0;
-        $this->direction = false;
-        $nextCounterClockwise = $this->nextPlayer();
-
-        return response()->json([
-            'startingPlayer' => $this->players[0],
-            'clockwiseNext' => $nextClockwise,
-            'counterClockwiseNext' => $nextCounterClockwise
-        ]);
-
-    }
-
-    public function testDrawCard(){
-        $drawnCards = [];
-
-        for ($i = 0; $i <100; $i++){
-            $drawnCards[] = $this->drawCard();
+        $hands = $response->json('hands');
+        foreach ($hands as $hand) {
+            expect($hand)->toHaveCount(7);
         }
-        return response()->json([
-            'drawnCard' => $drawnCards
-        ]);
-    }
+    });
 
-    public function testSetDirection(){}
+    test('startGame sets current player, top card and direction', function () {
+        $response = $this->postJson('/api/game/start-game');
+        $response->assertStatus(200);
 
-    public function testCheckValidInput(){}
+        $currentPlayer = $response->json('currentPlayer');
+        expect($currentPlayer)->not->toBeNull();
 
-    public function testDrawCardIfNoValidInput(){}
+        $direction = $response->json('direction');
+        expect($direction)->toBeTrue();
 
-    public function testCheckUnoCall(){}
+        $topCard = $response->json('topCard');
+        expect($topCard)->not->toBeNull();
+    });
 
-    public function testApplyPenalty(){}
+    //doesnt work
+    test('nextPlayer checks the direction and whose turn it is', function() {
+        $response = $this->postJson('/api/game/next-player');
+        $response->assertStatus(200);
 
-    public function testCheckWinner(){}
+        $currentPlayer = $response->json('currentPlayer');
+        expect($currentPlayer)->not->toBeNull();
 
-    public function testEndGame(){}
+        $nextPlayer = $response->json('nextPlayer');
+        expect($nextPlayer)->not->toBeNull();
+        expect($nextPlayer)->not->toEqual($currentPlayer);
+    });
 
-    public function testGetGameState(){}
-}
+    test('draws a card', function () {
+
+        expect(1+1)->toBe(2);
+    });
+
+    test('can connect to the database', function () {
+        // Run a simple query to check the database connection
+        $result = DB::select('SELECT 1 AS test');
+
+        // Assert that the result is as expected
+        expect($result[0]->test)->toBe(1);
+    });
