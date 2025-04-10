@@ -82,12 +82,11 @@ class GameController extends Controller{
     public function drawStartingHand() {
 
         $cards = Card::inRandomOrder()->take(count($this->players) * 7 + 1)->get();
+        $this->topCard = $cards->pop();
 
         foreach ($this->players as $player) {
             $this->hands[$player->id] = $cards->pop(7);
         }
-
-        $this->topCard = $cards->pop();
     }
 
     // Wenn Uno reverse gespielt wird, die Richtung ändern
