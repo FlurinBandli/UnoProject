@@ -3,14 +3,13 @@
 use App\Models\Card;
 use App\Models\User;
 use App\Http\Controllers\GameController;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 
     test('drawStartingHand assigns top card and 7 cards per player', function () {
         $players = User::limit(4)->get();
 
-        $response = $this->postJson('/api/game/draw-starting-hand');
+        $response = $this->postJson('/api/game/test-draw-starting-hand');
         $response->assertStatus(200);
 
         $topCard = $response->json('topCard');
@@ -36,9 +35,29 @@ use Tests\TestCase;
         expect($topCard)->not->toBeNull();
     });
 
-    //doesnt work
     test('nextPlayer checks the direction and whose turn it is', function() {
-        $response = $this->postJson('/api/game/next-player');
+        $response = $this->postJson('/api/game/test-next-player');
+        $response->assertStatus(200);
+
+        $startingPlayer = $response->json('startingPlayer');
+        expect($startingPlayer)->not->toBeNull();
+
+        $clockwiseNext = $response->json('clockwiseNext');
+        expect($clockwiseNext)->not->toBeNull();
+        expect($clockwiseNext)->not->toEqual($startingPlayer);
+    });
+
+    test('draws a card', function () {
+
+        $response = $this->postJson('/api/game/test-draw-card');
+        $response->assertStatus(200);
+
+        $drawnCard = $response->json('drawnCard');
+        expect($drawnCard)->not->toBeNull();
+    });
+
+    test('endTurn sets the next player and increments the turn', function () {
+        $response = $this->postJson('/api/game/test-end-turn');
         $response->assertStatus(200);
 
         $currentPlayer = $response->json('currentPlayer');
@@ -49,15 +68,30 @@ use Tests\TestCase;
         expect($nextPlayer)->not->toEqual($currentPlayer);
     });
 
-    test('draws a card', function () {
+    test('get game state', function () {
+        $response = $this->getJson('/api/game/state');
+        $response->assertStatus(200);
 
-        expect(1+1)->toBe(2);
+        $gameState = $response->json();
+        expect($gameState)->toHaveKey('topCard');
+        expect($gameState)->toHaveKey('direction');
+        expect($gameState)->toHaveKey('players');
+        expect($gameState)->toHaveKey('currentPlayer');
     });
 
-    test('can connect to the database', function () {
-        // Run a simple query to check the database connection
-        $result = DB::select('SELECT 1 AS test');
+    test('cannot draw if it is not your turn', function () {
+        $this->postJson('/api/game/test-start-game');
 
-        // Assert that the result is as expected
-        expect($result[0]->test)->toBe(1);
+        $gameState = $this->getJson('/api/game/state');
+        $notCurrentPlayerId = $gameState->json('currentPlayer') + 1;
+
+        $response = $this->postJson('/api/game/draw-card', [
+            'player_id' => $notCurrentPlayerId,
+            'card_id' => 1
+        ]);
+
+        $response->assertStatus(400);
+        $response->assertJson([
+            'message' => 'It is not your turn.'
+        ]);
     });

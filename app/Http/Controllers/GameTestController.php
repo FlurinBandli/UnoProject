@@ -11,11 +11,15 @@ class GameTestController extends GameController {
     public function testDrawStartingHand(){
     $handsOutput = [];
     foreach ($this->players as $player) {
-        $handsOutput[$player->id] = $this->hands[$player->id];
+        $formattedCards = [];
+        foreach ($this->hands[$player->id] as $card) {
+            $formattedCards[] = $this->formatCard($card);
+        }
+        $handsOutput[$player->id] = $formattedCards;
     }
 
     return response()->json([
-        'topCard' => $this->topCard,
+        'topCard' => $this->formatCard($this->topCard),
         'hands' => $handsOutput
         ]);
     }
@@ -77,15 +81,7 @@ class GameTestController extends GameController {
         $drawnCards = [];
 
         for ($i = 0; $i <100; $i++){
-            $card = $this->drawCard();
-            $card->load('action');
-
-            $drawnCards[] = [
-                'id' => $card->id,
-                'image_id' => $card->image_id,
-                'color_id' => $card->color_id,
-                'actions' => $card->action->pluck('action_name')
-            ];
+            $drawnCards[] = $this->drawCard();
         }
 
         return response()->json([
