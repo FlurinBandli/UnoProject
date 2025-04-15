@@ -47,7 +47,7 @@ use Tests\TestCase;
         expect($clockwiseNext)->not->toEqual($startingPlayer);
     });
 
-    test('draws a card', function () {
+    test('drawCard returns valid card and status', function () {
 
         $response = $this->postJson('/api/game/test-draw-card');
         $response->assertStatus(200);
@@ -80,18 +80,31 @@ use Tests\TestCase;
     });
 
     test('cannot draw if it is not your turn', function () {
-        $this->postJson('/api/game/test-start-game');
+        $controller = new GameController();
+        $controller->startGame();
 
-        $gameState = $this->getJson('/api/game/state');
-        $notCurrentPlayerId = $gameState->json('currentPlayer') + 1;
+        $currentPlayerId = $controller->currentPlayer->id;
 
-        $response = $this->postJson('/api/game/draw-card', [
-            'player_id' => $notCurrentPlayerId,
-            'card_id' => 1
+        $notCurrentPlayer = $controller->players->firstWhere('id', '!=', $currentPlayerId);
+
+        $request = Request::create('/api/game/draw-card', 'POST', [
+            'player_id' => $notCurrentPlayer->id
         ]);
 
-        $response->assertStatus(400);
-        $response->assertJson([
-            'message' => 'It is not your turn.'
-        ]);
+        $response = $controller->handleDrawRequest($request);
+
+        $this->assertEquals(400, $response->status());
+        $this->assertEquals('It is not your turn', $response->getData()->error);
+    });
+
+    test('player wins if they have no cards left', function () {
+        $controller = new GameController();
+        $controller->startGame();
+        $currentPlayerId = $controller->currentPlayer->id;
+
+        $controller->hands[$currentPlayerId] = [];
+        $winner = $controller->checkWinner();
+
+        $this->assertEquals($currentPlayerId, $winner->id);
+        $this->assertNotNull($winner);
     });

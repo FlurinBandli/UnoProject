@@ -34,3 +34,13 @@ Route::post('/game/test-start-game', [GameTestController::class, 'testStartGame'
 Route::post('/game/test-next-player', [GameTestController::class, 'testNextPlayer']);
 Route::post('/game/test-end-turn', [GameTestController::class, 'testEndTurn']);
 Route::post('/game/test-draw-card', [GameTestController::class, 'testDrawCard']);
+Route::get('/game/test-check-valid-input', [GameTestController::class, 'testCheckValidInput']);
+Route::get('/game/test-set-direction', [GameTestController::class, 'testSetDirection']);
+Route::get('/game/test-draw-card-if-no-valid-input', [GameTestController::class, 'testDrawCardIfNoValidInput']);
+Route::get('/game/test-check-uno-call', [GameTestController::class, 'testCheckUnoCall']);
+Route::post('/game/test-store-player-cards', [GameTestController::class, 'testStorePlayerCards']);
+Route::post('/game/test-start-turn', [GameTestController::class, 'testStartTurn']);
+Route::post('/game/test-apply-penalty', [GameTestController::class, 'testApplyPenalty']);
+Route::post('/game/test-check-winner', [GameTestController::class, 'testCheckWinner']);
+Route::post('/game/test-end-game', [GameTestController::class, 'testEndGame']);
+Route::get('/game/test-get-game-state', [GameTestController::class, 'testGetGameState']);

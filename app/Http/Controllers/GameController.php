@@ -12,7 +12,7 @@ class GameController extends Controller{
     public $hands= [];
     public $currentPlayer;
     public $currentPlayerIndex = 0;
-    public $currentTurn= 0;
+    public $currentTurn = 0;
     public $direction= true;  // true = Uhrzeigersinn, false = gegen den Uhrzeigersinn
     public $topCard;
     public $isGameOver = false;
@@ -40,13 +40,15 @@ class GameController extends Controller{
         return response()->json([
             'currentPlayer' => $this->currentPlayer,
             'direction' => $this->direction,
-            'topCard' => $this->topCard
+            'topCard' => $this->formatCard($this->topCard),
             ]);
         }
 
     // Speichert alle Karten der Spieler in der Datenbank
     public function storePlayerCards() {
         foreach ($this->players as $player) {
+            $cards = array_map(fn($card) => $this->formatCard($card), $this->hands[$player->id]);
+
             $player->update([
                 'hand' => json_encode ($this->hands[$player->id])
             ]);
@@ -88,17 +90,25 @@ class GameController extends Controller{
         return $this->formatCard($card);
     }
 
+    // Überprüft, ob der Spieler an der Reihe ist
+    // Wenn ja, eine Karte ziehen und die Hand des Spielers aktualisieren
+    // Wenn nicht, eine Fehlermeldung zurückgeben
     public function handleDrawRequest(Request $request) {
         $playerId = $request->input('player_id');
 
-        if($playerId == $this->currentPlayer->id) {
-            $card = $this->drawCard();
-            $this->hands[$playerId][] = $card;
-            return response()->json(['drawnCard' => $card]);
-        } else {
+        if($playerId != $this->currentPlayer->id) {
             return response()->json(['error' => 'It is not your turn'], 400);
         }
+
+        $card = $this->drawCard();
+        $this->hands[$playerId][] = $card;
+
+        return response()->json([
+            'success' => true,
+            'drawnCard' => $card,
+        ]);
     }
+
 
     // solange Karten ziehen, bis es sieben Karten sind
     // Getestet: Gibt 7 Karten und 1 topCard aus. Funktioniert nur bis max 8 Spieler momentan
@@ -122,7 +132,7 @@ class GameController extends Controller{
     // Überprüfen, ob es eine gültige Eingabe gibt
     public function checkValidInput() {
         foreach ($this->hands[$this->currentPlayer->id] as $card) {
-            if ($card->action == $this->topCard->action) {
+            if ($card->action == $this->topCard->action || $card->color_id == $this->topCard->color_id) {
                 return true;
             }
         }
@@ -174,7 +184,7 @@ class GameController extends Controller{
             'players' =>$this->players,
             'currentPlayer' => $this->currentPlayer,
             'direction' => $this->direction,
-            'topCard' => $this->topCard,
+            'topCard' => $this->formatCard($this->topCard),
             'gameOver' => $this->isGameOver,
         ]);
     }

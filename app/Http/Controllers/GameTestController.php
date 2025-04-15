@@ -30,15 +30,32 @@ class GameTestController extends GameController {
         return response()->json([
             'currentPlayer' => $this->currentPlayer,
             'direction' => $this->direction,
-            'topCard' => $this->topCard
+            'topCard' => $this->formatCard($this->topCard),
         ]);
     }
 
     public function testStorePlayerCards(){
+        $this->drawStartingHand();
+        $player = $this->players[0];
+        $cards = [$this->drawCard(), $this->drawCard()];
+        $this->hands[$player->id] = $cards;
 
+        return response()->json([
+            'player' => $player,
+            'cards' => $this->hands[$player->id]
+        ]);
     }
 
     public function testStartTurn(){
+        $this->startGame();
+        $this->startTurn();
+
+        return response()->json([
+            'currentPlayer' => $this->currentPlayer,
+            'currentTurn' => $this->currentTurn,
+            'direction' => $this->direction,
+            'topCard' => $this->formatCard($this->topCard),
+        ]);
 
     }
 
@@ -89,19 +106,85 @@ class GameTestController extends GameController {
         ]);
     }
 
-    public function testSetDirection(){}
+    public function testSetDirection(){
+        $card = (object)['action' => 'reverse'];
+        $this->direction = false;
+        $this->setDirection($card);
 
-    public function testCheckValidInput(){}
+        return response()->json([
+            'direction' => $this->direction
+        ]);
+    }
 
-    public function testDrawCardIfNoValidInput(){}
+    public function testCheckValidInput(){
+        $this->drawStartingHand();
+        $this->currentPlayer = $this->players[0];
+        $result = $this->checkValidInput();
 
-    public function testCheckUnoCall(){}
+        return response()->json([
+            'validInput' => $result
+        ]);
+    }
 
-    public function testApplyPenalty(){}
+    public function testDrawCardIfNoValidInput(){
+        $this->drawStartingHand();
+        $this->currentPlayer = $this->players[0];
 
-    public function testCheckWinner(){}
+        $this->hands[$this->currentPlayer->id] = [];
 
-    public function testEndGame(){}
+        $before = count($this->hands[$this->currentPlayer->id]);
+        $this->drawCardIfNoValidInput();
+        $after = count($this->hands[$this->currentPlayer->id]);
+        return response()->json([
+            'before' => $before,
+            'after' => $after,
+            'drawnCard' => $after - $before,
+        ]);
+    }
 
-    public function testGetGameState(){}
+    public function testCheckUnoCall(){
+        $this->drawStartingHand();
+        $this->currentPlayer = $this->players[0];
+        $this->hands[$this->currentPlayer->id] = [$this->drawCard()];
+
+        return response()->json([
+            'unoCall' => $this->checkUnoCall()
+        ]);
+    }
+
+    public function testApplyPenalty(){
+        $this->drawStartingHand();
+        $this->currentPlayer = $this->players[0];
+        $before = count($this->hands[$this->currentPlayer->id]);
+        $this->applyPenalty();
+        $after = count($this->hands[$this->currentPlayer->id]);
+
+        return response()->json([
+            'before' => $before,
+            'after' => $after,
+            'penaltyCards' => $after - $before,
+        ]);
+    }
+
+    public function testCheckWinner(){
+        $this->drawStartingHand();
+        $this->hands[$this->players[0]->id] = [];
+        $winner = $this->checkWinner();
+
+        return response()->json([
+            'winner' => $winner
+        ]);
+    }
+
+    public function testEndGame(){
+        $this->drawStartingHand();
+        $this->hands[$this->players[0]->id] = [];
+
+        return $this->endGame();
+    }
+
+    public function testGetGameState(){
+        return $this->getGameState();
+
+    }
 }
