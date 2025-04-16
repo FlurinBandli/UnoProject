@@ -30,9 +30,52 @@ class CardController extends Controller
         return response()->json([$this->formatCard($card)]);
     }
 
-    public function store(Request $request) {}
+    public function store(Request $request) {
+        // placeholder, will be in requests later
+        $request->validate([
+            'color_id' => 'required|integer',
+            'image_id' => 'required|integer',
+            'action_id' => 'required|array',
+            'action_id.*' => 'integer|exists:actions,id',
+        ]);
+        $card = Card::create([
+            'color_id' => $request->color_id,
+            'image_id' => $request->image_id,
+        ]);
+        $card->action()->attach($request->action_id);
 
-    public function update(Request $request, $id) {}
+        return response()->json([
+            'message' => 'Card created successfully',
+            'card' => $card->load('color', 'picture', 'action')
+        ]);
+    }
 
-    public function destroy($id) {}
+    public function update(Request $request, $id) {
+        // placeholder, will be in requests later
+        $request->validate([
+            'color_id' => 'required|integer',
+            'image_id' => 'required|integer',
+            'action_id' => 'required|array',
+            'action_id.*' => 'integer|exists:actions,id',
+        ]);
+        $card = Card::find($id);
+        $card->update([
+            'color_id' => $request->color_id,
+            'image_id' => $request->image_id,
+        ]);
+        $card->action()->sync($request->action_id);
+        return response()->json([
+            'message' => 'Card updated successfully',
+            'card' => $card->load('color', 'picture', 'action')
+        ]);
+    }
+
+    public function destroy($id) {
+        $card = Card::find($id);
+        if (!$card) {
+            return response()->json(['message' => 'Card not found'], 404);
+        }
+        $card->delete();
+        return response()->json(['message' => 'Card deleted successfully']);
+    }
 }
