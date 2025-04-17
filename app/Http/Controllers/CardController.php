@@ -6,11 +6,8 @@ use Illuminate\Http\Request;
 
 class CardController extends Controller
 {
-    public $id = 0;
-    public $image_id = 0;
-    public $color_id = 0;
-    public $action_id = 0;
 
+    // function to format the card data
     public function formatCard($card) {
         return [
             'id' => $card->id,
@@ -20,16 +17,19 @@ class CardController extends Controller
         ];
     }
 
+    // function to get all cards formatted with formatCard
     public function index() {
         $cards = Card::with('action')->get();
         return $cards->map([$this, 'formatCard']);
     }
 
+    // function to get a card by id
     public function show($id) {
         $card = Card::with('action')->find($id);
-        return response()->json([$this->formatCard($card)]);
+        return response()->json($this->formatCard($card));
     }
 
+    // function to add a new card
     public function store(Request $request) {
         // placeholder, will be in requests later
         $request->validate([
@@ -50,6 +50,7 @@ class CardController extends Controller
         ]);
     }
 
+    // function to update a card
     public function update(Request $request, $id) {
         // placeholder, will be in requests later
         $request->validate([
@@ -70,6 +71,7 @@ class CardController extends Controller
         ]);
     }
 
+    // function to delete a card
     public function destroy($id) {
         $card = Card::find($id);
         if (!$card) {
