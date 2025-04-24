@@ -45,7 +45,9 @@ class ActionController extends Controller
     ]);
 
     // 2. Karte aus der Datenbank holen
-    $card = Card::find($validated['card']);
+    $card =Card::where('id', $validated['card'])
+    ->where('action_name', $validated['action'])
+    ->first();
 
     // (Optional: Sollte nie passieren, da 'exists' schon prüft. Aber zur Sicherheit.)
     if (!$card) {
@@ -82,40 +84,26 @@ class ActionController extends Controller
 
     public function reverse(Request $request): JsonResponse
     {
+        //dd($request->all());
+
         // 1. Eingabe validieren
         $validated = $request->validate([
             'card' => 'required|integer|exists:cards,id',
             'action' => 'required|string'
         ]);
-
-        // 2. Karte aus der Datenbank holen
-        $card = Card::find($validated['card']);
-
-        // (Optional: Sollte nie passieren, da 'exists' schon prüft. Aber zur Sicherheit.)
+        $card = Card::where('id', $validated['card'])
+        ->whereHas('action', function ($query) use ($validated) {
+            $query->where('action_name', $validated['action']);
+        })
+        ->first();
         if (!$card) {
             return response()->json([
-                'success' => false,
-                'message' => "Karte #{$validated['card']} nicht gefunden.",
+                'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
+        return response()->json(['message' => $card]);
 
-        // 3. Aktion prüfen – hier müsstest du je nach Anwendungsfall definieren,
-        // was eine gültige Aktion ist. Beispiel:
-        $validActions = ['reverse'];
-        if (!in_array($validated['action'], $validActions)) {
-            return response()->json([
-                'success' => false,
-                'message' => "Ungültige Aktion: {$validated['action']}.",
-            ], 400);
-        }
+        // // return !$this->direction;
 
-        // 4. Aktion durchführen
-
-        // return !$this->direction;
-        $card['direction'] =  $card['direction'] == 1 ? 0 : 1;
-        return response()->json([
-        'success' => true,
-        'message' => "Aktion '{$validated['action']}' erfolgreich durchgeführt. neue richtung : { $card}",
-        ], 200);
     }
 }
