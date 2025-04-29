@@ -77,6 +77,54 @@ test('create a new card', function () {
 
     $this->assertDatabaseHas('card_action', [
         'card_id' => $this->card->id,
-        'action_id' => $this->action1->id
+        'action_id' => $this->action1->id,
+    ]);
+
+});
+
+test('update a card', function () {
+
+    $card = Card::factory()->create([
+        'color_id' => $this->color->id,
+        'image_id' => $this->image->id,
+    ]);
+    $card->action()->attach($this->action1);
+    $card->action()->attach($this->action2);
+
+    $updatedCardData = [
+        'color_id' => $this->color->id,
+        'image_id' => $this->image->id,
+        'action_id' => [$this->action1->id, $this->action2->id],
+    ];
+
+    $response = $this->putJson('/api/cards/' . $card->id, $updatedCardData);
+    $response->assertStatus(200)
+        ->assertJsonFragment([
+            'message' => 'Card updated successfully',
+        ]);
+    $this->assertDatabaseHas('cards', [
+        'id' => $card->id,
+        'color_id' => $updatedCardData['color_id'],
+        'image_id' => $updatedCardData['image_id'],
+    ]);
+});
+
+test('delete a card', function () {
+    $card = Card::factory()->create([
+        'color_id' => $this->color->id,
+        'image_id' => $this->image->id,
+    ]);
+    $card->action()->attach($this->action1);
+    $card->action()->attach($this->action2);
+
+    $response = $this->deleteJson('/api/cards/' . $card->id);
+
+    $response->assertStatus(200)
+        ->assertJsonFragment([
+            'message' => 'Card deleted successfully',
+        ]);
+
+    $this->assertDatabaseMissing('cards', [
+        'id' => $card->id,
     ]);
 });
