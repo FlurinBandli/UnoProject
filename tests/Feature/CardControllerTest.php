@@ -4,7 +4,6 @@ use App\Models\Card;
 use App\Models\Action;
 use App\Models\Color;
 use App\Models\Picture;
-use App\Http\Controllers\CardController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,7 +17,7 @@ beforeEach(function () {
 
 });
 
-test('list all cards', function () {
+test('get all cards', function () {
     $card = Card::factory()->create();
     $card->action()->attach(Action::factory()->create());
 
@@ -49,14 +48,6 @@ test('get a card by id', function () {
 });
 
 test('create a new card', function () {
-    $this->card = Card::factory()->create([
-        'color_id' => $this->color->id,
-        'image_id' => $this->image->id,
-    ]);
-    $this->card->action()->attach($this->action1);
-    $this->card->action()->attach($this->action2);
-
-
     $cardData = [
         'color_id' => $this->color->id,
         'image_id' => $this->image->id,
@@ -66,24 +57,22 @@ test('create a new card', function () {
     $response = $this->postJson('/api/cards', $cardData);
 
     $response->assertStatus(200)
-        ->assertJsonFragment([
-            'message' => 'Card created successfully',
-        ]);
+        ->assertJsonFragment(['message' => 'Card created successfully']);
 
-    $this->assertDatabaseHas('cards', [
-        'color_id' => $cardData['color_id'],
-        'image_id' => $cardData['image_id'],
-    ]);
+    $createdCard = Card::where('color_id', $cardData['color_id'])
+        ->where('image_id', $cardData['image_id'])
+        ->latest('id')
+        ->first();
+
+    $this->assertNotNull($createdCard, 'Card was not found in database after creation.');
 
     $this->assertDatabaseHas('card_action', [
-        'card_id' => $this->card->id,
+        'card_id' => $createdCard->id,
         'action_id' => $this->action1->id,
     ]);
-
 });
 
 test('update a card', function () {
-
     $card = Card::factory()->create([
         'color_id' => $this->color->id,
         'image_id' => $this->image->id,
@@ -128,3 +117,55 @@ test('delete a card', function () {
         'id' => $card->id,
     ]);
 });
+
+test('delete a card that does not exist', function(){
+    $response = $this->deleteJson('/api/cards/9999');
+
+    $response->assertStatus(404)
+        ->assertJsonFragment([
+            'message' => 'Card not found',
+        ]);
+});
+
+test('update a card that does not exist', function(){
+    $card = Card::factory()->create([
+        'color_id' => $this->color->id,
+        'image_id' => $this->image->id,
+    ]);
+    $card->action()->attach($this->action1);
+    $card->action()->attach($this->action2);
+
+    $updatedCardData = [
+        'color_id' => $this->color->id,
+        'image_id' => $this->image->id,
+        'action_id' => [$this->action1->id, $this->action2->id],
+    ];
+
+    $response = $this->putJson('/api/cards/9999', $updatedCardData);
+    $response->assertStatus(404)
+        ->assertJsonFragment([
+            'message' => 'Card not found',
+        ]);
+});
+
+test('create a card with invalid data', function(){
+    $cardData = [
+        'color_id' => null,
+        'image_id' => null,
+        'action_id' => [],
+    ];
+
+    $response = $this->postJson('/api/cards', $cardData);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['color_id', 'image_id', 'action_id']);
+});
+
+test('get a card that does not exist', function(){
+    $response = $this->getJson('/api/cards/9999');
+
+    $response->assertStatus(404)
+        ->assertJsonFragment([
+            'message' => 'Card not found',
+        ]);
+    });
