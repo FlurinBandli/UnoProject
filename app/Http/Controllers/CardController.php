@@ -6,55 +6,59 @@ use Illuminate\Http\Request;
 
 class CardController extends Controller
 {
-    // function to format the card data
+    // Gibt die Karte als Array mit IDs von Bild, Farbe und Aktionen zurück
     public function formatCard($card) {
         return [
             'id' => $card->id,
             'image_id' => $card->image_id,
             'color_id' => $card->color_id,
-            'actions' => $card->action->pluck('action_name')
+            'action_id' => $card->action->pluck('id')
         ];
     }
 
-    // function to get all cards
+    // Alle Karten abrufen
     public function index() {
         $cards = Card::with('action')->get();
         return $cards->map([$this, 'formatCard']);
     }
 
-    // function to get a card by id
+    // Eine spezifische Karte abrufen
     public function show($id) {
         $card = Card::with('action')->find($id);
         if (!$card) {
-            return response()->json(['message' => 'Card not found'], 404);
+            return response()->json(['message' => 'Karte nicht gefunden'], 404);
         }
         return response()->json($this->formatCard($card));
     }
 
-    // function to add a new card
+    // Neue Karte erstellen
     public function store(Request $request) {
-        // placeholder, will be in requests later
+        // placeholder, wird später in Requests sein
         $request->validate([
             'color_id' => 'required|integer',
             'image_id' => 'required|integer',
             'action_id' => 'required|array',
             'action_id.*' => 'integer|exists:actions,id',
         ]);
-        $card = Card::create([
+        $card = Card::with('action')->create([
             'color_id' => $request->color_id,
             'image_id' => $request->image_id,
         ]);
         $card->action()->attach($request->action_id);
 
+        if(!$card) {
+            return response()->json(['message' => 'Karte nicht erstellt'], 500);
+        }
+
         return response()->json([
-            'message' => 'Card created successfully',
-            'card' => $this->formatCard($card->load('action')),
+            'message' => 'Karte erfolgreich erstellt',
+            'card' => $this->formatCard($card),
         ]);
     }
 
-    // function to update a card
+    // Vorhandene Karte akutalisieren
     public function update(Request $request, $id) {
-        // placeholder, will be in requests later
+        // placeholder,  wird später in Requests sein
         $request->validate([
             'color_id' => 'required|integer',
             'image_id' => 'required|integer',
@@ -62,9 +66,9 @@ class CardController extends Controller
             'action_id.*' => 'integer|exists:actions,id',
         ]);
 
-        $card = Card::find($id);
+        $card = Card::with('action')->find($id);
         if (!$card) {
-            return response()->json(['message' => 'Card not found'], 404);
+            return response()->json(['message' => 'Karte nicht gefunden'], 404);
         }
 
         $card->update([
@@ -73,21 +77,26 @@ class CardController extends Controller
         ]);
         $card->action()->sync($request->action_id);
 
+        $card->load('action');
+
         return response()->json([
-            'message' => 'Card updated successfully',
-            'card' => $this->formatCard($card->load('action'))
+            'message' => 'Karte erfolgreich aktualisiert',
+            'card' => $this->formatCard($card),
         ]);
     }
 
-    // function to delete a card
+    // Karte löschen
     public function destroy($id) {
-        $card = Card::find($id);
+        $card = Card::with('action')->find($id);
         if (!$card) {
-            return response()->json(['message' => 'Card not found'], 404);
+            return response()->json(['message' => 'Karte nicht gefunden'], 404);
         }
 
         $card->delete();
 
-        return response()->json(['message' => 'Card deleted successfully']);
+        return response()->json([
+            'message' => 'Karte erfolgreich gelöscht',
+            'card' => $this->formatCard($card),
+        ]);
     }
 }
