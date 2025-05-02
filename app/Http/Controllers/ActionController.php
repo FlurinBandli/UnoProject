@@ -3,18 +3,30 @@
 namespace App\Http\Controllers;
 
 use App\Models\Card;
-use App\Models\User;
-use App\Http\Requests\ProfileUpdateRequest;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Http\RedirectResponse;
+use App\Models\Action;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
-use Inertia\Inertia;
 use Illuminate\Http\JsonResponse;
 
 class ActionController extends Controller
 {
+    public array $validActions = [
+        '0',
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        'reverse',
+        'skip',
+        '+2',
+        '+4',
+        'wild'
+    ];
+
     public $players= [
         [
             'id' => 1,
@@ -41,13 +53,13 @@ class ActionController extends Controller
     // 1. Eingabe validieren
     $validated = $request->validate([
         'card' => 'required|integer|exists:cards,id',
-        'action' => 'required|string'
+        'action' => 'required|string',
     ]);
 
     // 2. Karte aus der Datenbank holen
-    $card =Card::where('id', $validated['card'])
-    ->where('action_name', $validated['action'])
-    ->first();
+    $card = Card::find($validated['card']);
+
+    $action = Action::where('action_name', $validated['action'])->first();
 
     // (Optional: Sollte nie passieren, da 'exists' schon prüft. Aber zur Sicherheit.)
     if (!$card) {
@@ -59,8 +71,8 @@ class ActionController extends Controller
 
     // 3. Aktion prüfen – hier müsstest du je nach Anwendungsfall definieren,
     // was eine gültige Aktion ist. Beispiel:
-    $validActions = [ 'reverse','skip', '+2', '+4', 'wild'];
-    if (!in_array($validated['action'], $validActions)) {
+
+    if (!in_array($validated['action'], $this->validActions)) {
         return response()->json([
             'success' => false,
             'message' => "Ungültige Aktion: {$validated['action']}.",
