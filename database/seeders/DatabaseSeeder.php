@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
         User::factory(10)->create();
 
         $actionNames = [
-            '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'revers', 'skip', '+2', '+4', 'wild',
+            '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'reverse', 'skip', '+2', '+4', 'wild',
         ];
 
         foreach ($actionNames as $name) {
@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
             [['7'], 'blue', 'path8'],
             [['8'], 'blue', 'path9'],
             [['9'], 'blue', 'path10'],
-            [['revers'], 'blue', 'path11'],
+            [['reverse'], 'blue', 'path11'],
             [['skip'], 'blue', 'path12'],
             [['+2'], 'blue', 'path13'],
             [['+4', 'wild'], 'blue', 'path14'],
@@ -76,7 +76,7 @@ class DatabaseSeeder extends Seeder
             [['7'], 'red', 'path23'],
             [['8'], 'red', 'path24'],
             [['9'], 'red', 'path25'],
-            [['revers'], 'red', 'path26'],
+            [['reverse'], 'red', 'path26'],
             [['skip'], 'red', 'path27'],
             [['+2'], 'red', 'path28'],
             [['+4', 'wild'], 'red', 'path29'],
@@ -91,7 +91,7 @@ class DatabaseSeeder extends Seeder
             [['7'], 'yellow', 'path38'],
             [['8'], 'yellow', 'path39'],
             [['9'], 'yellow', 'path40'],
-            [['revers'], 'yellow', 'path41'],
+            [['reverse'], 'yellow', 'path41'],
             [['skip'], 'yellow', 'path42'],
             [['+2'], 'yellow', 'path43'],
             [['+4', 'wild'], 'yellow', 'path44'],
@@ -106,7 +106,7 @@ class DatabaseSeeder extends Seeder
             [['7'], 'green', 'path53'],
             [['8'], 'green', 'path54'],
             [['9'], 'green', 'path55'],
-            [['revers'], 'green', 'path56'],
+            [['reverse'], 'green', 'path56'],
             [['skip'], 'green', 'path57'],
             [['+2'], 'green', 'path58'],
             [['+4', 'wild'], 'green', 'path59'],
@@ -124,7 +124,7 @@ class DatabaseSeeder extends Seeder
                 'color_id' => $color->id,
                 'image_id' => $picture->id,
             ]);
-        
+
             if ($actionNames) {
                 $actions = Action::whereIn('action_name', $actionNames)->pluck('id'); // Get all matching action IDs
                 $cardModel->action()->attach($actions);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Card;
 use App\Models\Action;
+use App\Models\Color;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -57,9 +58,11 @@ class ActionController extends Controller
     ]);
 
     // 2. Karte aus der Datenbank holen
-    $card = Card::find($validated['card']);
-
-    $action = Action::where('action_name', $validated['action'])->first();
+    $card = Card::where('id', $validated['card'])
+        ->whereHas('action', function ($query) use ($validated) {
+            $query->where('action_name', $validated['action']);
+        })
+        ->first();
 
     // (Optional: Sollte nie passieren, da 'exists' schon prüft. Aber zur Sicherheit.)
     if (!$card) {
@@ -81,9 +84,9 @@ class ActionController extends Controller
 
     // 4. Aktion durchführen
     if ($this->direction){
-        $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
+        $this->currentPlayerIndex = ($this->currentPlayerIndex + 2) % count($this->players);
     } else {
-        $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
+        $this->currentPlayerIndex = ($this->currentPlayerIndex - 2 + count($this->players)) % count($this->players);
     }
     // return $this->players[$this->currentPlayerIndex];
 
@@ -92,7 +95,6 @@ class ActionController extends Controller
         'message' => "Aktion '{$validated['action']}' erfolgreich durchgeführt. Aktueller Spieler: {$this->players[$this->currentPlayerIndex]['name']}",
     ], 200);
 }
-
 
     public function reverse(Request $request): JsonResponse
     {
@@ -113,9 +115,55 @@ class ActionController extends Controller
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
-        return response()->json(['message' => $card]);
 
-        // // return !$this->direction;
+        if ($this->direction){
+            $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
+        } else {
+            $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
+        }
 
+        return response()->json([
+            'success' => true,
+            'message' => "Aktion '{$validated['action']}' erfolgreich durchgeführt. Aktueller Spieler: {$this->players[$this->currentPlayerIndex]['name']}",
+        ], 200);
+
+    }
+
+    public function wild(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'card' => 'required|integer|exists:cards,id',
+            'action' => 'required|string'
+        ]);
+        $card = Card::where('id', $validated['card'])
+        ->whereHas('action', function ($query) use ($validated) {
+            $query->where('action_name', $validated['action']);
+        })
+        ->first();
+        if (!$card) {
+            return response()->json([
+                'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
+            ], 404);
+        }
+    }
+
+    public function plusTwo(Request $request): JsonResponse
+    {
+        $drawnCards = [];
+
+        for( $i = 0; $i < 2; $i++) {
+            $card = Card::with('action')->inRandomOrder()->first();
+            $drawnCards[] = $card;
+        }
+    }
+
+    public function plusFour(Request $request): JsonResponse
+    {
+        $drawnCards = [];
+
+        for( $i = 0; $i < 4; $i++) {
+            $card = Card::with('action')->inRandomOrder()->first();
+            $drawnCards[] = $card;
+        }
     }
 }
