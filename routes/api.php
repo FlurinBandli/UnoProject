@@ -21,3 +21,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::post('/skip', [ActionController::class, 'skip']);
 Route::post('/reverse', [ActionController::class, 'reverse']);
+Route::post('/wild', [ActionController::class, 'wild']);
+Route::post('/plusTwo', [ActionController::class, 'plusTwo']);
+Route::post('/plusFour', [ActionController::class, 'plusFour']);
+Route::post('/numberedCard', [ActionController::class, 'numberedCard']);
