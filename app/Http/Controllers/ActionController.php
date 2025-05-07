@@ -31,44 +31,7 @@ class ActionController extends Controller
     public $currentPlayerIndex = 0;
     public $direction= true;
 
-    public function skip(Request $request): JsonResponse
-    {
-        // 1. Eingabe validieren
-        $validated = $request->validate([
-            'card_id' => 'required|integer|exists:cards,id',
-            'action_id' => 'required|integer|exists:actions,id',
-        ]);
-
-        // 2. Karte aus der Datenbank holen
-        $card = Card::where('id', $validated['card_id'])
-            ->whereHas('action', function ($query) use ($validated) {
-                $query->where('actions.id', $validated['action_id']);
-            })
-
-            ->first();
-
-        // 3. Test ob gültige Karte und Aktion
-        if (!$card) {
-            return response()->json([
-                'success' => false,
-                'message' => "Karte #{$validated['card']} mit Aktion nicht gefunden oder ungültige Kombination.",
-            ], 404);
-        }
-
-        // 4. Aktion durchführen
-        if ($this->direction){
-            $this->currentPlayerIndex = ($this->currentPlayerIndex + 2) % count($this->players);
-        } else {
-            $this->currentPlayerIndex = ($this->currentPlayerIndex - 2 + count($this->players)) % count($this->players);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert."
-        ], 200);
-    }
-
-    public function reverse(Request $request): JsonResponse
+    public function validateAndFetchCard(Request $request)
     {
         // 1. Eingabe validieren
         $validated = $request->validate([
@@ -77,31 +40,117 @@ class ActionController extends Controller
         ]);
 
         // 2. Karte aus der Datenbank holen
-        $card = Card::where('id', $validated['card_id'])
-        ->whereHas('action', function ($query) use ($validated) {
-            $query->where('actions.id', $validated['action_id']);
-        })
+        return Card::where('id', $validated['card_id'])
+            ->whereHas('action', function ($query) use ($validated) {
+                $query->where('actions.id', $validated['action_id']);
+            })
+            ->first();
+    }
 
-        ->first();
+    public function skip(Request $request): JsonResponse
+    {
 
-        // 3. Test ob gültige Karte und Aktion
+        // 1. Helferfunktion aufrufen
+        $card = $this->validateAndFetchCard($request);
+
+        // 2. Test ob gültige Karte und Aktion
+        if (!$card) {
+            return response()->json([
+                'success' => false,
+                'message' => "Karte #{$validated['card']} mit Aktion nicht gefunden oder ungültige Kombination.",
+            ], 404);
+        }
+
+        // 3. Aktion durchführen
+        if ($this->direction){
+            $this->currentPlayerIndex = ($this->currentPlayerIndex + 2) % count($this->players);
+        } else {
+            $this->currentPlayerIndex = ($this->currentPlayerIndex - 2 + count($this->players)) % count($this->players);
+        }
+
+        // 4. Ergebnis zurückgeben
+        return response()->json([
+            'success' => true,
+            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert."
+        ], 200);
+    }
+
+    public function reverse(Request $request): JsonResponse
+    {
+        // 1. Helferfunktion aufrufen
+        $card = $this->validateAndFetchCard($request);
+
+        // 2. Test ob gültige Karte und Aktion
         if (!$card) {
             return response()->json([
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
 
-        // 4. Aktion durchführen
+        // 3. Aktion durchführen
         if ($this->direction){
             $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
         } else {
             $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
         }
 
-        // 5. Ergebnis zurückgeben
+        // 4. Ergebnis zurückgeben
         return response()->json([
             'success' => true,
             'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert.",
+        ], 200);
+    }
+
+    public function numberedCard(Request $request): JsonResponse
+    {
+        // 1. Helferfunktion aufrufen
+        $card = $this->validateAndFetchCard($request);
+
+        // 2. Fehlerfall, wenn ungültig
+        if (!$card) {
+            return response()->json([
+                'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
+            ], 404);
+        }
+
+        // 3. Aktion durchführen
+        if ($this->direction){
+            $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
+        } else {
+            $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
+        }
+
+        // 4. Ergebnis zurückgeben
+        return response()->json([
+            'success' => true,
+            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert."
+        ], 200);
+    }
+
+    public function plusTwo(Request $request): JsonResponse
+    {
+        // 1. Helferfunktion aufrufen
+        $card = $this->validateAndFetchCard($request);
+
+        // 2. Test ob gültige Karte und Aktion
+        if (!$card) {
+            return response()->json([
+                'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
+            ], 404);
+        }
+
+        // 3. Aktion durchführen
+        $drawnCards = [];
+
+        for( $i = 0; $i < 2; $i++) {
+            $card = Card::with('action')->inRandomOrder()->first();
+            $drawnCards[] = $card;
+        }
+
+        // 4. Ergebnis zurückgeben
+        return response()->json([
+            'success' => true,
+            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert."
         ], 200);
     }
 
@@ -137,43 +186,6 @@ class ActionController extends Controller
             'message' => "Aktion '{$validated['action_id']}' erfolgreich durchgeführt. Farbe auf {$color->color} geändert.",
             'color' => $color->color,
         ]);
-    }
-
-    public function plusTwo(Request $request): JsonResponse
-    {
-        // 1. Eingabe validieren
-        $validated = $request->validate([
-            'card_id' => 'required|integer|exists:cards,id',
-            'action_id' => 'required|integer|exists:actions,id'
-        ]);
-
-        // 2. Karte aus der Datenbank holen
-        $card = Card::where('id', $validated['card_id'])
-        ->whereHas('action', function ($query) use ($validated) {
-            $query->where('actions.id', $validated['action_id']);
-        })
-        ->first();
-
-        // 3. Test ob gültige Karte und Aktion
-        if (!$card) {
-            return response()->json([
-                'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
-            ], 404);
-        }
-
-        // 4. Aktion durchführen
-        $drawnCards = [];
-
-        for( $i = 0; $i < 2; $i++) {
-            $card = Card::with('action')->inRandomOrder()->first();
-            $drawnCards[] = $card;
-        }
-
-        // 5. Ergebnis zurückgeben
-        return response()->json([
-            'success' => true,
-            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert."
-        ], 200);
     }
 
     public function plusFour(Request $request): JsonResponse
@@ -214,42 +226,5 @@ class ActionController extends Controller
             'success' => true,
             'message' => "Aktion '{$validated['action_id']}' erfolgreich durchgeführt. Farbe auf {$color->color} geändert.",
         ]);
-    }
-
-    public function numberedCard(Request $request): JsonResponse
-    {
-        // 1. Eingabe validieren
-        $validated = $request->validate([
-            'card_id' => 'required|integer|exists:cards,id',
-            'action_id' => 'required|integer|exists:actions,id'
-        ]);
-
-        // 2. Karte aus der Datenbank holen
-        $card = Card::with('action')
-        ->where('id', $validated['card_id'])
-        ->whereHas('action', function ($query) use ($validated) {
-            $query->where('actions.id', $validated['action_id']);
-        })
-        ->first();
-
-        // 3. Fehlerfall, wenn ungültig
-        if (!$card) {
-            return response()->json([
-                'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
-            ], 404);
-        }
-
-        // 4. Aktion durchführen
-        if ($this->direction){
-            $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
-        } else {
-            $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
-        }
-
-        // 5. Ergebnis zurückgeben
-        return response()->json([
-            'success' => true,
-            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert."
-        ], 200);
     }
 }
