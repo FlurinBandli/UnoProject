@@ -62,7 +62,7 @@ class ActionController extends Controller
         }
 
         // 3. Aktion durchführen
-        if ($this->direction){
+        if ($this->direction) {
             $this->currentPlayerIndex = ($this->currentPlayerIndex + 2) % count($this->players);
         } else {
             $this->currentPlayerIndex = ($this->currentPlayerIndex - 2 + count($this->players)) % count($this->players);
@@ -88,7 +88,7 @@ class ActionController extends Controller
         }
 
         // 3. Aktion durchführen
-        if ($this->direction){
+        if ($this->direction) {
             $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
         } else {
             $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
@@ -114,7 +114,7 @@ class ActionController extends Controller
         }
 
         // 3. Aktion durchführen
-        if ($this->direction){
+        if ($this->direction) {
             $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
         } else {
             $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
