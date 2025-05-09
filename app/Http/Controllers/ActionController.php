@@ -29,15 +29,20 @@ class ActionController extends Controller
         ],
     ];
     public $currentPlayerIndex = 0;
-    public $direction= true;
+    public $direction = true;
 
-    public function validateAndFetchCard(Request $request)
+    public function validateAndFetchCard(Request $request, bool $needsColor = false)
     {
         // 1. Eingabe validieren
         $validated = $request->validate([
             'card_id' => 'required|integer|exists:cards,id',
             'action_id' => 'required|integer|exists:actions,id'
         ]);
+        if ($needsColor) {
+            $request->validate([
+                'color_id' => 'required|integer|exists:colors,id',
+            ]);
+        }
 
         // 2. Karte aus der Datenbank holen
         return Card::where('id', $validated['card_id'])
@@ -156,75 +161,50 @@ class ActionController extends Controller
 
     public function wild(Request $request): JsonResponse
     {
-        // 1. Eingabe validieren
-        $validated = $request->validate([
-            'card_id' => 'required|integer|exists:cards,id',
-            'action_id' => 'required|integer|exists:actions,id',
-            'color_id' => 'required|integer|exists:colors,id'
-        ]);
+        // 1. Helferfunktion aufrufen
+        $card = $this->validateAndFetchCard($request, true);
 
-        // 2. Karte aus der Datenbank holen
-        $card = Card::where('id', $validated['card_id'])
-        ->whereHas('action', function ($query) use ($validated) {
-            $query->where('actions.id', $validated['action_id']);
-        })
-        ->first();
-
-        // 3. Test ob gültige Karte und Aktion
+        // 2. Test ob gültige Karte und Aktion
         if (!$card) {
             return response()->json([
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
 
-        // 4. Aktion durchführen
-        $color = Color::where('id', $validated['color_id'])->first();
+        // 3. Aktion durchführen
+        $color = Color::find($request->input('color_id'));
 
-        // 5. Ergebnis zurückgeben
+        // 4. Ergebnis zurückgeben
         return response()->json([
             'success' => true,
-            'message' => "Aktion '{$validated['action_id']}' erfolgreich durchgeführt. Farbe auf {$color->color} geändert.",
+            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert. Farbe auf {$color->color} geändert.",
             'color' => $color->color,
         ]);
     }
 
     public function plusFour(Request $request): JsonResponse
     {
-        // 1. Eingabe validieren
-        $validated = $request->validate([
-            'card_id' => 'required|integer|exists:cards,id',
-            'action_id' => 'required|integer|exists:actions,id',
-            'color_id' => 'required|integer|exists:colors,id'
-        ]);
+        // 1. Helferfunktion aufrufen
+        $card = $this->validateAndFetchCard($request, true);
 
-        // 2. Karte aus der Datenbank holen
-        $card = Card::where('id', $validated['card_id'])
-        ->whereHas('action', function ($query) use ($validated) {
-            $query->where('actions.id', $validated['action_id']);
-        })
-        ->first();
-
-        // 3. Test ob gültige Karte und Aktion
+        // 2. Test ob gültige Karte und Aktion
         if (!$card) {
             return response()->json([
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
 
-        // 4. Aktion durchführen
-        $drawnCards = [];
+        // 3. Aktion durchführen
+        $drawnCards = Card::with('action')->inRandomOrder()->limit(4)->get();
+        $color = Color::find($request->input('color_id'));
 
-        for( $i = 0; $i < 4; $i++) {
-            $card = Card::with('action')->inRandomOrder()->first();
-            $drawnCards[] = $card;
-        }
 
-        $color = Color::where('id', $validated['color_id'])->first();
-
-        // 5. Ergebnis zurückgeben
+        // 4. Ergebnis zurückgeben
         return response()->json([
             'success' => true,
-            'message' => "Aktion '{$validated['action_id']}' erfolgreich durchgeführt. Farbe auf {$color->color} geändert.",
+            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert. Farbe auf {$color->color} geändert.",
+            'color' => $color->color,
+            'drawnCards' => $drawnCards,
         ]);
     }
 }

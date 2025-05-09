@@ -65,28 +65,30 @@ test('reverse action', function () {
 
  test('plusFour action', function () {
     $action = Action::factory()->create(['action_name' => 'plusFour']);
-
+    $color = Color::factory()->create();
     $card = Card::factory()->create();
     $card->action()->attach($action->id);
 
     $response = $this->postJson('/api/action/plusFour', [
         'card_id' => $card->id,
         'action_id' => $action->id,
+        'color_id' => $color->id,
     ]);
 
     $response->assertStatus(200);
     $response->assertJson([
          'success' => true,
-         'message' => "Aktion '{$action->action_name}' erfolgreich validiert.",
+         'message' => "Aktion '{$action->action_name}' erfolgreich validiert. Farbe auf {$color->color} geändert.",
+         'color' => $color->color,
     ]);
  });
 
  test('wild action', function () {
     $action = Action::factory()->create(['action_name' => 'wild']);
-
+    $color = Color::factory()->create();
     $card = Card::factory()->create();
     $card->action()->attach($action->id);
-    $color = Color::factory()->create();
+
 
     $response = $this->postJson('/api/action/wild', [
         'card_id' => $card->id,
@@ -96,8 +98,9 @@ test('reverse action', function () {
 
     $response->assertStatus(200);
     $response->assertJson([
-         'success' => true,
-         'message' => "Aktion '{$action->action_name}' erfolgreich validiert.",
+        'success' => true,
+        'color' => $color->color,
+        'message' => "Aktion '{$action->action_name}' erfolgreich validiert. Farbe auf {$color->color} geändert.",
     ]);
  });
 
