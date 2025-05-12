@@ -55,9 +55,11 @@ class ActionController extends Controller
 
         // 3. Aktion durchführen
         if ($this->gameController->direction) {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 2) % count($this->gameController->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 2) % count(
+                $this->gameController->players);
         } else {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 2 + count($this->gameController->players)) % count($this->gameController->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 2 + count(
+                $this->gameController->players)) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -81,13 +83,18 @@ class ActionController extends Controller
         }
 
         // 3. Aktion durchführen
+        $this->gameController->direction = !$this->gameController->direction;
+
         if (count($this->gameController->players) === 2) {
             return $this->skip($request);
         }
+
         if ($this->gameController->direction) {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 1) % count($this->gameController->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 1) % count(
+                $this->gameController->players);
         } else {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 1 + count($this->gameController->players)) % count($this->gameController->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 1 + count(
+                $this->gameController->players)) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -112,9 +119,11 @@ class ActionController extends Controller
 
         // 3. Aktion durchführen
         if ($this->gameController->direction) {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 1) % count($this->gameController->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 1) % count(
+                $this->gameController->players);
         } else {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 1 + count($this->gameController->players)) % count($this->gameController->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 1 + count(
+                $this->gameController->players)) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -138,15 +147,28 @@ class ActionController extends Controller
         }
 
         // 3. Aktion durchführen
-        $drawnCards = [];
+        $drawnCards = collect();
 
-        $drawnCards = $this->gameController->drawCards(2);
+        for ($i = 0 ; $i < 2; $i++) {
+           $drawnCards->push($this->gameController->drawCard());
+        }
+
+        // startGame ist nur zum Testen
+        $this->gameController->startGame();
+
+        $currentPlayerId = $this->gameController->currentPlayer->id;
+        $currentPlayerHand = collect($this->gameController->hands[$currentPlayerId]);
+
+        $this->gameController->hands[$currentPlayerId] = $currentPlayerHand->merge($drawnCards);
+
+
 
         // 4. Ergebnis zurückgeben
         return response()->json([
             'success' => true,
             'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert.",
             'drawnCards' => $drawnCards,
+            'currentPlayerHand' => $this->gameController->hands[$currentPlayerId],
         ], 200);
     }
 
@@ -188,10 +210,23 @@ class ActionController extends Controller
         }
 
         // 3. Aktion durchführen
-        $drawnCards = [];
 
-        $drawnCards = $this->gameController->drawCards(4);
+        $drawnCards = collect();
+
+        for ($i = 0; $i < 4; $i++) {
+            $drawnCards->push($this->gameController->drawCard());
+        }
+
+        // startGame ist nur zum Testen
+        $this->gameController->startGame();
+
+        $currentPlayerId = $this->gameController->currentPlayer->id;
+        $currentPlayerHand = collect($this->gameController->hands[$currentPlayerId]);
+
+        $this->gameController->hands[$currentPlayerId] = $currentPlayerHand->merge($drawnCards);
+
         $color = Color::find($request->input('color_id'));
+
 
 
         // 4. Ergebnis zurückgeben
@@ -200,6 +235,7 @@ class ActionController extends Controller
             'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert. Farbe auf {$color->color} geändert.",
             'color' => $color->color,
             'drawnCards' => $drawnCards,
+            'currentPlayerHand' => $this->gameController->hands[$currentPlayerId],
         ]);
     }
 }
