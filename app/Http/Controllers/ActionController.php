@@ -10,26 +10,13 @@ use Illuminate\Http\JsonResponse;
 
 class ActionController extends Controller
 {
-    public $players= [
-        [
-            'id' => 1,
-            'name' => 'Player 1',
-        ],
-        [
-            'id' => 2,
-            'name' => 'Player 2',
-        ],
-        [
-            'id' => 3,
-            'name' => 'Player 3',
-        ],
-        [
-            'id' => 4,
-            'name' => 'Player 4',
-        ],
-    ];
-    public $currentPlayerIndex = 0;
-    public $direction = true;
+
+    private $gameController;
+
+    public function __construct()
+    {
+        $this->gameController = app(GameController::class);
+    }
 
     public function validateAndFetchCard(Request $request, bool $needsColor = false)
     {
@@ -62,15 +49,15 @@ class ActionController extends Controller
         if (!$card) {
             return response()->json([
                 'success' => false,
-                'message' => "Karte #{$validated['card']} mit Aktion nicht gefunden oder ungültige Kombination.",
+                'message' => "Karte nicht gefunden oder Aktion nicht zugeordnet.",
             ], 404);
         }
 
         // 3. Aktion durchführen
-        if ($this->direction) {
-            $this->currentPlayerIndex = ($this->currentPlayerIndex + 2) % count($this->players);
+        if ($this->gameController->direction) {
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 2) % count($this->gameController->players);
         } else {
-            $this->currentPlayerIndex = ($this->currentPlayerIndex - 2 + count($this->players)) % count($this->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 2 + count($this->gameController->players)) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -88,15 +75,19 @@ class ActionController extends Controller
         // 2. Test ob gültige Karte und Aktion
         if (!$card) {
             return response()->json([
+                'success' => false,
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
 
         // 3. Aktion durchführen
-        if ($this->direction) {
-            $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
+        if (count($this->gameController->players) === 2) {
+            return $this->skip($request);
+        }
+        if ($this->gameController->direction) {
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 1) % count($this->gameController->players);
         } else {
-            $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 1 + count($this->gameController->players)) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -114,15 +105,16 @@ class ActionController extends Controller
         // 2. Fehlerfall, wenn ungültig
         if (!$card) {
             return response()->json([
+                'success' => false,
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
 
         // 3. Aktion durchführen
-        if ($this->direction) {
-            $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
+        if ($this->gameController->direction) {
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 1) % count($this->gameController->players);
         } else {
-            $this->currentPlayerIndex = ($this->currentPlayerIndex - 1 + count($this->players)) % count($this->players);
+            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 1 + count($this->gameController->players)) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -140,6 +132,7 @@ class ActionController extends Controller
         // 2. Test ob gültige Karte und Aktion
         if (!$card) {
             return response()->json([
+                'success' => false,
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
@@ -147,15 +140,13 @@ class ActionController extends Controller
         // 3. Aktion durchführen
         $drawnCards = [];
 
-        for( $i = 0; $i < 2; $i++) {
-            $card = Card::with('action')->inRandomOrder()->first();
-            $drawnCards[] = $card;
-        }
+        $drawnCards = $this->gameController->drawCards(2);
 
         // 4. Ergebnis zurückgeben
         return response()->json([
             'success' => true,
-            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert."
+            'message' => "Aktion '{$card->action->first()->action_name}' erfolgreich validiert.",
+            'drawnCards' => $drawnCards,
         ], 200);
     }
 
@@ -167,6 +158,7 @@ class ActionController extends Controller
         // 2. Test ob gültige Karte und Aktion
         if (!$card) {
             return response()->json([
+                'success' => false,
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
@@ -190,12 +182,15 @@ class ActionController extends Controller
         // 2. Test ob gültige Karte und Aktion
         if (!$card) {
             return response()->json([
+                'success' => false,
                 'message' => 'Karte nicht gefunden oder Aktion nicht zugeordnet.'
             ], 404);
         }
 
         // 3. Aktion durchführen
-        $drawnCards = Card::with('action')->inRandomOrder()->limit(4)->get();
+        $drawnCards = [];
+
+        $drawnCards = $this->gameController->drawCards(4);
         $color = Color::find($request->input('color_id'));
 
 
