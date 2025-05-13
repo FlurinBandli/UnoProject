@@ -3,11 +3,17 @@
 use App\Models\Card;
 use App\Models\Action;
 use App\Models\Color;
+use App\Models\User;
+use App\Http\Controllers\GameController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    User::factory(4)->create();
+});
 
 test('Skip action', function () {
    $action = Action::factory()->create(['action_name' => 'skip']);

@@ -13,9 +13,9 @@ class ActionController extends Controller
 
     private $gameController;
 
-    public function __construct()
+    public function __construct(GameController $gameController)
     {
-        $this->gameController = app(GameController::class);
+        $this->gameController = $gameController;
     }
 
     public function validateAndFetchCard(Request $request, bool $needsColor = false)
@@ -153,15 +153,12 @@ class ActionController extends Controller
            $drawnCards->push($this->gameController->drawCard());
         }
 
-        // startGame ist nur zum Testen
-        $this->gameController->startGame();
-
         $currentPlayerId = $this->gameController->currentPlayer->id;
         $currentPlayerHand = collect($this->gameController->hands[$currentPlayerId]);
 
         $this->gameController->hands[$currentPlayerId] = $currentPlayerHand->merge($drawnCards);
 
-
+        $this->gameController->storePlayerCards();
 
         // 4. Ergebnis zurückgeben
         return response()->json([
@@ -217,17 +214,14 @@ class ActionController extends Controller
             $drawnCards->push($this->gameController->drawCard());
         }
 
-        // startGame ist nur zum Testen
-        $this->gameController->startGame();
-
         $currentPlayerId = $this->gameController->currentPlayer->id;
         $currentPlayerHand = collect($this->gameController->hands[$currentPlayerId]);
 
         $this->gameController->hands[$currentPlayerId] = $currentPlayerHand->merge($drawnCards);
 
+        $this->gameController->storePlayerCards();
+
         $color = Color::find($request->input('color_id'));
-
-
 
         // 4. Ergebnis zurückgeben
         return response()->json([
