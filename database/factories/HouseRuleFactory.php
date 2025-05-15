@@ -18,7 +18,8 @@ class HouseRuleFactory extends Factory
     {
         return [
             'name' => fake()->word(),
-            'description' => fake()->sentence(),
+            'description_en' => fake()->sentence(),
+            'description_de' => fake()->sentence(),
             'enabled' => fake()->boolean(),
         ];
     }

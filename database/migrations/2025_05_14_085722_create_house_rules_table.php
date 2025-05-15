@@ -16,7 +16,8 @@ return new class extends Migration
         Schema::create('house_rules', function (Blueprint $table) {
             $table->id();
             $table->string("name");
-            $table->string("description");
+            $table->string("description_en");
+            $table->string("description_de");
             $table->boolean("enabled")->default(false);
         });
     }

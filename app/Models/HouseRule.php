@@ -11,7 +11,8 @@ class HouseRule extends Model
 
     protected $fillable = [
         'name',
-        'description',
+        'description_en',
+        'description_de',
         'enabled',
     ];
     public $timestamps = false;

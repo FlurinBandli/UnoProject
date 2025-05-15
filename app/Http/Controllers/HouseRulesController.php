@@ -18,7 +18,7 @@ class HouseRulesController extends Controller
 
     public function stackPlusTwo()
     {
-
+        if ($this->topCard->action_id == 13) {}
     }
 
     public function stackPlusFour()
