@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\HouseRulesController;
 use App\Http\Controllers\GameTestController;
 
 /*
@@ -44,3 +45,12 @@ Route::post('/game/test-apply-penalty', [GameTestController::class, 'testApplyPe
 Route::post('/game/test-check-winner', [GameTestController::class, 'testCheckWinner']);
 Route::post('/game/test-end-game', [GameTestController::class, 'testEndGame']);
 Route::get('/game/test-get-game-state', [GameTestController::class, 'testGetGameState']);
+
+// House Rules Routes
+Route::get('/house-rules/throw-in', [HouseRulesController::class, 'throwIn']);
+Route::get('/house-rules/draw-until-playable', [HouseRulesController::class, 'drawUntilPlayable']);
+Route::get('/house-rules/stack-plus-two', [HouseRulesController::class, 'stackPlusTwo']);
+Route::get('/house-rules/stack-plus-four', [HouseRulesController::class, 'stackPlusFour']);
+Route::get('/house-rules/stack-two-on-four-same-color', [HouseRulesController::class, 'stackPlusTwoPlusFourSameColor']);
+
+Route::ApiResource('house-rules', HouseRulesController::class);

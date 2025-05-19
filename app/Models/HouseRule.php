@@ -15,5 +15,14 @@ class HouseRule extends Model
         'description_de',
         'enabled',
     ];
+
+    protected $casts = [
+        'enabled' => 'boolean',
+    ];
+
+    protected $attributes = [
+        'enabled' => false,
+    ];
+
     public $timestamps = false;
 }

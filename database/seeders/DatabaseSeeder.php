@@ -154,7 +154,7 @@ class DatabaseSeeder extends Seeder
                 'description_de' => 'Wenn ein Spieler eine +4 Karte spielt, kann der nächste Spieler auch eine +4 Karte spielen, um die Strafe zu stapeln. Der nächste Spieler muss die Gesamtzahl der Karten ziehen.',
             ],
             [
-                'name' => 'stackPlusTwoPlusFourSameColor',
+                'name' => 'stackTwoOnFourSameColor',
                 'description_en' => 'If a player plays a +4 card, the next player can play a +2 card of the same color, stacking the penalty. The next player must draw the total number of cards.',
                 'description_de' => 'Wenn ein Spieler eine +4 Karte spielt, kann der nächste Spieler eine +2 Karte derselben Farbe spielen, um die Strafe zu stapeln. Der nächste Spieler muss die Gesamtzahl der Karten ziehen.',
             ],

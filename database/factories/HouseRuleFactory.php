@@ -20,7 +20,7 @@ class HouseRuleFactory extends Factory
             'name' => fake()->word(),
             'description_en' => fake()->sentence(),
             'description_de' => fake()->sentence(),
-            'enabled' => fake()->boolean(),
+            'enabled' => false,
         ];
     }
 }
