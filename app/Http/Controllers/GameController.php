@@ -18,6 +18,11 @@ class GameController extends Controller{
     public $isGameOver = false;
 
     public function formatCard($card) {
+
+        if (is_array($card)) {
+            return $card;
+        }
+
         return [
             'id' => $card->id,
             'image_id' => $card->image_id,
@@ -47,10 +52,10 @@ class GameController extends Controller{
     // Speichert alle Karten der Spieler in der Datenbank
     public function storePlayerCards() {
         foreach ($this->players as $player) {
-            $cards = array_map(fn($card) => $this->formatCard($card), $this->hands[$player->id]);
+            $cards = collect($this->hands[$player->id]);
 
             $player->update([
-                'hand' => json_encode ($this->hands[$player->id])
+                'hand' => $cards->toJson()
             ]);
         }
     }
@@ -114,7 +119,17 @@ class GameController extends Controller{
     // Getestet: Gibt 7 Karten und 1 topCard aus. Funktioniert nur bis max 8 Spieler momentan
     public function drawStartingHand() {
 
-        $cards = Card::with('action')->inRandomOrder()->take(count($this->players) * 7 + 1)->get();
+        //foreach loop mit formatCard
+
+        $cards = Card::with('action')
+        ->inRandomOrder()
+        ->take(count($this->players) * 7 + 1)
+        ->get();
+
+        foreach ($cards as $index => $card) {
+        $cards[$index] = $this->formatCard($card);
+    }
+
         $this->topCard = $cards->pop();
 
         foreach ($this->players as $player) {
