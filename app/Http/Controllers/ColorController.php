@@ -17,27 +17,43 @@ class ColorController extends Controller {
 
     public function show(Color $color)
     {
-        return response()->json($color);
+        try {
+            return response()->json($color);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Failed to show color: ' . $e->getMessage()], 500);
+        }
     }
 
     public function store(Request $request)
     {
-        $color = new Color;
-        $color->color = $request->color;
-        $color->save();
-        return response()->json($color, 201);
+        try {
+            $color = new Color;
+            $color->color = $request->color;
+            $color->save();
+            return response()->json($color, 201);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Failed to store color: ' . $e->getMessage()], 500);
+        }
     }
 
     public function update(Request $request, Color $color)
     {
-        $color->color = $request->color;
-        $color->save();
-        return response()->json($color, 200);
+        try {
+            $color->color = $request->color;
+            $color->save();
+            return response()->json($color, 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Failed to update color: ' . $e->getMessage()], 500);
+        }
     }
 
     public function destroy(Color $color)
     {
-        $color->delete();
-        return response()->json(null, 204);
+        try {
+            $color->delete();
+            return response()->json(null, 204);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Failed to delete color: ' . $e->getMessage()], 500);
+        }
     }
 }
