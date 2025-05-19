@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ActionController;
+use App\Http\Controllers\CardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,3 +26,5 @@ Route::post('/action/wild', [ActionController::class, 'wild']);
 Route::post('/action/plusTwo', [ActionController::class, 'plusTwo']);
 Route::post('/action/plusFour', [ActionController::class, 'plusFour']);
 Route::post('/action/numberedCard', [ActionController::class, 'numberedCard']);
+Route::ApiResource('cards', CardController::class);
+

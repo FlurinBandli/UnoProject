@@ -10,10 +10,9 @@ class Card extends Model
     use HasFactory;
 
     protected $fillable = [
-        'action',
-        'image',
-        'color',
-    ]; 
+        'image_id',
+        'color_id',
+    ];
     public $timestamps = false;
     public function action()
     {
