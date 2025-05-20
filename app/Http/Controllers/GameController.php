@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Card;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+
 
 class GameController extends Controller{
     // Eigenschaften des Spiels
@@ -29,17 +31,35 @@ class GameController extends Controller{
 
     // Konstruktor, der die Spieler und die oberste Karte initialisiert
     public function __construct() {
-        $this->players = User::limit(4)->get();
-        $this->drawStartingHand();
+        if (session()->has('game')) {
+            $game = session('game');
+
+            $this->players = collect($game['players'])->map(fn($p) => new User((array) $p));
+            $this->hands = $game['hands'];
+            $this->currentPlayer = new User((array) $game['currentPlayer']);
+            $this->currentPlayerIndex = $game['currentPlayerIndex'];
+            $this->currentTurn = $game['currentTurn'];
+            $this->direction = $game['direction'];
+            $this->topCard = new Card((array) $game['topCard']);
+            $this->isGameOver = $game['isGameOver'];
+            $this->cardStack = $game['cardStack'];
+        } else {
+            $this->players = User::limit(4)->get();
+            $this->drawStartingHand();
+            $this->currentPlayer = $this->players->random();
+            $this->saveGame(); // direkt speichern
         }
+
+    }
 
     // zufälligen Spieler auswählen, der das Spiel beginnt und die Richtung festlegen
     public function startGame() {
-        $this->currentPlayer = $this->players->random();
+
         $this->direction = true;
+        $this->currentPlayer = $this->players->random();
 
         return response()->json([
-            'currentPlayer' => $this->currentPlayer,
+            'currentPlayer' => $this->currentPlayer->toArray(),
             'direction' => $this->direction,
             'topCard' => $this->formatCard($this->topCard),
             ]);
@@ -119,7 +139,7 @@ class GameController extends Controller{
         $this->topCard = $playerCards->pop();
 
         foreach ($this->players as $player) {
-            $cards = $PlayerCards->pop(7);
+            $cards = $playerCards->pop(7);
             $this->hands[$player->id] = $cards;
             $player= New PlayerController($cards);
         }
@@ -189,6 +209,55 @@ class GameController extends Controller{
             'direction' => $this->direction,
             'topCard' => $this->formatCard($this->topCard),
             'gameOver' => $this->isGameOver,
+            'hand' => ($this->hands[$this->currentPlayer->id] ?? collect())->map(fn($card) => $this->formatCard($card))->values(),
+
         ]);
     }
+    public function saveGame() {
+        session([
+            'game' => [
+                'players' => $this->players->toArray(),
+                'hands' => $this->hands,
+                'currentPlayer' => $this->currentPlayer->toArray(),
+                'currentPlayerIndex' => $this->currentPlayerIndex,
+                'currentTurn' => $this->currentTurn,
+                'direction' => $this->direction,
+                'topCard' => $this->topCard->toArray(),
+                'isGameOver' => $this->isGameOver,
+                'cardStack' => $this->cardStack,
+            ]
+        ]);
+    }
+
+    public function playCard(Request $request)
+{
+    $playerId = $request->input('player_id');
+    $cardId = $request->input('card_id');
+
+    // Spieler darf nur eigene Karten spielen
+    if ($playerId != $this->currentPlayer->id) {
+        return response()->json(['error' => 'It is not your turn'], 400);
+    }
+
+    // Hole aktuelle Kartenhand
+    $hand = $this->hands[$playerId] ?? collect();
+    $player = new PlayerController($hand);
+
+    // Spieler spielt Karte
+    $playedCard = $player->playCard($cardId);
+    if (!$playedCard) {
+        return response()->json(['error' => 'Card not found in hand'], 404);
+    }
+
+    // Update Spielfeld
+    $this->hands[$playerId] = $player->cards;
+    $this->topCard = $playedCard;
+    $this->saveGame(); // wichtig: Zustand speichern
+
+    return response()->json([
+        'success' => true,
+        'playedCard' => $this->formatCard($playedCard),
+        'newTopCard' => $this->formatCard($this->topCard),
+    ]);
+}
 }

@@ -23,7 +23,7 @@ class PlayerController extends Controller
     private $cards = null;
 
     public function __construct($cardsAsParam=null) {
-        $this->$cards =$cardsAsParam;
+        $this->cards =$cardsAsParam;
     }
 
     public function playCard($card_id)
@@ -33,9 +33,8 @@ class PlayerController extends Controller
             // Logic to play the card
             // For example, remove the card from the player's hand
             $this->cards = $this->cards->where('id', '!=', $card_id);
-            return Redirect::back()->with('message', 'Card played successfully!');
+            return $card; // ✔️ Rückgabe der Karte
         }
-        return Redirect::back()->with('error', 'Card not found!');
     }
     public function takeCard($card_stack)
     {
