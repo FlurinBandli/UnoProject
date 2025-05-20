@@ -51,36 +51,15 @@ class LobbyController extends Controller
             $gameCode = mt_rand(100000, 999999);
         } while (Game::where('game_code', $gameCode)->exists()); // Keep generating until unique
 
-        // 2. Get the authenticated user's ID
         $hostId = Auth::id();
 
-        // 3. Create the game entry in the database
         $game = Game::create([
             'game_code' => $gameCode,
             'host_id' => $hostId,
             'name' => 'lobby_name',
         ]);
 
-        // 4. Redirect to the lobby page, passing the newly created game data
-        return Inertia::location(route('lobby.show', $game->game_code));
-
-
-        // // Validierung der eingegebenen Daten (z.B. Name der Lobby)
-        // $request->validate([
-        //     'name' => 'required|string|max:255',
-        //     // Weitere Validierungsregeln hinzufügen, falls erforderlich
-        // ]);
-
-        // // Erstellen einer neuen Lobby-Instanz
-        // $lobby = new Lobby();
-        // $lobby->name = $request->input('name');
-        // $lobby->creator_id = Auth::id(); // Setzt den Ersteller der Lobby auf den aktuell angemeldeten Benutzer
-        // // Initialisiere die Spielerliste (der Ersteller ist der erste Spieler)
-        // $lobby->players()->attach(Auth::id());
-        // $lobby->save();
-
-        // // Weiterleitung des Benutzers zur Lobby-Seite oder einer Übersichtsseite
-        // return redirect()->route('lobby.show', $lobby->id)->with('success', 'Lobby erfolgreich erstellt!');
+        return redirect()->route('lobby.show', $game->game_code);
     }
 
     /**
