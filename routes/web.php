@@ -5,6 +5,7 @@ use App\Http\Controllers\LobbyController;
 use App\Http\Controllers\GameController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
 use Inertia\Inertia;
 
 /*
@@ -39,5 +40,28 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 Route::view('/simulator', 'simulator');
+
+Route::get('/home', function () {
+    return Inertia::render('Home', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'laravelVersion' => Application::VERSION,
+        'phpVersion' => PHP_VERSION,
+    ]);
+})->middleware(['auth'])->name('home');
+
+Route::post('/lobby', [LobbyController::class, 'store'])
+    ->middleware(['auth'])
+    ->name('lobby.store');
+
+Route::get('/lobby/{gameCode}', function ($gameCode) {
+    // Find the game by its unique code
+    $game = \App\Models\Game::with('host')->where('game_code', $gameCode)->firstOrFail();
+
+    return Inertia::render('Lobby', [
+        'game' => $game->toArray(),
+    ]);
+})->middleware(['auth'])
+    ->name('lobby.show');
 
 require __DIR__.'/auth.php';

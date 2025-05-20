@@ -7,6 +7,7 @@ import { Link } from '@inertiajs/react';
 
 export default function Authenticated({ auth, header, children }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
+    const user = auth.user;
 
     return (
         <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
@@ -23,6 +24,10 @@ export default function Authenticated({ auth, header, children }) {
                             <div className="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex">
                                 <NavLink href={route('dashboard')} active={route().current('dashboard')}>
                                     Dashboard
+                                </NavLink>
+
+                                <NavLink href={route('home')} active={route().current('home')}>
+                                    Home
                                 </NavLink>
                             </div>
                         </div>
