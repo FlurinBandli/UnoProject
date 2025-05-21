@@ -24,6 +24,19 @@ export default function Lobby({ auth, game }) {
                                     <h3 className="text-lg font-semibold mb-2">Lobby Details:</h3>
                                     <p><strong>Game Code:</strong> <span className="font-mono text-xl text-indigo-700">{game.game_code}</span></p>
                                     <p><strong>Host:</strong> {game.host.name}</p>
+
+                                    <h4 className="text-md font-semibold mb-2">Connected Users:</h4>
+                                    {game.users && game.users.length > 0 ? (
+                                        <ul className="list-disc list-inside">
+                                            {game.users.map(user => (
+                                                <li key={user.id}>
+                                                    {user.name} {user.id === game.host_id ? '(Host)' : ''}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <p>No users connected yet (this shouldn't happen if host joins automatically).</p>
+                                    )}
                                 </div>
                             )}
 

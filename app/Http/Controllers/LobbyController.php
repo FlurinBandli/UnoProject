@@ -113,23 +113,28 @@ class LobbyController extends Controller
      * Lässt einen Benutzer einer bestehenden Lobby beitreten.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Lobby  $lobby
+     * @param  \App\Models\Game  $game
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function join(Request $request, Lobby $lobby)
+    public function join(Request $request)
     {
-        // Überprüfen, ob der Benutzer bereits in der Lobby ist
-        if ($lobby->players()->where('user_id', Auth::id())->exists()) {
-            return redirect()->route('lobby.show', $lobby->id)->with('warning', 'Du bist bereits dieser Lobby beigetreten.');
+
+        $request->validate([
+            'game_code' => ['required', 'string', 'size:6', 'exists:games,game_code'],
+        ], [
+            'game_code.exists' => 'The provided game code is invalid.'
+        ]);
+
+        $gameCode = $request->input('game_code');
+        $game = Game::where('game_code', $gameCode)->first();
+        $user = Auth::user();
+
+        // Check if the user is already in this game
+        if ($game->users->contains($user->id)) {
+            return redirect()->route('lobby.show', $gameCode);
         }
-
-        // Hinzufügen des aktuell angemeldeten Benutzers zur Lobby
-        $lobby->players()->attach(Auth::id());
-
-        // Optional: Broadcasten eines Ereignisses, um andere Spieler in der Lobby zu benachrichtigen
-        // broadcast(new UserJoinedLobby($lobby, Auth::user()));
-
-        return redirect()->route('lobby.show', $lobby->id)->with('success', 'Erfolgreich der Lobby beigetreten!');
+        $game->users()->attach($user->id);
+        return redirect()->route('lobby.show', $gameCode);
     }
 
     /**

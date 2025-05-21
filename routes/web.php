@@ -56,12 +56,16 @@ Route::post('/lobby', [LobbyController::class, 'store'])
 
 Route::get('/lobby/{gameCode}', function ($gameCode) {
     // Find the game by its unique code
-    $game = \App\Models\Game::with('host')->where('game_code', $gameCode)->firstOrFail();
+    $game = \App\Models\Game::with('host', 'users')->where('game_code', $gameCode)->firstOrFail();
 
     return Inertia::render('Lobby', [
         'game' => $game->toArray(),
     ]);
 })->middleware(['auth'])
     ->name('lobby.show');
+
+Route::post('/lobby/join', [LobbyController::class, 'join'])
+    ->middleware(['auth'])
+    ->name('lobby.join');
 
 require __DIR__.'/auth.php';

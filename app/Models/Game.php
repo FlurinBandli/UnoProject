@@ -21,7 +21,7 @@ class Game extends Model
         return $this->belongsTo(User::class, 'host_id');
     }
 
-    public function players()
+    public function users()
     {
         return $this->belongsToMany(User::class, 'game_user', 'game_id', 'user_id');
     }
