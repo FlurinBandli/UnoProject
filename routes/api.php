@@ -44,3 +44,9 @@ Route::post('/game/test-apply-penalty', [GameTestController::class, 'testApplyPe
 Route::post('/game/test-check-winner', [GameTestController::class, 'testCheckWinner']);
 Route::post('/game/test-end-game', [GameTestController::class, 'testEndGame']);
 Route::get('/game/test-get-game-state', [GameTestController::class, 'testGetGameState']);
+
+//Image Routes
+Route::post('/image/create', [ImageController::class, 'createImage']);
+Route::get('/image/read/{id}', [ImageController::class, 'readImage']);
+Route::put('/image/update/{id}', [ImageController::class, 'updateImage']);
+Route::delete('/image/delete/{id}', [ImageController::class, 'deleteImage']);
