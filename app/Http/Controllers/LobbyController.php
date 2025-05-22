@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use App\Events\UserJoinedLobby;
 
 class LobbyController extends Controller
 {
@@ -134,6 +135,9 @@ class LobbyController extends Controller
             return redirect()->route('lobby.show', $gameCode);
         }
         $game->users()->attach($user->id);
+
+        event(new UserJoinedLobby($game, $user));
+
         return redirect()->route('lobby.show', $gameCode);
     }
 

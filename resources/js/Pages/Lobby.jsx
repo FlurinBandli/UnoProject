@@ -1,10 +1,41 @@
-// resources/js/Pages/Lobby.jsx
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
+import React, { useEffect, useState } from 'react';
+import Echo from 'laravel-echo';
+import Pusher from 'pusher-js';
 
 // Receive the 'game' prop in addition to 'auth'
-export default function Lobby({ auth, game }) {
+export default function Lobby({ auth, game: initialGame }) {
+    const [game, setGame] = useState(initialGame);
+
+    useEffect(() => {
+        // Initialize Echo only if game data is available
+        if (!game || !game.game_code) {
+            return;
+        }
+
+        const echo = new Echo({
+            broadcaster: 'reverb',
+            key: import.meta.env.VITE_REVERB_APP_KEY,
+            wsHost: import.meta.env.VITE_REVERB_HOST,
+            wsPort: import.meta.env.VITE_REVERB_PORT,
+            wssPort: import.meta.env.VITE_REVERB_PORT,
+            forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
+            enabledTransports: ['ws', 'wss'],
+        });
+
+        // Listen for the 'user-joined' event on the specific lobby channel
+        echo.channel(`lobby.${game.game_code}`)
+            .listen('.user-joined', (e) => {
+                console.log('User joined event received:', e);
+                setGame(e.game);
+            });
+
+        return () => {
+            echo.leaveChannel(`lobby.${game.game_code}`);
+        };
+    }, [game ? game.game_code : null]);
+
     return (
         <AuthenticatedLayout
             auth={auth}
