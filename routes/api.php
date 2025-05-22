@@ -47,10 +47,10 @@ Route::post('/game/test-end-game', [GameTestController::class, 'testEndGame']);
 Route::get('/game/test-get-game-state', [GameTestController::class, 'testGetGameState']);
 
 // House Rules Routes
-Route::get('/house-rules/throw-in', [HouseRulesController::class, 'throwIn']);
-Route::get('/house-rules/draw-until-playable', [HouseRulesController::class, 'drawUntilPlayable']);
-Route::get('/house-rules/stack-plus-two', [HouseRulesController::class, 'stackPlusTwo']);
-Route::get('/house-rules/stack-plus-four', [HouseRulesController::class, 'stackPlusFour']);
-Route::get('/house-rules/stack-two-on-four-same-color', [HouseRulesController::class, 'stackPlusTwoPlusFourSameColor']);
+Route::post('/house-rules/throw-in', [HouseRulesController::class, 'throwIn']);
+Route::post('/house-rules/draw-until-playable', [HouseRulesController::class, 'drawUntilPlayable']);
+Route::post('/house-rules/stack-plus-two', [HouseRulesController::class, 'stackPlusTwo']);
+Route::post('/house-rules/stack-plus-four', [HouseRulesController::class, 'stackPlusFour']);
+Route::post('/house-rules/stack-two-on-four-same-color', [HouseRulesController::class, 'stackTwoOnFourSameColor']);
 
 Route::ApiResource('house-rules', HouseRulesController::class);

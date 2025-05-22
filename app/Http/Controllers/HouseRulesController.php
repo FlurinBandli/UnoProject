@@ -52,7 +52,10 @@ class HouseRulesController extends Controller
             return response()->json(['message' => 'Hausregel konnte nicht erstellt werden']);
         }
 
-        return response()->json($houseRule, 201);
+        return response()->json([
+            'message' => 'Hausregel erfolgreich erstellt',
+            'house_rule' => $houseRule,
+        ]);
     }
 
     // Vorhandene Hausregel aktualisieren
@@ -73,7 +76,10 @@ class HouseRulesController extends Controller
 
         $houseRule->update($validated);
 
-        return response()->json($houseRule);
+        return response()->json([
+            'message' => 'Hausregel erfolgreich aktualisiert',
+            'house_rule' => $houseRule,
+        ]);
     }
 
     // Hausregel löschen
@@ -147,23 +153,90 @@ class HouseRulesController extends Controller
         ]);
     }
 
-    public function drawUntilPlayable()
+    public function drawUntilPlayable(Request $request) :JsonResponse
     {
-        if ($playerCount == 2) {}
+        $validated = $request->validate([
+            'player_id' => 'required|integer|exists:players,id',
+        ]);
+
+        $rule = HouseRule::where('name', 'drawUntilPlayable')
+            ->where('enabled', true)
+            ->first();
+
+        if (!$rule) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hausregel nicht aktiviert',
+            ]);
+        }
+        $playerId = $validated['player_id'];
+        $playerCount = count($this->actionController->players);
+        $hand = collect($this->actionController->hands[$playerId] ?? []);
+        $topCard = $this->actionController->topCard;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Hausregel aktiviert',
+        ]);
     }
 
-    public function stackPlusTwo()
+    public function stackPlusTwo(Request $request) :JsonResponse
     {
+        $validated = $request->validate([
+            'player_id' => 'required|integer|exists:players,id',
+        ]);
+
+        $rule = HouseRule::where('name', 'stackPlusTwo')
+            ->where('enabled', true)
+            ->first();
+
+        if (!$rule) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hausregel nicht aktiviert',
+            ]);
+        }
+
         if ($this->actionController->topCard->action_id == 13) {}
     }
 
-    public function stackPlusFour()
+    public function stackPlusFour(Request $request) :JsonResponse
     {
+        $validated = $request->validate([
+            'player_id' => 'require|integer|exists:players,id',
+        ]);
+
+        $rule = HouseRule::where('name', 'stackPlusFour')
+            ->where('enabled', true)
+            ->first();
+
         if($this->actionController->topCard->action_id == 14) {}
     }
 
-    public function stackTwoOnFourSameColor()
+    public function stackTwoOnFourSameColor(Request $request) :JsonResponse
     {
-        if($this->actionController->topCard->action_id == 14 && $this->actionController->topCard->color_id == $card->color_id) {}
+        $validated = $request->validate([
+            'player_id' => 'required|integer|exists:players,id',
+        ]);
+
+        $rule = HouseRule::where('name', 'stackTwoOnFourSameColor')
+            ->where('enabled', true)
+            ->first();
+
+        if (!$rule) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hausregel nicht aktiviert',
+            ]);
+        }
+
+        $playerId = $validated['player_id'];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Hausregel aktiviert',
+            'topCard' => $this->actionController->topCard,
+            'playerId' => $playerId,
+        ]);
     }
 }
