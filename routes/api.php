@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GameTestController;
+use App\Http\Controllers\ImageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -48,5 +49,5 @@ Route::get('/game/test-get-game-state', [GameTestController::class, 'testGetGame
 //Image Routes
 Route::post('/image/create', [ImageController::class, 'createImage']);
 Route::get('/image/read/{id}', [ImageController::class, 'readImage']);
-Route::put('/image/update/{id}', [ImageController::class, 'updateImage']);
+Route::post('/image/update/{id}', [ImageController::class, 'updateImage']);
 Route::delete('/image/delete/{id}', [ImageController::class, 'deleteImage']);
