@@ -11,7 +11,7 @@ use Illuminate\Http\jsonResponse;
 class HouseRulesController extends Controller
 {
 
-    private $gameController;
+    private $actionController;
 
     public function __construct(ActionController $actionController)
     {
@@ -31,10 +31,32 @@ class HouseRulesController extends Controller
     public function validateRule(Request $request)
     {
         // Eingabe validieren
-        $validated = $request->validate([
-            'player_id' => 'required|integer|exists:players,id',
+        return $request->validate([
+            'player_id' => 'required|integer|exists:users,id',
             'card_id' => 'required|integer|exists:cards,id',
         ]);
+    }
+
+    // Hausregel aktivieren/deaktivieren
+    public function toggle($id) :JsonResponse
+    {
+        $houseRule = HouseRule::find($id);
+
+        if (!$houseRule) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hausregel nicht gefunden',
+            ], 404);
+        }
+
+        $houseRule->enabled = !$houseRule->enabled;
+        $houseRule->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => $houseRule->enabled ? 'Hausregel aktiviert' : 'Hausregel deaktiviert',
+            'house_rule' => $houseRule,
+        ], 200);
     }
 
     // Alle Hausregeln abrufen
@@ -144,7 +166,16 @@ class HouseRulesController extends Controller
 
         $topCard = $this->actionController->topCard;
 
-        $isMatch = $card['color_id'] == $topCard['color_id'] && $card['action_id'] == $topCard['action_id'];
+        $cardActions = isset($card['actions']) ? $card['actions'] :
+            (is_object($card) && $card->action ? $card->action->pluck('action_name')->toArray() : []);
+
+        $topCardActions = isset($topCard['actions']) ? $topCard['actions'] :
+            (is_object($topCard) && $topCard->action ? $topCard->action->pluck('action_name')->toArray() : []);
+
+        $sameColor = $card['color_id'] == $topCard['color_id'];
+        $sharedAction = count(array_intersect($cardActions, $topCardActions)) > 0;
+
+        $isMatch = $sameColor && $sharedAction;
 
         if(!$isMatch) {
             return response()->json([
@@ -158,10 +189,13 @@ class HouseRulesController extends Controller
             return $c['id'] == $cardId;
          })->values()->all();
 
+        $this->actionController->storePlayerCards();
+
         return response()->json([
             'success' => true,
             'message' => 'Karte erfolgreich gespielt.',
-            'topCard' => $this->actionController->topCard,
+            'topCard' => $this->actionController->formatCard($this->actionController->topCard),
+            'playerHand' => $this->actionController->hands[$playerId],
         ]);
     }
 
@@ -188,11 +222,42 @@ class HouseRulesController extends Controller
 
         $hand = collect($this->actionController->hands[$playerId] ?? []);
         $topCard = $this->actionController->topCard;
+        $drawnCards = [];
+        $foundPlayableCard = false;
 
+        foreach($hand as $card) {
+            $cardActions = isset($card['actions']) ? $card['actions'] :
+                (isset($card->action) ? $card->action->pluck('action_name')->toArray() : []);
+
+            $topCardActions = isset($topCard['actions']) ? $topCard['actions'] :
+                (isset($topCard->action) ? $topCard->action->pluck('action_name')->toArray() : []);
+
+            if($card['color_id'] == $topCard['color_id'] ||
+               count(array_intersect($cardActions, $topCardActions)) > 0) {
+                $foundPlayableCard = true;
+                break;
+            }
+        }
+
+        while (!$foundPlayableCard) {
+            $newCard = $this->actionController->drawCard();
+            $drawnCards[] = $newCard;
+            $hand->push($newCard);
+
+            $this->actionController->hands[$playerId][] = $newCard;
+
+            $newCardActions = isset($newCard['actions']) ? $newCard['actions'] : [];
+            if ($newCard['color_id'] == $topCard['color_id'] ||
+                count(array_intersect($newCardActions, $topCardActions)) > 0) {
+                $foundPlayableCard = true;
+            }
+        }
+
+        $this->actionController->storePlayerCards();
 
         return response()->json([
             'success' => true,
-            'message' => 'Hausregel aktiviert',
+            'message' => $foundPlayableCard ? 'Spielbare Karte gefunden.' : 'Keine spielbare Karte gefunden.',
         ]);
     }
 
@@ -207,7 +272,35 @@ class HouseRulesController extends Controller
             ]);
         }
 
-        if ($this->actionController->topCard->action_id == 13) {}
+        $topCard = $this->actionController->topCard;
+        $topCardActions = isset($topCard['actions']) ? $topCard['actions'] :
+            (isset($topCard->action) ? $topCard->action->pluck('action_name')->toArray() : []);
+
+        if(!in_array('+2', $topCardActions)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Die oberste Karte ist keine +2 Karte.',
+            ]);
+        }
+
+        $playerId = $validated['player_id'];
+        $cardId = $validated['card_id'];
+
+        $playerCard = Card::with('action')->find($cardId);
+        $playerCardActions = $playerCard->action->pluck('action_name')->toArray();
+
+        if(!in_array('+2', $playerCardActions)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Diese Karte ist keine +2 Karte.',
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => '+2 Karte gestapelt. Nächster Spieler muss ziehen.',
+            'topCard' => $this->actionController->topCard,
+        ]);
     }
 
     public function stackPlusFour(Request $request) :JsonResponse
