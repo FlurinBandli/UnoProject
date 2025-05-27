@@ -42,6 +42,7 @@ class HouseRulesController extends Controller
     {
         $houseRule = HouseRule::find($id);
 
+        // Überprüfen, ob die Hausregel existiert
         if (!$houseRule) {
             return response()->json([
                 'success' => false,
@@ -49,9 +50,11 @@ class HouseRulesController extends Controller
             ], 404);
         }
 
+        // Aktivieren oder Deaktivieren der Hausregel
         $houseRule->enabled = !$houseRule->enabled;
         $houseRule->save();
 
+        // Rückgabe der aktualisierten Hausregel
         return response()->json([
             'success' => true,
             'message' => $houseRule->enabled ? 'Hausregel aktiviert' : 'Hausregel deaktiviert',
@@ -80,6 +83,7 @@ class HouseRulesController extends Controller
     // Neue Hausregel erstellen
     public function store(Request $request)
     {
+        // Eingabe validieren
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:house_rules',
             'description_en' => 'required|string|max:255',
@@ -102,6 +106,7 @@ class HouseRulesController extends Controller
     // Vorhandene Hausregel aktualisieren
     public function update(Request $request, $id)
     {
+        // Eingabe validieren
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:house_rules,name,' .$id,
             'description_en' => 'required|string|max:255',
@@ -140,10 +145,14 @@ class HouseRulesController extends Controller
         ]);
     }
 
+    // Hausregeln für das Spiel
+
+    // Spieler kann eine Karte werfen, die zur obersten Karte passt, ohne am Zug zu sein
     public function throwIn(Request $request) : JsonResponse
     {
         $validated = $this->validateRule($request);
 
+        // Überprüfen, ob die Hausregel aktiviert ist
         if (!$this->isRuleEnabled('throwIn')) {
             return response()->json([
                 'success' => false,
@@ -154,7 +163,7 @@ class HouseRulesController extends Controller
         $playerId = $validated['player_id'];
         $cardId = $validated['card_id'];
 
-        $hand = collect($this->actionController->hands[$playerId] ?? []);
+        $hand = collect($this->actionController->hands[$playerId]);
         $card = $hand->firstWhere('id', $cardId);
 
         if (!$card) {
@@ -164,16 +173,14 @@ class HouseRulesController extends Controller
             ]);
         }
 
+        // Überprüfen, ob die Karte zur obersten Karte passt
         $topCard = $this->actionController->topCard;
 
-        $cardActions = isset($card['actions']) ? $card['actions'] :
-            (is_object($card) && $card->action ? $card->action->pluck('action_name')->toArray() : []);
+        $topCardActions = $topCard->action->pluck('action_name')->toArray();
+        $playerCardActions = $card->action->pluck('action_name')->toArray();
 
-        $topCardActions = isset($topCard['actions']) ? $topCard['actions'] :
-            (is_object($topCard) && $topCard->action ? $topCard->action->pluck('action_name')->toArray() : []);
-
-        $sameColor = $card['color_id'] == $topCard['color_id'];
-        $sharedAction = count(array_intersect($cardActions, $topCardActions)) > 0;
+        $sameColor = $card->color_id == $topCard->color_id;
+        $sharedAction = $topCardActions == $playerCardActions;
 
         $isMatch = $sameColor && $sharedAction;
 
@@ -184,18 +191,12 @@ class HouseRulesController extends Controller
             ]);
         }
 
-        $this->actionController->topCard = $card;
-        $this->actionController->hands[$playerId] = $hand->reject(function ($c) use ($cardId) {
-            return $c['id'] == $cardId;
-         })->values()->all();
-
         $this->actionController->storePlayerCards();
 
+        // Nachricht, nach erfolgreichem Ausführen der Funktion
         return response()->json([
             'success' => true,
             'message' => 'Karte erfolgreich gespielt.',
-            'topCard' => $this->actionController->formatCard($this->actionController->topCard),
-            'playerHand' => $this->actionController->hands[$playerId],
         ]);
     }
 
@@ -203,6 +204,7 @@ class HouseRulesController extends Controller
     {
         $validated = $this->validateRule($request);
 
+        // Überprüfen, ob die Hausregel aktiviert ist
         if (!$this->isRuleEnabled('drawUntilPlayable')) {
             return response()->json([
                 'success' => false,
@@ -210,50 +212,28 @@ class HouseRulesController extends Controller
             ]);
         }
 
+        // Spieleranzahl überprüfen
         $playerId = $validated['player_id'];
-        $playerCount = count($this->actionController->players);
+        $currentPlayerCount = count($this->actionController->players);
 
-        if($playerCount != 2) {
+        if($currentPlayerCount != 2) {
             return response()->json([
                 'success' => false,
                 'message' => 'Hausregel gilt nur für zwei Spieler.',
             ]);
         }
 
-        $hand = collect($this->actionController->hands[$playerId] ?? []);
+        // Überprüfen, ob der Spieler eine Karte spielen kann
+        $hand = collect($this->actionController->hands[$playerId]);
         $topCard = $this->actionController->topCard;
-        $drawnCards = [];
         $foundPlayableCard = false;
 
-        foreach($hand as $card) {
-            $cardActions = isset($card['actions']) ? $card['actions'] :
-                (isset($card->action) ? $card->action->pluck('action_name')->toArray() : []);
-
-            $topCardActions = isset($topCard['actions']) ? $topCard['actions'] :
-                (isset($topCard->action) ? $topCard->action->pluck('action_name')->toArray() : []);
-
-            if($card['color_id'] == $topCard['color_id'] ||
-               count(array_intersect($cardActions, $topCardActions)) > 0) {
+        foreach ($this->actionController->hands[$this->actionController->currentPlayer->id] as $card) {
+            if ($card->action == $topCard->action || $card->color_id == $topCard->color_id) {
                 $foundPlayableCard = true;
                 break;
             }
         }
-
-        while (!$foundPlayableCard) {
-            $newCard = $this->actionController->drawCard();
-            $drawnCards[] = $newCard;
-            $hand->push($newCard);
-
-            $this->actionController->hands[$playerId][] = $newCard;
-
-            $newCardActions = isset($newCard['actions']) ? $newCard['actions'] : [];
-            if ($newCard['color_id'] == $topCard['color_id'] ||
-                count(array_intersect($newCardActions, $topCardActions)) > 0) {
-                $foundPlayableCard = true;
-            }
-        }
-
-        $this->actionController->storePlayerCards();
 
         return response()->json([
             'success' => true,
@@ -265,6 +245,7 @@ class HouseRulesController extends Controller
     {
         $validated = $this->validateRule($request);
 
+        // Überprüfen, ob die Hausregel aktiviert ist
         if (!$this->isRuleEnabled('stackPlusTwo')) {
             return response()->json([
                 'success' => false,
@@ -272,10 +253,13 @@ class HouseRulesController extends Controller
             ]);
         }
 
-        $topCard = $this->actionController->topCard;
-        $topCardActions = isset($topCard['actions']) ? $topCard['actions'] :
-            (isset($topCard->action) ? $topCard->action->pluck('action_name')->toArray() : []);
+        $playerId = $validated['player_id'];
+        $cardId = $validated['card_id'];
 
+        $topCard = $this->actionController->topCard;
+        $topCardActions = $topCard->action->pluck('action_name')->toArray();
+
+        // Überprüfen, ob sowohl die oberste Karte als auch die gespielte Karte eine +2 Karte ist
         if(!in_array('+2', $topCardActions)) {
             return response()->json([
                 'success' => false,
@@ -283,12 +267,10 @@ class HouseRulesController extends Controller
             ]);
         }
 
-        $playerId = $validated['player_id'];
-        $cardId = $validated['card_id'];
-
         $playerCard = Card::with('action')->find($cardId);
         $playerCardActions = $playerCard->action->pluck('action_name')->toArray();
 
+        //
         if(!in_array('+2', $playerCardActions)) {
             return response()->json([
                 'success' => false,
@@ -307,6 +289,7 @@ class HouseRulesController extends Controller
     {
         $validated = $this->validateRule($request);
 
+        // Überprüfen, ob die Hausregel aktiviert ist
         if (!$this->isRuleEnabled('stackPlusFour')) {
             return response()->json([
                 'success' => false,
@@ -314,13 +297,42 @@ class HouseRulesController extends Controller
             ]);
         }
 
-        if($this->actionController->topCard->action_id == 14) {}
+        $playerId = $validated['player_id'];
+        $cardId = $validated['card_id'];
+
+        $topCard = $this->actionController->topCard;
+        $topCardActions = $topCard->action->pluck('action_name')->toArray();
+
+        // Überprüfen, ob sowohl die oberste Karte als auch die gespielte Karte eine +4 Karte ist
+        if(!in_array('+4', $topCardActions)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Die oberste Karte ist keine +4 Karte.',
+            ]);
+        }
+
+        $playerCard = Card::with('action')->find($cardId);
+        $playerCardActions = $playerCard->action->pluck('action_name')->toArray();
+
+        if(!in_array('+4', $playerCardActions)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Diese Karte ist keine +4 Karte.',
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => '+4 Karte gestapelt. Nächster Spieler muss ziehen.',
+            'topCard' => $this->actionController->topCard,
+        ]);
     }
 
     public function stackTwoOnFourSameColor(Request $request) :JsonResponse
     {
         $validated = $this->validateRule($request);
 
+        // Überprüfen, ob die Hausregel aktiviert ist
         if (!$this->isRuleEnabled('stackTwoOnFourSameColor')) {
             return response()->json([
                 'success' => false,
@@ -329,6 +341,29 @@ class HouseRulesController extends Controller
         }
 
         $playerId = $validated['player_id'];
+        $cardId = $validated['card_id'];
+
+        $topCard = $this->actionController->topCard;
+        $topCardActions = $topCard->action->pluck('action_name')->toArray();
+
+        // Überprüfen, ob die oberste Karte eine +4 Karte ist
+        if(!in_array('+4', $topCardActions)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Die oberste Karte ist keine +4 Karte.',
+            ]);
+        }
+
+        $playerCard = Card::with('action')->find($cardId);
+        $playerCardActions = $playerCard->action->pluck('action_name')->toArray();
+
+        // Überprüfen, ob die gespielte Karte eine +2 Karte ist und die gleiche Farbe wie die oberste Karte hat
+        if(!in_array('+2', $playerCardActions) || $topCard->color_id == $playerCard->color_id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Diese Karte ist keine +2 Karte oder hat die falsche Farbe.',
+            ]);
+        }
 
         return response()->json([
             'success' => true,
