@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import React, { useEffect, useState } from 'react';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
@@ -7,10 +7,12 @@ import Pusher from 'pusher-js';
 // Receive the 'game' prop in addition to 'auth'
 export default function Lobby({ auth, game: initialGame }) {
     const [game, setGame] = useState(initialGame);
+    const [presentUsers, setPresentUsers] = useState([]);
 
     useEffect(() => {
         // Initialize Echo only if game data is available
-        if (!game || !game.game_code) {
+        if (!initialGame || !initialGame.game_code) {
+            console.warn("Lobby.jsx: game or game code not found");
             return;
         }
 
@@ -24,17 +26,73 @@ export default function Lobby({ auth, game: initialGame }) {
             enabledTransports: ['ws', 'wss'],
         });
 
-        // Listen for the 'user-joined' event on the specific lobby channel
-        echo.channel(`lobby.${game.game_code}`)
-            .listen('.user-joined', (e) => {
-                console.log('User joined event received:', e);
-                setGame(e.game);
-            });
+        // Listen for events on the specific lobby channel
+        const lobbyChannel = echo.join(`lobby.${initialGame.game_code}`)
+
+        // Event to handle successful subscription
+        lobbyChannel.here((users) => {
+
+            console.log('Currently present users:', users);
+            setPresentUsers(users);
+
+            setGame(prevGame => ({
+                ...prevGame,
+                users: users.map(u => ({ id: u.id, name: u.name }))
+            }));
+        })
+
+        // Event to handle user successfully joining the channel
+        lobbyChannel.joining((user) => {
+            console.log('User joined presence:', user.name);
+            setPresentUsers(prevUsers => [...prevUsers, user]);
+            setGame(prevGame => ({
+                ...prevGame,
+                users: [...(prevGame.users || []), { id: user.id, name: user.name }]
+            }));
+        })
+
+        // Event to handle user leaving/disconecting the channel
+        lobbyChannel.leaving((user) => {
+            console.log('User leaving presence:', user.name);
+            setPresentUsers(prevUsers => prevUsers.filter(u => u.id !== user.id));
+            setGame(prevGame => ({
+                ...prevGame,
+                users: (prevGame.users || []).filter(u => u.id !== user.id)
+            }));
+        })
+
+        // Event to handle authorization errors or other channel errors
+        lobbyChannel.error((error) => {
+            console.error('Lobby Presence Channel Error:', error);
+            if (error.status === 403) {
+                alert("You are not authorized to join this lobby.");
+                router.visit(route('home'));
+            }
+        });
 
         return () => {
-            echo.leaveChannel(`lobby.${game.game_code}`);
+            echo.leave(`lobby.${initialGame.game_code}`);
+            console.log(`Lobby.jsx: Left presence channel lobby.${initialGame.game_code}`);
         };
-    }, [game ? game.game_code : null]);
+    }, [initialGame ? initialGame.game_code : null]);
+
+    const handleLeaveLobby = () => {
+        if (game && confirm('Are you sure you want to leave this lobby?')) {
+            console.log(game.game_code);
+            router.post(route('lobby.leave', game.game_code));
+        }
+    };
+
+    const isHost = auth.user.id === game?.host_id;
+
+    const displayedUsers = presentUsers.map(pUser => {
+        const gameUser = game?.users.find(u => u.id === pUser.id);
+        return {
+            id: pUser.id,
+            name: pUser.name,
+            isHost: pUser.id === game?.host_id
+        };
+    });
 
     return (
         <AuthenticatedLayout
@@ -57,17 +115,26 @@ export default function Lobby({ auth, game: initialGame }) {
                                     <p><strong>Host:</strong> {game.host.name}</p>
 
                                     <h4 className="text-md font-semibold mb-2">Connected Users:</h4>
-                                    {game.users && game.users.length > 0 ? (
+                                    {displayedUsers && displayedUsers.length > 0 ? (
                                         <ul className="list-disc list-inside">
-                                            {game.users.map(user => (
+                                            {displayedUsers.map(user => (
                                                 <li key={user.id}>
                                                     {user.name} {user.id === game.host_id ? '(Host)' : ''}
                                                 </li>
                                             ))}
                                         </ul>
                                     ) : (
-                                        <p>No users connected yet (this shouldn't happen if host joins automatically).</p>
+                                        <p>No users currently connected</p>
                                     )}
+
+                                    <div className="mt-4">
+                                        <button
+                                            onClick={handleLeaveLobby}
+                                            className="inline-flex items-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-red-500 focus:bg-red-500 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition ease-in-out duration-150"
+                                        >
+                                            {isHost ? 'Close Lobby' : 'Leave Lobby'}
+                                        </button>
+                                    </div>
                                 </div>
                             )}
 

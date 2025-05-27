@@ -68,4 +68,8 @@ Route::post('/lobby/join', [LobbyController::class, 'join'])
     ->middleware(['auth'])
     ->name('lobby.join');
 
+Route::post('/lobby/{game}/leave', [LobbyController::class, 'leave'])
+    ->middleware(['auth'])
+    ->name('lobby.leave');
+
 require __DIR__.'/auth.php';

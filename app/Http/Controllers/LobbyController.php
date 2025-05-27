@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Events\UserJoinedLobby;
+use App\Events\UserLeftLobby;
 
 class LobbyController extends Controller
 {
@@ -59,6 +60,9 @@ class LobbyController extends Controller
             'host_id' => $hostId,
             'name' => 'lobby_name',
         ]);
+
+        $game->users()->attach($hostId);
+        $game->load('users');
 
         return redirect()->route('lobby.show', $game->game_code);
     }
@@ -148,21 +152,28 @@ class LobbyController extends Controller
      * @param  \App\Models\Lobby  $lobby
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function leave(Request $request, Lobby $lobby)
+    public function leave(Request $request, Game $game)
     {
-        // Entfernen des aktuell angemeldeten Benutzers aus der Lobby
-        $lobby->players()->detach(Auth::id());
+        $user = Auth::user();
 
-        // Optional: Broadcasten eines Ereignisses, um andere Spieler in der Lobby zu benachrichtigen
-        // broadcast(new UserLeftLobby($lobby, Auth::user()));
-
-        // Wenn der Benutzer der Ersteller war und die Lobby leer ist, kann die Lobby gelöscht werden
-        if ($lobby->creator_id === Auth::id() && $lobby->players()->count() === 0) {
-            $lobby->delete();
-            return redirect()->route('lobby.index')->with('info', 'Lobby verlassen und gelöscht, da sie leer war.');
+        // Check if the authenticated user is part of this game
+        if (!$game->users->contains($user->id)) {
+            return redirect()->route('home')->with('error', 'You are not in this lobby.');
         }
 
-        return redirect()->route('lobby.index')->with('success', 'Lobby erfolgreich verlassen.');
+        $game->users()->detach($user->id);
+
+        // Logic for closing the lobby if the host leaves
+        if ($user->id === $game->host_id) {
+            $game->delete();
+
+            return redirect()->route('home')->with('success', 'Lobby closed.');
+        } else {
+            $game->load('users', 'host');
+            event(new UserLeftLobby($game, $user));
+
+            return redirect()->route('home')->with('success', 'You have left the lobby.');
+        }
     }
 
     /**

@@ -25,4 +25,9 @@ class Game extends Model
     {
         return $this->belongsToMany(User::class, 'game_user', 'game_id', 'user_id');
     }
+
+    public function getRouteKeyName()
+    {
+        return 'game_code';
+    }
 }
