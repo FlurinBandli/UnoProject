@@ -17,7 +17,9 @@ class HouseRuleFactory extends Factory
     public function definition()
     {
         return [
-            'name' => fake()->word(),
+            'identifier' => fake()->word(),
+            'name_en' => fake()->word(),
+            'name_de' => fake()->word(),
             'description_en' => fake()->sentence(),
             'description_de' => fake()->sentence(),
             'enabled' => false,
