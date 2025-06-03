@@ -16,35 +16,45 @@
                 color: white;
             }
 
+            /* Container für die Regeln */
             .rules-container {
                 background-color: #545454;
-                margin: 30px auto;
+                margin: 30px 20px;
                 padding: 20px;
                 padding-bottom: 50px;
-                width: 100%;
                 border-radius: 10px;
             }
 
             li {
                 display: grid;
-                grid-template-columns: 20% 60% 10% 10%;
-                justify-content: center;
-                align-items: center;
-                gap: 10px 20px;
-                margin: 10px;
-                margin-bottom: 20px;
-
+                flex-direction: column;
             }
 
-            .nameDiv {
+            /* Layout der einzelnen Regelzeilen*/
+            .rule-header {
+                display: grid;
+                grid-template-columns: 80% 5% 10%;
+                text-align: left;
+                gap: 15px;
+                margin-bottom: 20px;
+                font-size: 2rem;
+            }
 
-                font-size: 1.2rem;
+            .description {
+                padding-left:10px;
+                font-size: 0.9rem;
+                margin-top: 10px;
+                padding-bottom: 8px;
+                width: 60%;
+                text-align: center;
             }
 
             h1 {
                 text-align: center;
+                padding-bottom: 20px;
             }
 
+            /* Styling für den Switch Button */
             .switch {
                 position: relative;
                 display: inline-block;
@@ -58,6 +68,7 @@
                 height: 0;
             }
 
+            /* Styling für den Slider */
             .slider {
                 position: absolute;
                 cursor: pointer;
@@ -73,6 +84,7 @@
                 box-sizing: border-box;
             }
 
+            /* Styling für den Button */
             .slider:before {
                 position: absolute;
                 content: "";
@@ -86,43 +98,41 @@
                 border-radius: 50%;
             }
 
-            input:checked + .slider {
-                background-color: #545454;
-            }
-
+            /* Postion des Sliders verschieben */
             input:checked + .slider:before {
-                -webkit-transform: translateX(26px);
-                -ms-transform: translateX(26px);
                 transform: translateX(26px);
             }
 
         </style>
     </head>
     <body>
+        <!-- Container für die Hausregeln -->
         <div class="rules-container">
             <h1>Hausregeln Simulator</h1>
             <ul id="rules-list"></ul>
         </div>
 
         <script>
+            // Hausregeln von der API abrufen und anzeigen
             fetch('/api/house-rules')
                 .then(response => response.json())
                 .then(data => {
                     const rulesList = document.getElementById('rules-list');
 
+                    // Für jede Regel ein Listenelement erstellen
                     data.forEach(rule => {
                         const listItem = document.createElement('li');
+
+                        const headerRow = document.createElement('div');
+                        headerRow.classList.add('rule-header');
+
+                        // Name der Regel in Deutsch anzeigen
                         const nameDiv = document.createElement('div');
                         nameDiv.classList.add('nameDiv');
-                        //TODO wechseln auf Deutsch
                         nameDiv.innerText = rule.name_de;
-                        listItem.appendChild(nameDiv);
+                        headerRow.appendChild(nameDiv);
 
-                        //TODO description_de hinzufügen
-                        const descriptionDiv = document.createElement('div');
-                        descriptionDiv.innerText = rule.description_de;
-                        listItem.appendChild(descriptionDiv);
-
+                        // Switch Button für die Regel erstellen
                         const switchLabel = document.createElement('label');
                         switchLabel.classList.add('switch');
 
@@ -135,12 +145,23 @@
 
                         switchLabel.appendChild(input);
                         switchLabel.appendChild(slider);
-                        listItem.appendChild(switchLabel);
+                        headerRow.appendChild(switchLabel);
 
+                        // Text für den Status der Regel (Ein/Aus) erstellen
                         const text = document.createElement('div');
                         text.classList.add('text');
                         text.innerText = rule.enabled ? 'Ein' : 'Aus';
+                        headerRow.appendChild(text);
 
+                        listItem.appendChild(headerRow);
+
+                        // Beschreibung der Regel in Deutsch anzeigen
+                        const descriptionDiv = document.createElement('div');
+                        descriptionDiv.innerText = rule.description_de;
+                        descriptionDiv.classList.add('description');
+                        listItem.appendChild(descriptionDiv);
+
+                        // Für jede Regel einen Event Listener hinzufügen, der den Status von enabled toggelt
                         input.addEventListener('change', () => {
                             fetch(`/api/house-rules/${rule.id}/toggle`, {
                                 method: 'POST',
@@ -150,6 +171,7 @@
                                 }
                             })
 
+                        // Nach dem Toggle den Status der Regel aktualisieren
                         .then(response => response.json())
                         .then(response => {
                             rule.enabled = response.house_rule.enabled;
@@ -158,7 +180,7 @@
                             });
                         });
 
-                        listItem.appendChild(text);
+                        // Listenelement zur Liste hinzufügen
                         rulesList.appendChild(listItem);
                     });
                 });
