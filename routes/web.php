@@ -40,4 +40,6 @@ Route::middleware('auth')->group(function () {
 });
 Route::view('/simulator', 'simulator');
 
+Route::view('/action-simulator', 'action_simulator');
+
 require __DIR__.'/auth.php';

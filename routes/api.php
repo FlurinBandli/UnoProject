@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\ActionController;
 use App\Http\Controllers\GameTestController;
 
 /*
@@ -45,3 +46,12 @@ Route::post('/game/test-apply-penalty', [GameTestController::class, 'testApplyPe
 Route::post('/game/test-check-winner', [GameTestController::class, 'testCheckWinner']);
 Route::post('/game/test-end-game', [GameTestController::class, 'testEndGame']);
 Route::get('/game/test-get-game-state', [GameTestController::class, 'testGetGameState']);
+
+
+// Action Routes
+Route::post('/action/skip', [ActionController::class, 'skip']);
+Route::post('/action/reverse', [ActionController::class, 'reverse']);
+Route::post('/action/plusFour', [ActionController::class, 'plusFour']);
+Route::post('/action/plusTwo', [ActionController::class, 'plusTwo']);
+Route::post('/action/wild', [ActionController::class, 'wild']);
+Route::post('/action/numberedCard', [ActionController::class, 'numberedCard']);
