@@ -25,9 +25,8 @@
                 border-radius: 10px;
             }
 
-            li {
-                display: grid;
-                flex-direction: column;
+            ul {
+                list-style-type: none;
             }
 
             /* Layout der einzelnen Regelzeilen*/
@@ -35,8 +34,8 @@
                 display: grid;
                 grid-template-columns: 80% 5% 10%;
                 text-align: left;
-                gap: 15px;
-                margin-bottom: 20px;
+                gap: 10px;
+                margin-bottom: 10px;
                 font-size: 2rem;
             }
 
@@ -46,7 +45,7 @@
                 margin-top: 10px;
                 padding-bottom: 8px;
                 width: 60%;
-                text-align: center;
+                text-align: left;
             }
 
             h1 {
