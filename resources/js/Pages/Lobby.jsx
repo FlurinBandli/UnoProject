@@ -111,8 +111,10 @@ export default function Lobby({ auth, game: initialGame }) {
                             {game && ( // Check if game prop exists before displaying
                                 <div className="mt-4 p-4 border rounded-md bg-gray-50">
                                     <h3 className="text-lg font-semibold mb-2">Lobby Details:</h3>
+                                    <p><strong>Lobby Name:</strong> <span className="font-bold text-indigo-800">{game.name}</span></p>
                                     <p><strong>Game Code:</strong> <span className="font-mono text-xl text-indigo-700">{game.game_code}</span></p>
                                     <p><strong>Host:</strong> {game.host.name}</p>
+                                    <p><strong>Max Players:</strong> {game.max_players}</p>
 
                                     <h4 className="text-md font-semibold mb-2">Connected Users:</h4>
                                     {displayedUsers && displayedUsers.length > 0 ? (

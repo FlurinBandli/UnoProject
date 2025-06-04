@@ -48,6 +48,10 @@ class LobbyController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate([
+            'lobbyName' => ['required', 'string', 'max:255'],
+            'maxPlayers' => ['required', 'integer', 'min:2', 'max:16'],
+        ]);
 
         do {
             $gameCode = mt_rand(100000, 999999);
@@ -58,7 +62,8 @@ class LobbyController extends Controller
         $game = Game::create([
             'game_code' => $gameCode,
             'host_id' => $hostId,
-            'name' => 'lobby_name',
+            'name' => $request->lobbyName,
+            'max_players' => $request->maxPlayers,
         ]);
 
         $game->users()->attach($hostId);
@@ -127,7 +132,10 @@ class LobbyController extends Controller
         $request->validate([
             'game_code' => ['required', 'string', 'size:6', 'exists:games,game_code'],
         ], [
-            'game_code.exists' => 'The provided game code is invalid.'
+            'game_code.required' => 'The game code is required.',
+            'game_code.string' => 'The game code must be a string.',
+            'game_code.size' => 'The game code must be exactly 6 characters long.',
+            'game_code.exists' => 'The provided game code is invalid or does not exist.'
         ]);
 
         $gameCode = $request->input('game_code');
@@ -137,6 +145,11 @@ class LobbyController extends Controller
         // Check if the user is already in this game
         if ($game->users->contains($user->id)) {
             return redirect()->route('lobby.show', $gameCode);
+        }
+
+        // Check if the lobby is full
+        if ($game->users->count() >= $game->max_players) {
+            return redirect()->back()->with('error', 'Sorry, this lobby is full!');
         }
         $game->users()->attach($user->id);
 
