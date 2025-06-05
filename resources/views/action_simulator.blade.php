@@ -112,8 +112,9 @@
         $('#message').text(xhr.responseJSON?.error || 'Fehler beim Ausspielen');
     });
 }
-    function playPlusTwo(cardId, actionId) {
-        fetch('/api/action/plusTwo', {
+
+    function playAction(cardId, actionId) {
+        fetch('/api/action/${actionId}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -128,12 +129,16 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                document.getElementById('message').textContent = 'Plus Zwei Aktion erfolgreich ausgeführt';
+                document.getElementById('message').textContent = `${actionId} Aktion erfolgreich ausgeführt`;
                 updateGameState();
             } else {
-                document.getElementById('message').textContent = data.error || 'Fehler bei der Plus Zwei Aktion';
+                document.getElementById('message').textContent = data.error || `Fehler bei der ${actionId} Aktion`;
             }
         })
+    }
+
+    function playPlusTwo(cardId, actionId) {
+        playAction(cardId, actionId);
     }
 
     function playPlusFour(cardId, actionId) {
