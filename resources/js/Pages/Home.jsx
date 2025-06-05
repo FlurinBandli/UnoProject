@@ -1,13 +1,19 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout'; // Import the correct layout component
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, useForm  } from '@inertiajs/react';
 import { useState, useEffect  } from 'react';
 
 export default function Home({ auth, flash }) {
     const [joinCode, setJoinCode] = useState('');
 
+    // Create Form
     const { data, setData, post, processing, errors } = useForm({
         lobbyName: '',
         maxPlayers: 4,
+    });
+
+    // Join Form
+    const { data: joinData, setData: setJoinData, post: postJoin, processing: joinProcessing, errors: joinErrors } = useForm({
+        game_code: '',
     });
 
     const createLobby = (e) => {
@@ -24,7 +30,7 @@ export default function Home({ auth, flash }) {
         //     return;
         // }
 
-        router.post(route('lobby.join'), { game_code: joinCode });
+        postJoin(route('lobby.join'), joinData);
     };
 
     return (
@@ -94,14 +100,17 @@ export default function Home({ auth, flash }) {
                             </form>
 
                             <form onSubmit={joinLobby} className="flex-1 flex flex-col sm:flex-row gap-2">
-                                <input
-                                    type="number"
-                                    value={joinCode}
-                                    onChange={(e) => setJoinCode(e.target.value)}
-                                    maxLength="6"
-                                    placeholder="Enter game code"
-                                    className="flex-1 border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
-                                />
+                                <div className="flex-1">
+                                    <input
+                                        type="number"
+                                        value={joinData.game_code}
+                                        onChange={(e) => setJoinData('game_code', e.target.value)}
+                                        maxLength="6"
+                                        placeholder="Enter game code"
+                                        className="w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                                    />
+                                    {joinErrors.game_code && <div className="text-red-500 text-sm mt-1">{joinErrors.game_code}</div>}
+                                </div>
                                 <button
                                     type="submit"
                                     className="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-500 focus:bg-indigo-500 active:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150"

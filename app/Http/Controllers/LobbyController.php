@@ -130,12 +130,12 @@ class LobbyController extends Controller
     {
 
         $request->validate([
-            'game_code' => ['required', 'string', 'size:6', 'exists:games,game_code'],
+            'game_code' => ['required', 'string', 'digits:6', 'exists:games,game_code'],
         ], [
             'game_code.required' => 'The game code is required.',
-            'game_code.string' => 'The game code must be a string.',
-            'game_code.size' => 'The game code must be exactly 6 characters long.',
-            'game_code.exists' => 'The provided game code is invalid or does not exist.'
+            'game_code.integer' => 'The game code must be a string.',
+            'game_code.digits' => 'The game code must be exactly 6 characters long.',
+            'game_code.exists' => 'The provided game code does not exist.'
         ]);
 
         $gameCode = $request->input('game_code');
