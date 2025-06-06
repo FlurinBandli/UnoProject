@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use App\Events\UserJoinedLobby;
 use App\Events\UserLeftLobby;
+use App\Events\UserKickedFromLobby;
 
 class LobbyController extends Controller
 {
@@ -205,6 +206,26 @@ class LobbyController extends Controller
         $lobby->delete();
 
         return redirect()->route('lobby.index')->with('success', 'Lobby erfolgreich gelöscht.');
+    }
+
+    public function kick(Request $request, Game $game, User $userToKick)
+    {
+        $host = Auth::user();
+        if ($host->id !== $game->host_id) {
+            return back()->with('error', 'You are not authorized to kick players from this lobby.');
+        }
+        if ($host->id === $userToKick->id) {
+            return back()->with('error', 'You cannot kick yourself from the lobby.');
+        }
+        if (!$game->users->contains($userToKick->id)) {
+            return back()->with('error', 'The selected user is not in this lobby.');
+        }
+
+        $game->users()->detach($userToKick->id);
+
+        event(new UserKickedFromLobby($game, $userToKick));
+
+        return back()->with('success', $userToKick->name . ' has been kicked from the lobby.');
     }
 
     // Weitere Methoden für die Lobby-Logik können hier hinzugefügt werden,
