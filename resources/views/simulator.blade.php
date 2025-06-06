@@ -33,6 +33,7 @@
 <script>
    function updateGameState() {
     $.get('/api/game/state', function (data) {
+        console.log(data);
         $('#currentPlayer')
             .text(data.currentPlayer?.name || '---')
             .data('id', data.currentPlayer?.id || null);
@@ -58,6 +59,7 @@
 }
 
     $('#startGameBtn').on('click', function () {
+
         $.get('/api/game/start-game', {_token: $('meta[name="csrf-token"]').attr('content')}, function (data) {
             $('#message').text('Spiel gestartet');
             updateGameState();
@@ -65,6 +67,8 @@
     });
 
     $('#drawCardBtn').on('click', function () {
+        const playerId = $('#currentPlayer').data('id');
+        console.log(playerId);
         $.post('/api/game/draw-card', {
             _token: $('meta[name="csrf-token"]').attr('content'),
             player_id: $('#currentPlayer').data('id')

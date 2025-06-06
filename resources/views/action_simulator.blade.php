@@ -50,7 +50,7 @@
         data.hand.forEach(card => {
             handList += `<li>
                 Karte #${card.id} - Farbe ${card.color_id}, Aktion: ${card.actions.join(', ')}
-                <button onclick="playCard(${card.id})" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
+                <button onclick="playCard(${card.id}, '${action_name}', ${actionId})" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
             </li>`;
         });
         $('#playerHand').html(handList);
@@ -76,190 +76,34 @@
         });
     });
 
-    function playCard(cardId, actionId) {
-        switch(actionId) {
-            case 'plusTwo':
-                playPlusTwo(cardId, actionId);
-                break;
-            case 'plusFour':
-                playPlusFour(cardId, actionId);
-                break;
-            case 'wild':
-                playWild(cardId, actionId);
-                break;
-            case 'numberedCard':
-                playNumberedCard(cardId, actionId);
-                break;
-            case 'reverse':
-                playReverse(cardId, actionId);
-                break;
-            case 'skip':
-                playSkip(cardId, actionId);
-                break;
-            default:
-                $('#message').text('Unbekannte Aktion: ' + actionId);
-        }
-    const playerId = $('#currentPlayer').data('id');
+    function playCard(cardId, actionName, actionId) {
+        const playerId = document.getElementById('currentPlayer').dataset.id;
+        const url = `/api/action/${actionName}`;
+        const data = {
+            player_id: playerId,
+            card_id: cardId,
+            action_id: actionId,
+        };
 
-    $.get('/api/game/play-card', {
-        _token: $('meta[name="csrf-token"]').attr('content'),
-        player_id: playerId,
-        card_id: cardId
-    }, function (res) {
-        $('#message').text('Karte gespielt: #' + res.playedCard.id);
-        updateGameState();
-    }).fail(function (xhr) {
-        $('#message').text(xhr.responseJSON?.error || 'Fehler beim Ausspielen');
-    });
-}
-
-    function playAction(cardId, actionId) {
-        fetch('/api/action/${actionId}', {
+        fetch(url, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
             },
-            body: JSON.stringify({
-                player_id: document.getElementById('currentPlayer').dataset.id,
-                card_id: cardId,
-                action_id: actionId
-            })
+            body: JSON.stringify(data)
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                document.getElementById('message').textContent = `${actionId} Aktion erfolgreich ausgeführt`;
+                document.getElementById('message').textContent = `${actionName} Aktion erfolgreich ausgeführt`;
                 updateGameState();
             } else {
-                document.getElementById('message').textContent = data.error || `Fehler bei der ${actionId} Aktion`;
+                document.getElementById('message').textContent = data.error || `Fehler bei der ${actionName} Aktion`;
             }
         })
     }
 
-    function playPlusTwo(cardId, actionId) {
-        playAction(cardId, actionId);
-    }
-
-    function playPlusFour(cardId, actionId) {
-        fetch('/api/action/plusFour', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({
-                player_id: document.getElementById('currentPlayer').dataset.id,
-                card_id: cardId,
-                action_id: actionId
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById('message').textContent = 'Plus Vier Aktion erfolgreich ausgeführt';
-                updateGameState();
-            } else {
-                document.getElementById('message').textContent = data.error || 'Fehler bei der Plus Vier Aktion';
-            }
-        })
-    }
-
-    function playWild(cardId, actionId) {
-        fetch('/api/action/wild', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({
-                player_id: document.getElementById('currentPlayer').dataset.id,
-                card_id: cardId,
-                action_id: actionId
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById('message').textContent = 'Wild Aktion erfolgreich ausgeführt';
-                updateGameState();
-            } else {
-                document.getElementById('message').textContent = data.error || 'Fehler bei der Wild Aktion';
-            }
-        })
-    }
-
-    function playnumberedCard(cardId, actionId) {
-        fetch('/api/action/numberedCard', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({
-                player_id: document.getElementById('currentPlayer').dataset.id,
-                card_id: cardId,
-                action_id: actionId
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById('message').textContent = 'Numbered Card Aktion erfolgreich ausgeführt';
-                updateGameState();
-            } else {
-                document.getElementById('message').textContent = data.error || 'Fehler bei der Numbered Card Aktion';
-            }
-        })
-    }
-
-    function playReverse(cardId, actionId) {
-        fetch('/api/action/reverse', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({
-                player_id: document.getElementById('currentPlayer').dataset.id,
-                card_id: cardId,
-                action_id: actionId
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById('message').textContent = 'Reverse Aktion erfolgreich ausgeführt';
-                updateGameState();
-            } else {
-                document.getElementById('message').textContent = data.error || 'Fehler bei der Reverse Aktion';
-            }
-        })
-    }
-
-    function playSkip(cardId, actionId) {
-        fetch('/api/action/skip', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({
-                player_id: document.getElementById('currentPlayer').dataset.id,
-                card_id: cardId,
-                action_id: actionId
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById('message').textContent = 'Skip Aktion erfolgreich ausgeführt';
-                updateGameState();
-            } else {
-                document.getElementById('message').textContent = data.error || 'Fehler bei der Skip Aktion';
-            }
-        })
-    }
 
     // Initialer Ladeversuch
     updateGameState();

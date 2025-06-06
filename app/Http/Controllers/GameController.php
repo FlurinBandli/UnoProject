@@ -115,6 +115,10 @@ class GameController extends Controller{
     // Wenn ja, eine Karte ziehen und die Hand des Spielers aktualisieren
     // Wenn nicht, eine Fehlermeldung zurückgeben
     public function handleDrawRequest(Request $request) {
+        \Log::info('Draw request', [
+            'player_id_from_request' => $request->input('player_id'),
+            'current_player_id' => $this->currentPlayer->id,
+        ]);
         $playerId = $request->input('player_id');
 
         if($playerId != $this->currentPlayer->id) {
@@ -123,6 +127,8 @@ class GameController extends Controller{
 
         $card = $this->drawCard();
         $this->hands[$playerId][] = $card;
+
+        $this->saveGame();
 
         return response()->json([
             'success' => true,
@@ -231,6 +237,11 @@ class GameController extends Controller{
 
     public function playCard(Request $request)
 {
+     \Log::info('Play request', [
+            'player_id_from_request' => $request->input('player_id'),
+            'current_player_id' => $this->currentPlayer->id,
+        ]);
+
     $playerId = $request->input('player_id');
     $cardId = $request->input('card_id');
 
