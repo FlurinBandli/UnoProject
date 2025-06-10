@@ -58,7 +58,7 @@ Route::get('/lobby/{gameCode}', function ($gameCode) {
     // Find the game by its unique code
     $game = \App\Models\Game::with('host', 'users')->where('game_code', $gameCode)->firstOrFail();
 
-    return Inertia::render('Lobby', [
+    return Inertia::render('Lobby/Lobby_show', [
         'game' => $game->toArray(),
     ]);
 })->middleware(['auth'])
@@ -72,8 +72,12 @@ Route::post('/lobby/{game}/leave', [LobbyController::class, 'leave'])
     ->middleware(['auth'])
     ->name('lobby.leave');
 
-    Route::post('/lobby/{game}/kick/{userToKick}', [LobbyController::class, 'kick'])
+Route::post('/lobby/{game}/kick/{userToKick}', [LobbyController::class, 'kick'])
     ->middleware(['auth'])
     ->name('lobby.kick');
+
+Route::get('/lobbys', [LobbyController::class, 'index'])
+    ->middleware(['auth'])
+    ->name('lobby.index');
 
 require __DIR__.'/auth.php';

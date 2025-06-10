@@ -25,10 +25,6 @@ export default function Home({ auth, flash }) {
 
     const joinLobby = (e) => {
         e.preventDefault();
-        // if (joinCode.length !== 6) {
-        //     alert('Game code must be 6 characters long.');
-        //     return;
-        // }
 
         postJoin(route('lobby.join'), joinData);
     };
