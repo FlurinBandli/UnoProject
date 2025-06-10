@@ -32,30 +32,30 @@
 
 <script>
    function updateGameState() {
-    $.get('/api/game/state', function (data) {
-        $('#currentPlayer')
-            .text(data.currentPlayer?.name || '---')
-            .data('id', data.currentPlayer?.id || null);
+        $.get('/api/game/state', function (data) {
+            $('#currentPlayer')
+                .text(data.currentPlayer?.name || '---')
+                .data('id', data.currentPlayer?.id || null);
 
-        $('#direction').text(data.direction ? 'Uhrzeigersinn' : 'Gegenuhrzeigersinn');
-        $('#topCard').text(`${data.topCard?.id || '---'} (${data.topCard?.color_id})`);
+            $('#direction').text(data.direction ? 'Uhrzeigersinn' : 'Gegenuhrzeigersinn');
+            $('#topCard').text(`${data.topCard?.id || '---'} (${data.topCard?.color_id})`);
 
-        let playersList = '';
-        data.players.forEach(player => {
-            playersList += `<li>${player.name} (ID: ${player.id})</li>`;
+            let playersList = '';
+            data.players.forEach(player => {
+                playersList += `<li>${player.name} (ID: ${player.id})</li>`;
+            });
+            $('#players').html(playersList);
+
+            let handList = '';
+            data.hand.forEach(card => {
+                handList += `<li>
+                    Karte #${card.id} - Farbe ${card.color_id}, Aktion: ${card.actions.join(', ')}
+                    <button onclick="playCard(${card.id}, '${action_name}', ${actionId})" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
+                </li>`;
+            });
+            $('#playerHand').html(handList);
         });
-        $('#players').html(playersList);
-
-        let handList = '';
-        data.hand.forEach(card => {
-            handList += `<li>
-                Karte #${card.id} - Farbe ${card.color_id}, Aktion: ${card.actions.join(', ')}
-                <button onclick="playCard(${card.id}, '${action_name}', ${actionId})" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
-            </li>`;
-        });
-        $('#playerHand').html(handList);
-    });
-}
+    }
 
     $('#startGameBtn').on('click', function () {
         $.get('/api/game/start-game', {_token: $('meta[name="csrf-token"]').attr('content')}, function (data) {
@@ -77,7 +77,7 @@
     });
 
     function playCard(cardId, actionName, actionId) {
-        const playerId = document.getElementById('currentPlayer').dataset.id;
+        const playerId = $('#currentPlayer').data('id');
         const url = `/api/action/${actionName}`;
         const data = {
             player_id: playerId,
@@ -103,7 +103,6 @@
             }
         })
     }
-
 
     // Initialer Ladeversuch
     updateGameState();

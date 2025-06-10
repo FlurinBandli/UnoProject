@@ -32,34 +32,34 @@
 
 <script>
    function updateGameState() {
-    $.get('/api/game/state', function (data) {
-        console.log(data);
-        $('#currentPlayer')
-            .text(data.currentPlayer?.name || '---')
-            .data('id', data.currentPlayer?.id || null);
+        $.get('/api/game/state', function (data) {
+            //TODO remove after testing
+            console.log(data);
+            $('#currentPlayer')
+                .text(data.currentPlayer?.name || '---')
+                .data('id', data.currentPlayer?.id || null);
 
-        $('#direction').text(data.direction ? 'Uhrzeigersinn' : 'Gegenuhrzeigersinn');
-        $('#topCard').text(`${data.topCard?.id || '---'} (${data.topCard?.color_id})`);
+            $('#direction').text(data.direction ? 'Uhrzeigersinn' : 'Gegenuhrzeigersinn');
+            $('#topCard').text(`${data.topCard?.id || '---'} (${data.topCard?.color_id})`);
 
-        let playersList = '';
-        data.players.forEach(player => {
-            playersList += `<li>${player.name} (ID: ${player.id})</li>`;
+            let playersList = '';
+            data.players.forEach(player => {
+                playersList += `<li>${player.name} (ID: ${player.id})</li>`;
+            });
+            $('#players').html(playersList);
+
+            let handList = '';
+            data.hand.forEach(card => {
+                handList += `<li>
+                    Karte #${card.id} - Farbe ${card.color_id}, Aktion: ${card.actions.join(', ')}
+                    <button onclick="playCard(${card.id})" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
+                </li>`;
+            });
+            $('#playerHand').html(handList);
         });
-        $('#players').html(playersList);
-
-        let handList = '';
-        data.hand.forEach(card => {
-            handList += `<li>
-                Karte #${card.id} - Farbe ${card.color_id}, Aktion: ${card.actions.join(', ')}
-                <button onclick="playCard(${card.id})" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
-            </li>`;
-        });
-        $('#playerHand').html(handList);
-    });
-}
+    }
 
     $('#startGameBtn').on('click', function () {
-
         $.get('/api/game/start-game', {_token: $('meta[name="csrf-token"]').attr('content')}, function (data) {
             $('#message').text('Spiel gestartet');
             updateGameState();
@@ -67,33 +67,33 @@
     });
 
     $('#drawCardBtn').on('click', function () {
-        const playerId = $('#currentPlayer').data('id');
-        console.log(playerId);
         $.post('/api/game/draw-card', {
             _token: $('meta[name="csrf-token"]').attr('content'),
-            player_id: $('#currentPlayer').data('id')
+            player_id: $('#currentPlayer').data('id');
         }, function (res) {
             $('#message').text('Karte gezogen');
             updateGameState();
         }).fail(function (xhr) {
             $('#message').text(xhr.responseJSON?.error || 'Fehler beim Ziehen der Karte');
         });
+         //TODO remove after testing
+        console.log(playerId);
     });
 
     function playCard(cardId) {
-    const playerId = $('#currentPlayer').data('id');
+        const playerId = $('#currentPlayer').data('id');
 
-    $.get('/api/game/play-card', {
-        _token: $('meta[name="csrf-token"]').attr('content'),
-        player_id: playerId,
-        card_id: cardId
-    }, function (res) {
-        $('#message').text('Karte gespielt: #' + res.playedCard.id);
-        updateGameState();
-    }).fail(function (xhr) {
-        $('#message').text(xhr.responseJSON?.error || 'Fehler beim Ausspielen');
-    });
-}
+        $.get('/api/game/play-card', {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            player_id: playerId,
+            card_id: cardId
+        }, function (res) {
+            $('#message').text('Karte gespielt: #' + res.playedCard.id);
+            updateGameState();
+        }).fail(function (xhr) {
+            $('#message').text(xhr.responseJSON?.error || 'Fehler beim Ausspielen');
+        });
+    }
 
     // Initialer Ladeversuch
     updateGameState();
