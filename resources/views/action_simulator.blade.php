@@ -26,11 +26,19 @@
         <ul id="players" class="list-disc ml-6"></ul>
         <h2 class="mt-6 font-semibold">Handkarten des aktuellen Spielers:</h2>
         <ul id="playerHand" class="list-disc ml-6 mb-4"></ul>
-
     </div>
 </div>
 
 <script>
+    const actionRouteMap = {
+        skip: '/api/action/skip',
+        reverse: '/api/action/reverse',
+        plusFour: '/api/action/plusFour',
+        plusTwo: '/api/action/plusTwo',
+        wild: '/api/action/wild',
+        numberedCard: '/api/action/numberedCard',
+    }
+
    function updateGameState() {
         $.get('/api/game/state', function (data) {
             $('#currentPlayer')
@@ -48,11 +56,13 @@
 
             let handList = '';
             data.hand.forEach(card => {
-                handList += `<li>
-                    Karte #${card.id} - Farbe ${card.color_id}, Aktion: ${card.actions.join(', ')}
-                    <button onclick="playCard(${card.id}, '${action_name}', ${actionId})" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
+                    card.actions.forEach(actionName => {
+                      handList += `<li>
+                    Karte #${card.id} - Farbe ${card.color_id}, Aktion: ${actionName}
+                    <button onclick="playCard(${card.id}, '${actionName}')" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
                 </li>`;
-            });
+                    });
+                });
             $('#playerHand').html(handList);
         });
     }
@@ -76,13 +86,12 @@
         });
     });
 
-    function playCard(cardId, actionName, actionId) {
+    function playCard(cardId, actionName) {
         const playerId = $('#currentPlayer').data('id');
-        const url = `/api/action/${actionName}`;
+        const url = actionRouteMap[actionName];
         const data = {
             player_id: playerId,
             card_id: cardId,
-            action_id: actionId,
         };
 
         fetch(url, {
@@ -103,7 +112,6 @@
             }
         })
     }
-
     // Initialer Ladeversuch
     updateGameState();
 </script>

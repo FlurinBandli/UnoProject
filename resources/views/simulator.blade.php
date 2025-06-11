@@ -34,10 +34,10 @@
    function updateGameState() {
         $.get('/api/game/state', function (data) {
             //TODO remove after testing
-            console.log(data);
+            console.log('hallo', data);
             $('#currentPlayer')
                 .text(data.currentPlayer?.name || '---')
-                .data('id', data.currentPlayer?.id || null);
+                .attr('data-curPlayer', data.currentPlayer?.id || NULL);
 
             $('#direction').text(data.direction ? 'Uhrzeigersinn' : 'Gegenuhrzeigersinn');
             $('#topCard').text(`${data.topCard?.id || '---'} (${data.topCard?.color_id})`);
@@ -69,7 +69,7 @@
     $('#drawCardBtn').on('click', function () {
         $.post('/api/game/draw-card', {
             _token: $('meta[name="csrf-token"]').attr('content'),
-            player_id: $('#currentPlayer').data('id');
+            player_id: $('#currentPlayer').attr('data-curPlayer')
         }, function (res) {
             $('#message').text('Karte gezogen');
             updateGameState();
@@ -81,7 +81,7 @@
     });
 
     function playCard(cardId) {
-        const playerId = $('#currentPlayer').data('id');
+        const playerId = $('#currentPlayer').attr('data-curPlayer');
 
         $.get('/api/game/play-card', {
             _token: $('meta[name="csrf-token"]').attr('content'),
