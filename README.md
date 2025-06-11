@@ -105,7 +105,7 @@ Docker muss auf Deinem Rechner installiert sein. Wie das geht, erfährst du auf 
 
 **Container bauen un starten**
 
-1. Envrironment Variablen (nur initial notwendig!)
+1. Environment Variablen (nur initial notwendig!)
 
 Kopiere die Detei `.env.testing` nach `.env` und setzen folgende Werte:
 
@@ -119,7 +119,7 @@ GID={DEINE_GID}  # tippe `id -g` in deinem Terminal um die GID zu erfahren
 
 2. Öffne ein Terminal und wechsle in das Rootverzeichnis des Uno Projekts (da, wo die Datei `compose.dev.yaml` liegt)
 
-3. Baue uns starte die Docker Container mit diesem Befehl:
+3. Baue und starte die Docker Container mit diesem Befehl:
 
 ```bash
 docker compose -f compose.dev.yaml up -d
@@ -132,7 +132,7 @@ docker compose -f compose.dev.yaml exec workspace bash
 composer install    # muss nur beim ersten Mal gemacht werden
 npm install         # muss nur beim ersten Mal gemacht werden
 npm run dev
-# Achtung: Du befindest dich gerade per batch auf dem Container. Wenn du zurück willst, beende das npm script (strg + c) und danach das container terminal (exit)
+# Achtung: Du befindest dich gerade per bash auf dem Container. Wenn du zurück willst, beende das npm script (strg + c) und danach das container terminal (exit)
 ```
 
 5. Führe die Migrationsscripte aus
