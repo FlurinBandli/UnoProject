@@ -10,7 +10,9 @@ class HouseRule extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name',
+        'identifier',
+        'name_en',
+        'name_de',
         'description_en',
         'description_de',
         'enabled',

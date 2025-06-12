@@ -134,27 +134,37 @@ class DatabaseSeeder extends Seeder
 
         $houseRules = [
             [
-               'name' => 'throwIn',
+               'identifier' => 'throwIn',
+               'name_en' => 'Throw in',
+               'name_de' => 'Reinwerfen',
                'description_en' => 'If both the color and action of the top card match a card in your hand, you can play that card even if it is not your turn.',
                'description_de' => 'Wenn sowohl die Farbe als auch die Aktion der obersten Karte mit einer Karte in deiner Hand übereinstimmen, kannst du diese Karte spielen, auch wenn es nicht dein Zug ist.',
             ],
             [
-                'name' => 'drawUntilPlayable',
+                'identifier' => 'drawUntilPlayable',
+                'name_en' => 'Draw until you can play',
+                'name_de' => 'Karten ziehen bis man spielen kann',
                 'description_en' => 'If there are only two players, you have to draw until you can play a card.',
                 'description_de' => 'Bei nur zwei Spielern musst man ziehen, bis eine Karte gespielt werden kann.',
             ],
             [
-                'name' => 'stackPlusTwo',
+                'identifier' => 'stackPlusTwo',
+                'name_en' => 'Stack +2 cards',
+                'name_de' => '+2 Karten stapelbar',
                 'description_en' => 'If a player plays a +2 card, the next player can also play a +2 card, stacking the penalty. The next player must draw the total number of cards.',
                 'description_de' => 'Wenn ein Spieler eine +2 Karte spielt, kann der nächste Spieler auch eine +2 Karte spielen, um die Strafe zu stapeln. Der nächste Spieler muss die Gesamtzahl der Karten ziehen.',
             ],
             [
-                'name' => 'stackPlusFour',
+                'identifier' => 'stackPlusFour',
+                'name_en' => 'Stack +4 cards',
+                'name_de' => '+4 Karten stapelbar',
                 'description_en' => 'If a player plays a +4 card, the next player can also play a +4 card, stacking the penalty. The next player must draw the total number of cards.',
                 'description_de' => 'Wenn ein Spieler eine +4 Karte spielt, kann der nächste Spieler auch eine +4 Karte spielen, um die Strafe zu stapeln. Der nächste Spieler muss die Gesamtzahl der Karten ziehen.',
             ],
             [
-                'name' => 'stackTwoOnFourSameColor',
+                'identifier' => 'stackTwoOnFourSameColor',
+                'name_en' => 'Stack +2 on +4 of same color',
+                'name_de' => '+2 auf +4 derselben Farbe stapelbar',
                 'description_en' => 'If a player plays a +4 card, the next player can play a +2 card of the same color, stacking the penalty. The next player must draw the total number of cards.',
                 'description_de' => 'Wenn ein Spieler eine +4 Karte spielt, kann der nächste Spieler eine +2 Karte derselben Farbe spielen, um die Strafe zu stapeln. Der nächste Spieler muss die Gesamtzahl der Karten ziehen.',
             ],

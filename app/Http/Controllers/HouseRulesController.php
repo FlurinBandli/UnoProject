@@ -19,10 +19,10 @@ class HouseRulesController extends Controller
     }
 
     // Helferfunktion zum Überprüfen, ob eine Hausregel aktiviert ist
-    public function isRuleEnabled(string $name): bool
+    public function isRuleEnabled(string $identifier): bool
     {
         // Überprüfen, ob die Hausregel existiert und aktiviert ist
-        return HouseRule::where('name', $name)
+        return HouseRule::where('identifier', $identifier)
             ->where('enabled', true)
             ->exists();
     }
@@ -85,7 +85,9 @@ class HouseRulesController extends Controller
     {
         // Eingabe validieren
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:house_rules',
+            'identifier' => 'required|string|max:255|unique:house_rules',
+            'name_en' => 'required|string|max:255',
+            'name_de' => 'required|string|max:255',
             'description_en' => 'required|string|max:255',
             'description_de' => 'required|string|max:255',
             'enabled' => 'required|boolean',
@@ -108,7 +110,9 @@ class HouseRulesController extends Controller
     {
         // Eingabe validieren
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:house_rules,name,' .$id,
+            'identifier' => 'required|string|max:255|unique:house_rules,identifier,' .$id,
+            'name_en' => 'required|string|',
+            'name_de' => 'required|string|',
             'description_en' => 'required|string|max:255',
             'description_de' => 'required|string|max:255',
             'enabled' => 'required|boolean',
