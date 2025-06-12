@@ -36,17 +36,26 @@
     const actionRouteMap = {
         skip: '/api/action/skip',
         reverse: '/api/action/reverse',
-        plusFour: '/api/action/plusFour',
-        plusTwo: '/api/action/plusTwo',
+        '+4': '/api/action/plusFour',
+        '+2': '/api/action/plusTwo',
         wild: '/api/action/wild',
-        numberedCard: '/api/action/numberedCard',
+        '0': '/api/action/numberedCard',
+        '1': '/api/action/numberedCard',
+        '2': '/api/action/numberedCard',
+        '3': '/api/action/numberedCard',
+        '4': '/api/action/numberedCard',
+        '5': '/api/action/numberedCard',
+        '6': '/api/action/numberedCard',
+        '7': '/api/action/numberedCard',
+        '8': '/api/action/numberedCard',
+        '9': '/api/action/numberedCard',
     }
 
    function updateGameState() {
         $.get('/api/game/state', function (data) {
             $('#currentPlayer')
                 .text(data.currentPlayer?.name || '---')
-                .data('id', data.currentPlayer?.id || null);
+                .attr('id', data.currentPlayer?.id || null);
 
             $('#direction').text(data.direction ? 'Uhrzeigersinn' : 'Gegenuhrzeigersinn');
             $('#topCard').text(`${data.topCard?.id || '---'} (${data.topCard?.color_id})`);
@@ -62,7 +71,7 @@
                     card.actions.forEach(actionName => {
                       handList += `<li>
                     Karte #${card.id} - Farbe ${card.color_id}, Aktion: ${actionName}
-                    <button onclick="playCard(${card.id}, '${actionName}')" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
+                    <button onclick="playCard(${card.id}, '${actionName}', null)" class="ml-2 bg-red-500 text-white px-2 py-1 rounded text-sm">Spielen</button>
                 </li>`;
                     });
                 });
@@ -80,7 +89,7 @@
     $('#drawCardBtn').on('click', function () {
         $.post('/api/game/draw-card', {
             _token: $('meta[name="csrf-token"]').attr('content'),
-            player_id: $('#currentPlayer').data('id')
+            player_id: $('#currentPlayer').attr('id')
         }, function (res) {
             $('#message').text('Karte gezogen');
             updateGameState();
@@ -89,31 +98,22 @@
         });
     });
 
-    function playCard(cardId, actionName) {
-        const playerId = $('#currentPlayer').data('id');
+    function playCard(cardId, actionName, colorId) {
+        const playerId = $('#currentPlayer').attr('id');
         const url = actionRouteMap[actionName];
-        const data = {
+
+        $.post(url, {
+            _token: $('meta[name="csrf-token"]').attr('content'),
             player_id: playerId,
             card_id: cardId,
-        };
-
-        fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify(data)
-        })
-        .then(response => response.json())
-        .then(data => {
-             updateGameState();
-            if (data.success) {
-                $('#message').text(`${actionName} Aktion erfolgreich ausgeführt`);
-            } else {
-                $('#message').text(data.error || `Fehler bei der ${actionName} Aktion`);
-            }
-        })
+            action_name: actionName,
+            color_id: colorId
+        }, function (res) {
+            $('#message').text(`${actionName} Aktion erfolgreich ausgeführt`);
+            updateGameState();
+        }).fail(function (xhr) {
+            $('#message').text(xhr.responseJSON?.error || `Fehler bei der ${actionName} Aktion`);
+        });
     }
     // Initialer Ladeversuch
     updateGameState();

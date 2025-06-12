@@ -23,7 +23,7 @@ class ActionController extends Controller
         // 1. Eingabe validieren
         $validated = $request->validate([
             'card_id' => 'required|integer|exists:cards,id',
-            'action_id' => 'required|integer|exists:actions,id'
+            'action_name' => 'required|string|exists:actions,action_name'
         ]);
         if ($needsColor) {
             $request->validate([
@@ -34,14 +34,13 @@ class ActionController extends Controller
         // 2. Karte aus der Datenbank holen
         return Card::where('id', $validated['card_id'])
             ->whereHas('action', function ($query) use ($validated) {
-                $query->where('actions.id', $validated['action_id']);
+                $query->where('actions.action_name', $validated['action_name']);
             })
             ->first();
     }
 
     public function skip(Request $request): JsonResponse
     {
-
         // 1. Helferfunktion aufrufen
         $card = $this->validateAndFetchCard($request);
 
@@ -207,7 +206,6 @@ class ActionController extends Controller
         }
 
         // 3. Aktion durchführen
-
         $drawnCards = collect();
 
         for ($i = 0; $i < 4; $i++) {
