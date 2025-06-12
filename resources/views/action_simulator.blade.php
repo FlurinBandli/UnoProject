@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <title>UNO Spiel Simulator</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <!-- Scripts -->
+    @viteReactRefresh
+    @vite(['resources/js/action-simulator-app.jsx'])
 </head>
 <body class="bg-gray-100 p-6">
-<div class="max-w-3xl mx-auto bg-white p-6 rounded shadow">
+<div class="max-w-3xl mx-auto bg-white p-6 rounded shadow mb-8">
     <h1 class="text-2xl font-bold mb-4">UNO Spiel Simulator (AJAX)</h1>
-
     <div class="space-x-2 mb-4">
         <button id="startGameBtn" class="bg-blue-600 text-white px-4 py-2 rounded">Spiel starten</button>
         <button id="drawCardBtn" class="bg-green-600 text-white px-4 py-2 rounded">Karte ziehen</button>
@@ -28,7 +30,8 @@
         <ul id="playerHand" class="list-disc ml-6 mb-4"></ul>
     </div>
 </div>
-
+<!-- React Action Simulator -->
+<div id="actionSimulator"></div>
 <script>
     const actionRouteMap = {
         skip: '/api/action/skip',
