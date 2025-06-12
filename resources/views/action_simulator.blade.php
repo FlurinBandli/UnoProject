@@ -104,11 +104,11 @@
         })
         .then(response => response.json())
         .then(data => {
+             updateGameState();
             if (data.success) {
-                document.getElementById('message').textContent = `${actionName} Aktion erfolgreich ausgeführt`;
-                updateGameState();
+                $('#message').text(`${actionName} Aktion erfolgreich ausgeführt`);
             } else {
-                document.getElementById('message').textContent = data.error || `Fehler bei der ${actionName} Aktion`;
+                $('#message').text(data.error || `Fehler bei der ${actionName} Aktion`);
             }
         })
     }
