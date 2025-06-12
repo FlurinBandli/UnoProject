@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\HouseRulesController;
 use App\Http\Controllers\GameTestController;
 use App\Http\Controllers\ImageController;
 
@@ -52,3 +53,12 @@ Route::post('/image/create', [ImageController::class, 'createImage']);
 Route::get('/image/read/{id}', [ImageController::class, 'readImage']);
 Route::post('/image/update/{id}', [ImageController::class, 'updateImage']);
 Route::delete('/image/delete/{id}', [ImageController::class, 'deleteImage']);
+// House Rules Routes
+Route::post('/house-rules/throw-in', [HouseRulesController::class, 'throwIn']);
+Route::post('/house-rules/draw-until-playable', [HouseRulesController::class, 'drawUntilPlayable']);
+Route::post('/house-rules/stack-plus-two', [HouseRulesController::class, 'stackPlusTwo']);
+Route::post('/house-rules/stack-plus-four', [HouseRulesController::class, 'stackPlusFour']);
+Route::post('/house-rules/stack-two-on-four-same-color', [HouseRulesController::class, 'stackTwoOnFourSameColor']);
+Route::post('/house-rules/{id}/toggle', [HouseRulesController::class, 'toggle']);
+
+Route::ApiResource('house-rules', HouseRulesController::class);
