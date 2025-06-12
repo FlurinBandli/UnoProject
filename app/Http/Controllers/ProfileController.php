@@ -60,4 +60,20 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+    public function createImage(Request $request): RedirectResponse
+    {
+        // $request->validate([
+        //     'image' => 'required|image|max:2048',
+        // ]);
+
+        return  response()->json('', 200);
+        // return back()->with('success', 'Profile image uploaded successfully.');
+        // $user = $request->user();
+        // $path = $request->file('image')->store('profile_images', 'public');
+
+        // $user->profile_image = $path;
+        // $user->save();
+
+        // return Redirect::route('profile.edit')->with('status', 'Profile image updated successfully.');
+    }
 }
