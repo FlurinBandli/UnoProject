@@ -16,9 +16,9 @@ return new class extends Migration
         Schema::create('card_action', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger("card_id");
-            $table->foreign('card_id')->references('id')->on('cards');
+            $table->foreign('card_id')->references('id')->on('cards')->onDelete('cascade');
             $table->unsignedBigInteger("action_id");
-            $table->foreign('action_id')->references('id')->on('actions');
+            $table->foreign('action_id')->references('id')->on('actions')->onDelete('cascade');;
         });
     }
 
