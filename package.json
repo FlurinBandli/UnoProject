@@ -2,7 +2,10 @@
   "private": true,
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build && vite build --ssr"
+    "build": "vite build && vite build --ssr",
+    "docker:up": "docker compose -f compose.dev.yaml up -d",
+    "docker:bash": "docker compose -f compose.dev.yaml exec workspace bash",
+    "docker:down": "docker compose -f compose.dev.yaml down"
   },
   "devDependencies": {
     "@headlessui/react": "^1.4.2",
