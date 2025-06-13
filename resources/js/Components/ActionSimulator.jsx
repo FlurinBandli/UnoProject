@@ -4,12 +4,21 @@ function ActionButton({
   disabled = false,
   onClickHandler = () => {},
   buttonType = 'primary',
+  size = 'medium',
 }) {
+  let backgroundColor = '';
+  if (buttonType === 'secondary') {
+    backgroundColor = 'bg-green-600';
+  } else if (buttonType === 'tertiary') {
+    backgroundColor = 'bg-red-600';
+  } else {
+    backgroundColor = 'bg-blue-600';
+  }
   return (
     <button
-      className={`${
-        buttonType === 'secondary' ? 'bg-green-600' : 'bg-blue-600'
-      } text-white px-4 py-2 rounded mr-2`}
+      className={`${backgroundColor} ${
+        size === 'small' ? 'px-2 py-1 ml-2 mb-1' : 'px-4 py-2'
+      } text-white rounded mr-2`}
       disabled={disabled}
       onClick={onClickHandler}
     >
@@ -18,14 +27,18 @@ function ActionButton({
   );
 }
 export default function ActionSimulator() {
+  const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentPlayer, setCurrentPlayer] = useState(null);
   const [hand, setHand] = useState([]);
-  const [direction, setDirection] = useState('Uhrzeigersinn');
+  const [direction, setDirection] = useState(true);
   const [topCard, setTopCard] = useState(null);
   const [players, setPlayers] = useState([]);
+  const [updateMessage, setUpdateMessage] = useState('');
+
   async function getGameState() {
     setIsLoading(true);
+    setErrorMessage('');
     try {
       const response = await fetch('/api/game/state');
       if (!response.ok) {
@@ -37,56 +50,153 @@ export default function ActionSimulator() {
       setDirection(data.direction);
       setTopCard(data.topCard);
       setPlayers(data.players);
+      setUpdateMessage('Spiel gestartet');
       console.log(data);
     } catch (error) {
-      console.error('Error fetching game state:', error);
+      console.error('Error fetching game state: ', error);
+      setErrorMessage('Fehler beim Abrufen des Spielstands: ' + error.message);
     } finally {
       setIsLoading(false);
     }
   }
+
+  async function drawCard() {
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await fetch('/api/game/draw-card', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
+            ?.content,
+        },
+        body: JSON.stringify({
+          player_id: currentPlayer?.id,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      const data = await response.json();
+      setCurrentPlayer(data.currentPlayer);
+    } catch (error) {
+      console.error('Error fetching draw card: ', error);
+      setErrorMessage('Fehler beim Ziehen der Karte: ' + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function playCard() {
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await fetch('/api/game/play-card');
+      if (!response.ok) {
+        throw new Error('Network response was not ok');
+      }
+      const data = await response.json();
+    } catch (error) {
+      console.error('Error fetching play card: ', error);
+      setErrorMessage('Fehler beim Spielen der Karte: ' + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   function startButtonHandler() {
     getGameState();
   }
+
+  function drawCardHandler() {
+    drawCard();
+  }
+
+  function playCardHandler() {
+    playCard();
+  }
+
   useEffect(() => {
     getGameState();
   }, []);
-  function drawCardHandler() {}
+
+  const textHeader = 'font-bold text-gray-700 dark:text-gray-300 mt-3 mb-3';
+  const textSubtitle = 'font-semibold text-gray-700 dark:text-gray-300 mb-3';
+  const textBody = 'font-normal text-gray-700 dark:text-gray-300 mb-3';
+
   return (
     <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow">
-      <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
         React Version des Simulators
       </h2>
+      {errorMessage.length > 0 && (
+        <p className="text-red-500 mb-4">{errorMessage}</p>
+      )}
       <ActionButton disabled={isLoading} onClickHandler={startButtonHandler}>
         Spiel starten!
       </ActionButton>
 
-      <ActionButton onClickHandler={drawCardHandler} buttonType="secondary">
+      <ActionButton
+        disabled={isLoading}
+        onClickHandler={drawCardHandler}
+        buttonType="secondary"
+      >
         Karte ziehen
       </ActionButton>
-      <p className="font-bold text-gray-700 dark:text-gray-300 mt-3">
+      {updateMessage && (
+        <p className="text-red-500 mb-3 mt-3">{updateMessage}</p>
+      )}
+      <p className={textHeader}>
         Aktueller Spieler:{' '}
-        <span className="text-black-700">{currentPlayer?.name}</span>
+        <span className={textBody}>{currentPlayer?.name} </span>
       </p>
-      <p className="font-bold text-gray-700 dark:text-gray-300 mt-3">
-        Richtung:
-        <span className="text-black-700">{direction}</span>
+      <p className={textHeader}>
+        Richtung:{' '}
+        <span className={textBody}>
+          {direction ? 'Uhrzeigersinn' : 'Gegenuhrzeigersinn'}
+        </span>
       </p>
-      <p className="font-bold text-gray-700 dark:text-gray-300 mt-3">
-        Oberste Karte:
+      <p className={textHeader}>
+        Oberste Karte:{' '}
+        <span className={textBody}>
+          {topCard?.id} ({topCard?.color_id})
+        </span>
       </p>
-      <p className="font-bold text-gray-700 dark:text-gray-300 mt-3">
-        Spieler:
-      </p>
-      <div className="font-bold text-gray-700 dark:text-gray-300 mt-3 mb-3">
-        <p>Handkarten des aktuellen Spielers: </p>
-        {hand.length && (
-          <ul>
-            {hand.map((h) => (
-              <li key={h.id}>{`Karte #${h.id} Farbe ${
-                h.color_id
-              }, Aktion: ${h.actions.join(', ')}`}</li>
+      <div className={textBody}>
+        <p className={textSubtitle}>Spieler: </p>
+        {players.length && (
+          <dl>
+            {players.map((p) => (
+              <li className="mt-2" key={p.id}>
+                {' '}
+                {`${p.name} (ID: ${p.id})`}
+              </li>
             ))}
-          </ul>
+          </dl>
+        )}
+      </div>
+      <div className={textBody}>
+        <p className={textSubtitle}>Handkarten des aktuellen Spielers: </p>
+        {hand.length && (
+          <dl>
+            {hand.map((h) => (
+              <li key={h.id}>
+                {`Karte #${h.id} Farbe ${h.color_id}, Aktion: ${h.actions.join(
+                  ', '
+                )}`}
+                <ActionButton
+                  onClickHandler={playCardHandler}
+                  buttonType="tertiary"
+                  disabled={isLoading}
+                  size="small"
+                >
+                  Spielen
+                </ActionButton>
+              </li>
+            ))}
+          </dl>
         )}
       </div>
     </div>
