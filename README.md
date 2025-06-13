@@ -8,88 +8,147 @@ Das Ziel ist es, ein unterhaltsames und benutzerfreundliches Online-Uno-Erlebnis
 
 ## Funktionalitäten
 
--   **Benutzerverwaltung:**
-    -   Benutzerregistrierung und -anmeldung
-    -   Sichere Authentifizierung
--   **Lobby-System:**
-    -   Erstellung neuer Spiel-Lobbys
-    -   Beitritt zu bestehenden Lobbys
--   **Uno-Spielmechanik:**
-    -   Implementierung der Standard-Uno-Regeln
-    -   Gültige Karten basierend auf Farben und Zahlen
-    -   Karten ziehen, wenn keine spielbare Karte vorhanden ist
-    -   Wunschkarten-Funktionalität
-    -   Start mit sieben Karten pro Spieler
-    -   Zufällige Bestimmung des Startspielers und Spielrichtung im Uhrzeigersinn
-    -   Stapeln von "+2"- und "+4"-Karten
-    -   Automatische Strafkarten bei vergessenem "UNO"
--   **Technologie:**
-    -   Laravel-Framework für das Backend
-    -   React für das Frontend
-    -   SQL für die Datenbankverwaltung
--   **Zusätzliche Punkte:**
-    -   Schnelle Reaktionszeiten
-    -   Übersichtliches Design
-    -   Deployment-Strategie
+- **Benutzerverwaltung:**
+  - Benutzerregistrierung und -anmeldung
+  - Sichere Authentifizierung
+- **Lobby-System:**
+  - Erstellung neuer Spiel-Lobbys
+  - Beitritt zu bestehenden Lobbys
+- **Uno-Spielmechanik:**
+  - Implementierung der Standard-Uno-Regeln
+  - Gültige Karten basierend auf Farben und Zahlen
+  - Karten ziehen, wenn keine spielbare Karte vorhanden ist
+  - Wunschkarten-Funktionalität
+  - Start mit sieben Karten pro Spieler
+  - Zufällige Bestimmung des Startspielers und Spielrichtung im Uhrzeigersinn
+  - Stapeln von "+2"- und "+4"-Karten
+  - Automatische Strafkarten bei vergessenem "UNO"
+- **Technologie:**
+  - Laravel-Framework für das Backend
+  - React für das Frontend
+  - SQL für die Datenbankverwaltung
+- **Zusätzliche Punkte:**
+  - Schnelle Reaktionszeiten
+  - Übersichtliches Design
+  - Deployment-Strategie
 
 ## Technologie-Stack
 
--   **Backend:**
-    -   Laravel
-    -   SQL
--   **Frontend:**
-    -   React
+- **Backend:**
+  - Laravel
+  - SQL
+- **Frontend:**
+  - React
 
 ## Projektstruktur
 
 Das Projekt ist in folgende Phasen unterteilt:
 
 1.  **Brainstorming:**
-    -   Brainstorming-Meetings
-    -   ToDo-Board-Erstellung
+    - Brainstorming-Meetings
+    - ToDo-Board-Erstellung
 2.  **Planung:**
-    -   Erstellung eines Datenbankdiagramms
-    -   Erstellung eines Klassendiagramms
+    - Erstellung eines Datenbankdiagramms
+    - Erstellung eines Klassendiagramms
 3.  **Backend-Implementierung:**
-    -   Datenbankimplementierung (mit Migrationsdateien)
-    -   Modell- und Controller-Implementierung
-    -   Implementierung der Benutzerauthentifizierung (Laravel Breeze)
-    -   Implementierung der Uno-Regeln
-    -   Echtzeit-Spielzustandsupdates
+    - Datenbankimplementierung (mit Migrationsdateien)
+    - Modell- und Controller-Implementierung
+    - Implementierung der Benutzerauthentifizierung (Laravel Breeze)
+    - Implementierung der Uno-Regeln
+    - Echtzeit-Spielzustandsupdates
 4.  **Frontend-Implementierung:**
-    -   Login- und Registrierungsseiten
-    -   Lobby- und Spielbeitrittsseiten
-    -   Uno-Spielseite
+    - Login- und Registrierungsseiten
+    - Lobby- und Spielbeitrittsseiten
+    - Uno-Spielseite
 
 ## IMD-Anforderungen
 
--   Kartendesign (Standard und farbenblind)
--   Animierter Hintergrund
--   Uno-Namensbanner
--   Standard-Profilbilder
--   Uno-Animation und -Button
--   Kartenanzahlsymbol und Kartenstapeldesign
--   Icons für Spielaktionen
--   Farbauswahlkreis und Richtungsanzeigepfeile
--   Mockups für Login-, Registrierungs-, Lobby- und Spielseiten
+- Kartendesign (Standard und farbenblind)
+- Animierter Hintergrund
+- Uno-Namensbanner
+- Standard-Profilbilder
+- Uno-Animation und -Button
+- Kartenanzahlsymbol und Kartenstapeldesign
+- Icons für Spielaktionen
+- Farbauswahlkreis und Richtungsanzeigepfeile
+- Mockups für Login-, Registrierungs-, Lobby- und Spielseiten
 
 ## Zeitplan
 
--   **Geplanter Start:** 10.03.2025
--   **Wöchentliche Update-Meetings:** Dienstags, 11:00 Uhr, Meetingraum 1
--   **Phase 1:** 24.02.2025 - 26.02.2025
--   **Phase 2:** Bis 14.03.2025
--   **Phase 3:** 18.03.2025 - 29.04.2025
--   **Phase 4:** 09.05.2025 - 25.05.2025
--   **IMD Anforderungen:** Bis 29.04.2025
+- **Geplanter Start:** 10.03.2025
+- **Wöchentliche Update-Meetings:** Dienstags, 11:00 Uhr, Meetingraum 1
+- **Phase 1:** 24.02.2025 - 26.02.2025
+- **Phase 2:** Bis 14.03.2025
+- **Phase 3:** 18.03.2025 - 29.04.2025
+- **Phase 4:** 09.05.2025 - 25.05.2025
+- **IMD Anforderungen:** Bis 29.04.2025
 
 ## Team
 
--   **Projektleitung:** Andy Nguyen
--   **Backend:** Jonathan Furrer, Flavio Yesildag
--   **Frontend:** Flurin Bandli
--   **IMD:** Anastasia Calia, Eric Novotny
+- **Projektleitung:** Andy Nguyen
+- **Backend:** Jonathan Furrer, Flavio Yesildag
+- **Frontend:** Flurin Bandli
+- **IMD:** Anastasia Calia, Eric Novotny
 
 ## Deployment
 
--   Deployment-Strategie wird noch geklärt.
+- Deployment-Strategie wird noch geklärt.
+
+## Docker
+
+Es besteht die Option, das Uno Project lokal auch in Docker-Containern laufen zu lassen
+Der Vorteil ist, dass Du weder PHP, MySQL noch NodeJS lokal auf dem Rechner installieren musst. Auf eine laufende XAMPP Instanz kann verzichtet werden.
+
+**Voraussetzung:**
+
+Docker muss auf Deinem Rechner installiert sein. Wie das geht, erfährst du auf diesen Seiten: [https://docs.docker.com/desktop/setup/install/windows-install/](https://docs.docker.com/desktop/setup/install/windows-install/) [https://docs.docker.com/desktop/setup/install/mac-install/](https://docs.docker.com/desktop/setup/install/mac-install/)
+
+**Container bauen und starten**
+
+1. Environment Variablen (nur initial notwendig!)
+
+Kopiere die Detei `.env.testing` nach `.env` und setzen folgende Werte:
+
+```bash
+# .env
+DB_CONNECTION=mysql
+...
+UID={DEINE_UID}  # tippe `id -u` in deinem Terminal um die UID zu erfahren
+GID={DEINE_GID}  # tippe `id -g` in deinem Terminal um die GID zu erfahren
+```
+
+2. Öffne ein Terminal und wechsle in das Rootverzeichnis des Uno Projekts (da, wo die Datei `compose.dev.yaml` liegt)
+
+3. Baue und starte die Docker Container mit diesem Befehl:
+
+```bash
+docker compose -f compose.dev.yaml up -d
+```
+
+4. Installiere die Laravel Dependencies
+
+```bash
+docker compose -f compose.dev.yaml exec workspace bash
+composer install    # muss nur beim ersten Mal gemacht werden
+npm install         # muss nur beim ersten Mal gemacht werden
+npm run dev
+# Achtung: Du befindest dich gerade per bash auf dem Container. Wenn du zurück willst, beende das npm script (strg + c) und danach das container terminal (exit)
+```
+
+5. Führe die Migrationsscripte aus
+
+```bash
+# muss nur beim ersten Mal gemacht werden
+docker compose -f compose.dev.yaml exec workspace php artisan migrate
+```
+
+6. Projekt und phpMyAdmin sind im Browser aufrufbar
+
+- Uno Projekt: http://localhost
+- phpMyAdmin: http://localhost:8080
+
+7. Container stoppen
+
+```bash
+docker compose -f compose.dev.yaml down
+```
