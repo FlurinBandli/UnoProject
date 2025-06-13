@@ -26,9 +26,22 @@ class LobbyController extends Controller
      */
     public function index()
     {
-        // Logik, um alle offenen Lobbys aus der Datenbank abzurufen
-        $lobbies = Lobby::all(); // Beispiel: Holt alle Lobbys
-        return view('lobby.index', compact('lobbies'));
+        $lobbies = Game::with('host', 'users')->get()->map(function ($lobby) {
+            // Calculate current players
+            $currentPlayers = $lobby->users->count();
+            return [
+                'id' => $lobby->id,
+                'game_code' => $lobby->game_code,
+                'name' => $lobby->name,
+                'max_players' => $lobby->max_players,
+                'game_host' => $lobby->host->name,
+                'current_players' => $currentPlayers,
+            ];
+        });
+
+        return Inertia::render('Lobby/Lobby_index', [
+            'lobbies' => $lobbies,
+        ]);
     }
 
     /**
@@ -131,10 +144,10 @@ class LobbyController extends Controller
     {
 
         $request->validate([
-            'game_code' => ['required', 'string', 'digits:6', 'exists:games,game_code'],
+            'game_code' => ['required', 'integer', 'digits:6', 'exists:games,game_code'],
         ], [
             'game_code.required' => 'The game code is required.',
-            'game_code.integer' => 'The game code must be a string.',
+            'game_code.integer' => 'The game code must be an integer.',
             'game_code.digits' => 'The game code must be exactly 6 characters long.',
             'game_code.exists' => 'The provided game code does not exist.'
         ]);

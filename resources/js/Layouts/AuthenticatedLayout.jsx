@@ -29,6 +29,10 @@ export default function Authenticated({ auth, header, children }) {
                                 <NavLink href={route('home')} active={route().current('home')}>
                                     Home
                                 </NavLink>
+
+                                <NavLink href={route('lobby.index')} active={route().current('lobby.index')}>
+                                    Lobbys
+                                </NavLink>
                             </div>
                         </div>
 
