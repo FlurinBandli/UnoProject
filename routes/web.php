@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/image', [ProfileController::class, 'index'])->name('profile.image');
 });
-Route::view('/simulator', 'simulator');
+
+Route::view('/house-rules-simulator', 'house_rules_simulator');
 
 require __DIR__ . '/auth.php';
