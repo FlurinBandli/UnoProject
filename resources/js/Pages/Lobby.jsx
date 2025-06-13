@@ -5,7 +5,7 @@ import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
 // Receive the 'game' prop in addition to 'auth'
-export default function Lobby({ auth, game: initialGame }) {
+export default function Lobby({ auth, game: initialGame, flash }) {
     const [game, setGame] = useState(initialGame);
     const [presentUsers, setPresentUsers] = useState([]);
 
@@ -70,16 +70,42 @@ export default function Lobby({ auth, game: initialGame }) {
             }
         });
 
+        // Event to handle a user getting kicked
+        lobbyChannel.listen('.UserKickedFromLobby', (e) => {
+            console.log('UserKickedFromLobby event received:', e);
+            const kickedUserId = e.kicked_user_id;
+
+            setPresentUsers(prevUsers => prevUsers.filter(user => user.id !== kickedUserId));
+
+            setGame(prevGame => ({
+                ...prevGame,
+                users: (prevGame.users || []).filter(user => user.id !== kickedUserId)
+            }));
+
+            if (auth.user.id === kickedUserId) {
+                alert(`You have been kicked from the lobby by the host.`);
+                router.visit(route('home'));
+            }
+        });
+
         return () => {
             echo.leave(`lobby.${initialGame.game_code}`);
             console.log(`Lobby.jsx: Left presence channel lobby.${initialGame.game_code}`);
         };
     }, [initialGame ? initialGame.game_code : null]);
 
+    useEffect(() => {}, [flash]);
+
     const handleLeaveLobby = () => {
         if (game && confirm('Are you sure you want to leave this lobby?')) {
             console.log(game.game_code);
             router.post(route('lobby.leave', game.game_code));
+        }
+    };
+
+    const handleKickPlayer = (userIdToKick, userNameToKick) => {
+        if (confirm(`Are you sure you want to kick ${userNameToKick} from the lobby?`)) {
+            router.post(route('lobby.kick', { game: game.game_code, userToKick: userIdToKick }));
         }
     };
 
@@ -105,21 +131,41 @@ export default function Lobby({ auth, game: initialGame }) {
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
                     <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div className="p-6 text-gray-900">
+                            {/* Show error messages */}
+                            {flash?.error && (
+                                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                                    <strong className="font-bold">Error!</strong>
+                                    <span className="block sm:inline ml-2">{flash.error}</span>
+                                </div>
+                            )}
+
                             Welcome to the Lobby!
                             <p>Currently logged in as: {auth.user.name}</p>
 
                             {game && ( // Check if game prop exists before displaying
                                 <div className="mt-4 p-4 border rounded-md bg-gray-50">
                                     <h3 className="text-lg font-semibold mb-2">Lobby Details:</h3>
+                                    <p><strong>Lobby Name:</strong> <span className="font-bold text-indigo-800">{game.name}</span></p>
                                     <p><strong>Game Code:</strong> <span className="font-mono text-xl text-indigo-700">{game.game_code}</span></p>
                                     <p><strong>Host:</strong> {game.host.name}</p>
+                                    <p><strong>Max Players:</strong> {game.max_players}</p>
 
                                     <h4 className="text-md font-semibold mb-2">Connected Users:</h4>
                                     {displayedUsers && displayedUsers.length > 0 ? (
                                         <ul className="list-disc list-inside">
                                             {displayedUsers.map(user => (
                                                 <li key={user.id}>
-                                                    {user.name} {user.id === game.host_id ? '(Host)' : ''}
+                                                    <span>
+                                                        {user.name} {user.id === game.host_id ? '(Host)' : ''}
+                                                    </span>
+                                                    {isHost && user.id !== auth.user.id && (
+                                                        <button
+                                                            onClick={() => handleKickPlayer(user.id, user.name)}
+                                                            className="ml-4 px-3 py-1 bg-red-500 text-white text-xs rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                                                        >
+                                                            Kick
+                                                        </button>
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>

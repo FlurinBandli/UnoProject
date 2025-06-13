@@ -13,6 +13,7 @@ class Game extends Model
         'game_code',
         'host_id',
         'name',
+        'max_players',
     ];
     public $timestamps = false;
 

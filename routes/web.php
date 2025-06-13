@@ -73,4 +73,8 @@ Route::post('/lobby/{game}/leave', [LobbyController::class, 'leave'])
     ->middleware(['auth'])
     ->name('lobby.leave');
 
+    Route::post('/lobby/{game}/kick/{userToKick}', [LobbyController::class, 'kick'])
+    ->middleware(['auth'])
+    ->name('lobby.kick');
+
 require __DIR__.'/auth.php';
