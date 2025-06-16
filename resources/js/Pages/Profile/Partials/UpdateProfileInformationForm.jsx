@@ -8,9 +8,9 @@ import React,{ useState } from 'react';
 import { ReactPhotoEditor } from 'react-photo-editor';
 
 function UploadImage() {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const [file, setFile] = useState();
   const [showModal, setShowModal] = useState(false);
-
   // Show modal if file is selected
   const showModalHandler = () => {
     if (file) {
@@ -29,6 +29,7 @@ function UploadImage() {
     // Do something with the edited file
     const result = await fetch("http://localhost:8000/profile/image", {
       method: 'POST',
+      headers: {'X-CSRF-TOKEN': csrfToken, 'Content-Type': 'application/json'},
       body: editedFile,
     });
     if (result.ok) {

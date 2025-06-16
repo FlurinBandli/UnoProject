@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -62,11 +63,13 @@ class ProfileController extends Controller
     }
     public function createImage(Request $request): RedirectResponse
     {
+        $all = $request->all();
+        Log::info($all); // Log the request data for debugging
         // $request->validate([
         //     'image' => 'required|image|max:2048',
         // ]);
 
-        return  response()->json('', 200);
+        return Redirect::route('profile.edit')->with('status', 'Profile image updated successfully.');
         // return back()->with('success', 'Profile image uploaded successfully.');
         // $user = $request->user();
         // $path = $request->file('image')->store('profile_images', 'public');
