@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
-
 class GameController extends Controller
 {
     // Eigenschaften des Spiels
@@ -47,6 +46,8 @@ class GameController extends Controller
             $this->isGameOver = $game['isGameOver'];
             $this->cardStack = $game['cardStack'];
         } else {
+            // TODO remove after testing
+            \Log::info('new sessions started');
             $this->players = User::limit(4)->get();
             $this->drawStartingHand();
             $this->currentPlayer = $this->players->random();
@@ -239,6 +240,7 @@ class GameController extends Controller
             'hand' => ($this->hands[$this->currentPlayer->id] ?? collect())->map(fn($card) => $this->formatCard($card))->values(),
         ]);
     }
+
     public function saveGame()
     {
         session([

@@ -45,6 +45,7 @@ export default function ActionSimulator() {
         throw new Error('Network response was not ok');
       }
       const data = await response.json();
+
       setCurrentPlayer(data.currentPlayer);
       setHand(data.hand);
       setDirection(data.direction);
@@ -60,30 +61,32 @@ export default function ActionSimulator() {
     }
   }
 
-  async function drawCard() {
+  async function drawCard(playerId) {
     setIsLoading(true);
     setErrorMessage('');
+    console.log('Drawing card for player:', currentPlayer);
     try {
       const response = await fetch('/api/game/draw-card', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-            ?.content,
         },
+
         body: JSON.stringify({
-          player_id: currentPlayer?.id,
+          _token: document.querySelector('meta[name="csrf-token"]')?.content,
+          player_id: playerId,
         }),
       });
-
       if (!response.ok) {
-        throw new Error('Network response was not ok');
+        console.log(response);
+        throw new Error('Network response was not ok', response);
       }
-      const data = await response.json();
-      setCurrentPlayer(data.currentPlayer);
+      setUpdateMessage('Karte erfolgreich gezogen');
+      setErrorMessage('');
     } catch (error) {
       console.error('Error fetching draw card: ', error);
       setErrorMessage('Fehler beim Ziehen der Karte: ' + error.message);
+      setUpdateMessage('');
     } finally {
       setIsLoading(false);
     }
@@ -110,8 +113,8 @@ export default function ActionSimulator() {
     getGameState();
   }
 
-  function drawCardHandler() {
-    drawCard();
+  function drawCardHandler(playerId) {
+    drawCard(playerId);
   }
 
   function playCardHandler() {
@@ -131,20 +134,15 @@ export default function ActionSimulator() {
       <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
         React Version des Simulators
       </h2>
-      {errorMessage.length > 0 && (
-        <p className="text-red-500 mb-4">{errorMessage}</p>
-      )}
+
       <ActionButton disabled={isLoading} onClickHandler={startButtonHandler}>
         Spiel starten!
       </ActionButton>
 
-      <ActionButton
-        disabled={isLoading}
-        onClickHandler={drawCardHandler}
-        buttonType="secondary"
-      >
-        Karte ziehen
-      </ActionButton>
+      {errorMessage.length > 0 && (
+        <p className="text-red-500 mb-4">{errorMessage}</p>
+      )}
+
       {updateMessage && (
         <p className="text-red-500 mb-3 mt-3">{updateMessage}</p>
       )}
@@ -171,7 +169,16 @@ export default function ActionSimulator() {
             {players.map((p) => (
               <li className="mt-2" key={p.id}>
                 {' '}
-                {`${p.name} (ID: ${p.id})`}
+                {`${p.name} (ID: ${p.id})`}{' '}
+                {
+                  <ActionButton
+                    buttonType="secondary"
+                    onClickHandler={() => drawCardHandler(p.id)}
+                    disabled={isLoading}
+                  >
+                    Karte ziehen
+                  </ActionButton>
+                }
               </li>
             ))}
           </dl>
