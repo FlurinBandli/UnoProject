@@ -112,10 +112,14 @@ Kopiere die Detei `.env.testing` nach `.env` und setzen folgende Werte:
 ```bash
 # .env
 DB_CONNECTION=mysql
+DB_HOST=mysql     # muss angepasst werden
 ...
 UID={DEINE_UID}  # tippe `id -u` in deinem Terminal um die UID zu erfahren
 GID={DEINE_GID}  # tippe `id -g` in deinem Terminal um die GID zu erfahren
 ```
+
+
+
 
 2. Öffne ein Terminal und wechsle in das Rootverzeichnis des Uno Projekts (da, wo die Datei `compose.dev.yaml` liegt)
 
