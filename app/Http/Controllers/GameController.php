@@ -20,6 +20,7 @@ class GameController extends Controller
     public $isGameOver = false;
     public $cardStack = [];
 
+
     public function formatCard($card)
     {
         return [
@@ -35,7 +36,8 @@ class GameController extends Controller
     {
         if (session()->has('game')) {
             $game = session('game');
-
+            // TODO remove after testing
+            \Log::info('continuing with old session');
             $this->players = collect($game['players'])->map(fn($p) => new User((array) $p));
             $this->hands = $game['hands'];
             $this->currentPlayer = new User((array) $game['currentPlayer']);
@@ -47,7 +49,7 @@ class GameController extends Controller
             $this->cardStack = $game['cardStack'];
         } else {
             // TODO remove after testing
-            \Log::info('new sessions started');
+            \Log::info('new session started');
             $this->players = User::limit(4)->get();
             $this->drawStartingHand();
             $this->currentPlayer = $this->players->random();
@@ -136,6 +138,9 @@ class GameController extends Controller
         if($playerId != $this->currentPlayer->id) {
             return response()->json(['error' => 'It is not your turn'], 400);
         }
+        \Log::info('Hand before draw', [
+            'hand' => $this->hands[$playerId],
+        ]);
 
         $card = $this->drawCard();
         $this->hands[$playerId][] = $card;
@@ -145,6 +150,9 @@ class GameController extends Controller
         \Log::info('Hand after draw', [
         'hand' => $this->hands[$playerId]
         ]);
+        \Log::info('Session saved', session()->get('game'));
+
+
 
         return response()->json([
             'success' => true,
@@ -231,6 +239,7 @@ class GameController extends Controller
     // Anzeigen des Spielstatus
     public function getGameState()
     {
+
         return response()->json([
             'players' =>$this->players,
             'currentPlayer' => $this->currentPlayer,

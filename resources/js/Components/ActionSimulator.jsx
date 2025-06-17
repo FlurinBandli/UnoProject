@@ -81,6 +81,8 @@ export default function ActionSimulator() {
         console.log(response);
         throw new Error('Network response was not ok', response);
       }
+      await getGameState();
+
       setUpdateMessage('Karte erfolgreich gezogen');
       setErrorMessage('');
     } catch (error) {
