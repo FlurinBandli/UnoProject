@@ -25,13 +25,27 @@ function UploadImage() {
 
   // Save edited image
   const handleSaveImage = async (editedFile) => {
+
+    const formData = new FormData();
+        formData.append('image', file);
+
+    const result = await fetch("http://localhost:8000/profile/image", {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': csrfToken
+        },
+        body: formData
+        });
+
+
+
     setFile(editedFile);
     // Do something with the edited file
-    const result = await fetch("http://localhost:8000/profile/image", {
+    /* const result = await fetch("http://localhost:8000/profile/image", {
       method: 'POST',
       headers: {'X-CSRF-TOKEN': csrfToken, 'Content-Type': 'application/json'},
       body: editedFile,
-    });
+    }); */
     if (result.ok) {
         alert('Image uploaded successfully');
     } else {
