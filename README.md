@@ -121,6 +121,8 @@ GID={DEINE_GID}  # tippe `id -g` in deinem Terminal um die GID zu erfahren
 
 
 
+
+
 2. Öffne ein Terminal und wechsle in das Rootverzeichnis des Uno Projekts (da, wo die Datei `compose.dev.yaml` liegt)
 
 3. Baue und starte die Docker Container mit diesem Befehl:
