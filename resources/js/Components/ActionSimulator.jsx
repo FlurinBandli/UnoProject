@@ -94,11 +94,20 @@ export default function ActionSimulator() {
     }
   }
 
-  async function playCard() {
+  async function playCard(cardId) {
     setIsLoading(true);
     setErrorMessage('');
     try {
-      const response = await fetch('/api/game/play-card');
+      const response = await fetch('/api/game/play-card', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          _token: document.querySelector('meta[name="csrf-token"]')?.content,
+          card_id: cardId,
+        }),
+      });
       if (!response.ok) {
         throw new Error('Network response was not ok');
       }
@@ -119,8 +128,8 @@ export default function ActionSimulator() {
     drawCard(playerId);
   }
 
-  function playCardHandler() {
-    playCard();
+  function playCardHandler(cardId) {
+    playCard(cardId);
   }
 
   useEffect(() => {
@@ -196,7 +205,7 @@ export default function ActionSimulator() {
                   ', '
                 )}`}
                 <ActionButton
-                  onClickHandler={playCardHandler}
+                  onClickHandler={() => playCardHandler(h.id)}
                   buttonType="tertiary"
                   disabled={isLoading}
                   size="small"
