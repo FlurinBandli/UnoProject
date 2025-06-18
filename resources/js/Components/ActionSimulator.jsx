@@ -68,6 +68,7 @@ export default function ActionSimulator() {
     try {
       const response = await fetch('/api/game/draw-card', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -100,9 +101,11 @@ export default function ActionSimulator() {
     try {
       const response = await fetch('/api/game/play-card', {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
+
         body: JSON.stringify({
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           card_id: cardId,
@@ -178,7 +181,7 @@ export default function ActionSimulator() {
         {players.length && (
           <dl>
             {players.map((p) => (
-              <li className="mt-2" key={p.id}>
+              <li key={p.id}>
                 {' '}
                 {`${p.name} (ID: ${p.id})`}{' '}
                 {
