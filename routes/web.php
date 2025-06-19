@@ -44,3 +44,11 @@ Route::view('/simulator', 'simulator');
 Route::view('/action-simulator', 'action_simulator');
 
 require __DIR__ . '/auth.php';
+// TODO remove after debugging
+Route::get('/debug-session', function () {
+    return dd([
+        'env' => env('APP_ENV'),
+        'session_secure_cookie' => config('session.secure'),
+        'session_id' => session()->getId(),
+    ]);
+});

@@ -33,27 +33,32 @@ class GameController extends Controller
     // Konstruktor, der die Spieler und die oberste Karte initialisiert
     public function __construct()
     {
-        Log::info('GameController instantiated. Session ID: ' . session()->getId());
+        Log::info(' Session ID at the start of constructor: ' . session()->getId());
     }
     public function initGameFromSession()
     {
         if (session()->has('game')) {
             $game = session('game');
+            Log::info(message: 'Continuing with old session' . 'Session ID: ' . session()->getId());
 
-            Log::info(message: 'Continuing with old session');
-
-            $this->players = collect($game['players'])->map(fn($p) => new User((array)$p));
+            $this->players = collect($game['players'])->map(function ($p) {
+                $user = new User((array) $p);
+                $user->id = $p['id'] ?? null; // <-- explizit setzen
+                return $user;
+            });
             $this->hands = $game['hands'];
             // TODO check if currentPlayer is set properly
-            $this->currentPlayer  = User::find($game['currentPlayer']['id']);;
+            $this->currentPlayer = new User((array) $game['currentPlayer']);
+            $this->currentPlayer->id = $game['currentPlayer']['id'] ?? null;
             $this->currentPlayerIndex = $game['currentPlayerIndex'];
             $this->currentTurn = $game['currentTurn'];
             $this->direction = $game['direction'];
             $this->topCard = new Card((array)$game['topCard']);
             $this->isGameOver = $game['isGameOver'];
             $this->cardStack = $game['cardStack'];
+
         } else {
-            Log::info('New session started');
+            Log::info('New session started' . 'Session ID: ' . session()->getId());
             $this->players = User::limit(4)->get();
             $this->drawStartingHand();
             $this->currentPlayer = $this->players->random();
@@ -66,8 +71,6 @@ class GameController extends Controller
     public function startGame()
     {
         $this->initGameFromSession();
-        $this->direction = true;
-        $this->currentPlayer = $this->players->random();
 
         return response()->json([
             'currentPlayer' => $this->currentPlayer->toArray(),
@@ -142,14 +145,16 @@ class GameController extends Controller
     {
         $this->initGameFromSession();
         // TODO remove after testing
-        Log::info('Draw request', [
-            'player_id_from_request' => $request->input('player_id'),
-            'current_player_id' => $this->currentPlayer->id,
-        ]);
-
+       Log::info('Draw request', [
+        'raw_body' => $request->getContent(),
+        'all_input' => $request->all(),
+        'player_id' => $request->json('player_id'),
+        'input_player_id' => $request->input('player_id'),
+        'current_player_id' => $this->currentPlayer->id,
+]);
 
         $playerId = $request->input('player_id');
-
+        $test = $request->getContent();
         if($playerId != $this->currentPlayer->id) {
             return response()->json(['error' => 'It is not your turn'], 400);
         }
@@ -285,6 +290,7 @@ class GameController extends Controller
             Log::warning('saveGame() abgebrochen: $this->players ist leer.');
             return;
         }
+
         session([
             'game' => [
                 'players' => $this->players->map(fn($player) => $player->only([
@@ -304,7 +310,6 @@ class GameController extends Controller
                 'cardStack' => $this->cardStack,
             ]
         ]);
-                    $game = session('game');
     }
 
     public function playCard(Request $request)

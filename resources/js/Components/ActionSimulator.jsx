@@ -40,7 +40,9 @@ export default function ActionSimulator() {
     setIsLoading(true);
     setErrorMessage('');
     try {
-      const response = await fetch('/api/game/state');
+      const response = await fetch('/api/game/state', {
+        credentials: 'include',
+      });
       if (!response.ok) {
         throw new Error('Network response was not ok');
       }
@@ -61,10 +63,10 @@ export default function ActionSimulator() {
     }
   }
 
-  async function drawCard(playerId) {
+  async function drawCard() {
     setIsLoading(true);
     setErrorMessage('');
-    console.log('Drawing card for player:', currentPlayer);
+    console.log('Drawing card for playerId:', currentPlayer?.id);
     try {
       const response = await fetch('/api/game/draw-card', {
         method: 'POST',
@@ -75,7 +77,7 @@ export default function ActionSimulator() {
 
         body: JSON.stringify({
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
-          player_id: playerId,
+          player_id: currentPlayer?.id,
         }),
       });
       if (!response.ok) {
@@ -127,8 +129,8 @@ export default function ActionSimulator() {
     getGameState();
   }
 
-  function drawCardHandler(playerId) {
-    drawCard(playerId);
+  function drawCardHandler() {
+    drawCard();
   }
 
   function playCardHandler(cardId) {
@@ -181,7 +183,7 @@ export default function ActionSimulator() {
         {players.length && (
           <dl>
             {players.map((p) => (
-              <li key={p.id}>
+              <li className="mt-2" key={p.id}>
                 {' '}
                 {`${p.name} (ID: ${p.id})`}{' '}
                 {
