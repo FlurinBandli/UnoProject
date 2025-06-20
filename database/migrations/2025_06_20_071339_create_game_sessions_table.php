@@ -15,13 +15,12 @@ return new class extends Migration
     {
         Schema::create('game_sessions', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('player_id');
-            $table->unsignedBigInteger('current_player_id');
+            $table->foreignId('game_id')->constrained()->onDelete('cascade');
+            $table->foreignId('current_player_id')->constrained('game_users')->onDelete('cascade');
             $table->boolean('direction')->default(true);
-            $table->integer('current_turn');
-            $table->string('top_card');
-            $table->boolean('is_game_over');
-            $table->json('hands');
+            $table->unsignedBigInteger('top_card_id');
+            $table->foreign('top_card_id')->references('id')->on('cards')->onDelete('cascade');
+            $table->json('state');
             $table->timestamps();
         });
     }
@@ -33,6 +32,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('session');
+        Schema::dropIfExists('game_sessions');
     }
 };
