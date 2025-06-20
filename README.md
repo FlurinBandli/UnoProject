@@ -103,7 +103,7 @@ Der Vorteil ist, dass Du weder PHP, MySQL noch NodeJS lokal auf dem Rechner inst
 
 Docker muss auf Deinem Rechner installiert sein. Wie das geht, erfährst du auf diesen Seiten: [https://docs.docker.com/desktop/setup/install/windows-install/](https://docs.docker.com/desktop/setup/install/windows-install/) [https://docs.docker.com/desktop/setup/install/mac-install/](https://docs.docker.com/desktop/setup/install/mac-install/)
 
-**Container bauen un starten**
+**Container bauen und starten**
 
 1. Environment Variablen (nur initial notwendig!)
 
