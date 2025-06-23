@@ -14,7 +14,7 @@ class GameSession extends Model
         'current_player_id',
         'direction',
         'current_turn',
-        'top_card_id',
+        'state'
     ];
 
     protected $casts = [
@@ -30,11 +30,6 @@ class GameSession extends Model
 
     public function currentPlayer()
     {
-        return $this->belongsToMany(User::class, 'current_player_id');
-    }
-
-    public function topCard()
-    {
-        return $this->belongsTo(Card::class, 'card_id');
+        return $this->belongsTo(User::class, 'current_player_id');
     }
 }
