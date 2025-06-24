@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Card;
 use App\Models\User;
+use App\Models\GameSession;
+use App\Models\Game;
+use App\Http\Controllers\PlayerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -55,6 +58,16 @@ class GameController extends Controller
 
     public function startGame(Request $request)
     {
+        // Dummy-Daten für Host und Spiel
+        $host = User::first();
+
+        $game = Game::create([
+            'game_code' => rand(100000, 999999),
+            'host_id' => $host->id,
+            'name' => 'Testspiel',
+            'max_players' => 4,
+        ]);
+
         $this->players = User::limit(4)->get();
         $this->drawStartingHand();
         $this->currentPlayer = $this->players->random();
@@ -68,15 +81,26 @@ class GameController extends Controller
         ];
 
         $gameSession = GameSession::create([
-            'game_id' => $request->input('game_id'),
+            'game_id' => $game->id,
             'current_player_id' => $this->currentPlayer->id,
             'direction' => $this->direction,
             'current_turn' => $this->currentTurn,
             'state' => $state,
         ]);
+        Log::info('Game session created', [
+            'game_session_id' => $gameSession->id,
+            'current_player' => $this->currentPlayer,
+            'direction' => $this->direction,
+            'state' => $state,
+        ]);
         return response()->json([
             'message' => 'Neues Spiel gestartet',
             'game_session_id' => $gameSession->id,
+             'players' =>$this->players,
+            'currentPlayer' => $this->currentPlayer,
+            'direction' => $this->direction,
+            'topCard' => $this->formatCard($this->topCard),
+            'hand' => ($this->hands[$this->currentPlayer->id] ?? collect())->map(fn($card) => $this->formatCard($card))->values(),
         ]);
     }
 
@@ -144,15 +168,16 @@ class GameController extends Controller
     // Wenn nicht, eine Fehlermeldung zurückgeben
     public function handleDrawRequest(Request $request)
     {
+        $gameSessionId = $request->input('game_session_id');
         $this->loadGameState($gameSessionId);
         // TODO remove after testing
-       Log::info('Draw request', [
+        Log::info('Draw request', [
         'raw_body' => $request->getContent(),
         'all_input' => $request->all(),
         'player_id' => $request->json('player_id'),
         'input_player_id' => $request->input('player_id'),
         'current_player_id' => $this->currentPlayer->id,
-]);
+        ]);
 
         $playerId = $request->input('player_id');
         $test = $request->getContent();
@@ -171,7 +196,6 @@ class GameController extends Controller
         Log::info('Hand after draw', [
         'hand' => $this->hands[$playerId]
         ]);
-        Log::info('Session saved', session()->get('game'));
 
         return response()->json([
             'success' => true,
@@ -280,7 +304,7 @@ class GameController extends Controller
             'gameOver' => $this->isGameOver,
             'hand' => ($this->hands[$this->currentPlayer->id] ?? collect())->map(fn($card) => $this->formatCard($card))->values(),
         ]);
-         Log::info('Session saved', session()->get('game'));
+
     }
 
     public function saveGameState($gameSessionId)

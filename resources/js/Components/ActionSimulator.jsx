@@ -40,7 +40,7 @@ export default function ActionSimulator() {
     setIsLoading(true);
     setErrorMessage('');
     try {
-      const response = await fetch('/api/game/state', {
+      const response = await fetch('/api/game/start-game', {
         credentials: 'include',
       });
       if (!response.ok) {
@@ -180,7 +180,7 @@ export default function ActionSimulator() {
       </p>
       <div className={textBody}>
         <p className={textSubtitle}>Spieler: </p>
-        {players.length && (
+        {players.length > 0 && (
           <dl>
             {players.map((p) => (
               <li className="mt-2" key={p.id}>
