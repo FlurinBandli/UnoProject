@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { set } from 'lodash';
+import { useState } from 'react';
 function ActionButton({
   children,
   disabled = false,
@@ -35,6 +36,7 @@ export default function ActionSimulator() {
   const [topCard, setTopCard] = useState(null);
   const [players, setPlayers] = useState([]);
   const [updateMessage, setUpdateMessage] = useState('');
+  const [gameSessionId, setGameSessionId] = useState(null);
 
   async function getGameState() {
     setIsLoading(true);
@@ -48,6 +50,7 @@ export default function ActionSimulator() {
       }
       const data = await response.json();
 
+      setGameSessionId(data.gameSessionId);
       setCurrentPlayer(data.currentPlayer);
       setHand(data.hand);
       setDirection(data.direction);
@@ -63,28 +66,27 @@ export default function ActionSimulator() {
     }
   }
 
-  async function drawCard() {
+  async function drawCard(playerId) {
     setIsLoading(true);
     setErrorMessage('');
-    console.log('Drawing card for playerId:', currentPlayer?.id);
+    console.log('Drawing card for:', currentPlayer?.name, currentPlayer?.id);
     try {
       const response = await fetch('/api/game/draw-card', {
         method: 'POST',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
 
         body: JSON.stringify({
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
-          player_id: currentPlayer?.id,
+          player_id: playerId,
+          game_session_id: gameSessionId,
         }),
       });
       if (!response.ok) {
         console.log(response);
         throw new Error('Network response was not ok', response);
       }
-      await getGameState();
 
       setUpdateMessage('Karte erfolgreich gezogen');
       setErrorMessage('');
@@ -100,10 +102,15 @@ export default function ActionSimulator() {
   async function playCard(cardId) {
     setIsLoading(true);
     setErrorMessage('');
+    console.log(
+      'Playing card for:',
+      currentPlayer?.name,
+      currentPlayer?.id,
+      cardId
+    );
     try {
       const response = await fetch('/api/game/play-card', {
         method: 'POST',
-        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -111,6 +118,8 @@ export default function ActionSimulator() {
         body: JSON.stringify({
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           card_id: cardId,
+          player_id: currentPlayer?.id,
+          game_session_id: gameSessionId,
         }),
       });
       if (!response.ok) {
@@ -129,17 +138,13 @@ export default function ActionSimulator() {
     getGameState();
   }
 
-  function drawCardHandler() {
-    drawCard();
+  function drawCardHandler(playerId) {
+    drawCard(playerId);
   }
 
   function playCardHandler(cardId) {
     playCard(cardId);
   }
-
-  useEffect(() => {
-    getGameState();
-  }, []);
 
   const textHeader = 'font-bold text-gray-700 dark:text-gray-300 mt-3 mb-3';
   const textSubtitle = 'font-semibold text-gray-700 dark:text-gray-300 mb-3';

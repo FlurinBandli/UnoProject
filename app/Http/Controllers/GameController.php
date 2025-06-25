@@ -6,7 +6,6 @@ use App\Models\Card;
 use App\Models\User;
 use App\Models\GameSession;
 use App\Models\Game;
-use App\Http\Controllers\PlayerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -21,7 +20,6 @@ class GameController extends Controller
     public $direction= true;  // true = Uhrzeigersinn, false = Gegenuhrzeigersinn
     public $topCard;
     public $isGameOver = false;
-    public $cardStack = [];
 
     public function formatCard($card)
     {
@@ -46,13 +44,19 @@ class GameController extends Controller
 
         $this->direction = $gameSession->direction;
         $this->currentTurn = $gameSession->current_turn;
-        $this->currentPlayer = $gameSession->current_player_id;
+        $this->currentPlayer = User::find($gameSession->current_player_id);
 
-        $this->hands = $state['hands'] ?? [];
-        $this->players = collect($game['players'])->map(function ($p) {
+        $this->hands = [];
+        foreach ($state['hands'] as $playerId => $cards) {
+            $this->hands[$playerId] = collect($cards)->map(function ($card) {
+                return new Card((array) $card);
+            });
+        }
+        $this->players = collect($state['players'])->map(function ($p) {
             $user = new User((array) $p);
             $user->id = $p['id'] ?? null;
-        })->toArray();
+            return $user;
+        });
         $this->topCard = new Card((array) ($state['topCard'] ?? []));
     }
 
@@ -95,8 +99,8 @@ class GameController extends Controller
         ]);
         return response()->json([
             'message' => 'Neues Spiel gestartet',
-            'game_session_id' => $gameSession->id,
-             'players' =>$this->players,
+            'gameSessionId' => $gameSession->id,
+            'players' =>$this->players,
             'currentPlayer' => $this->currentPlayer,
             'direction' => $this->direction,
             'topCard' => $this->formatCard($this->topCard),
@@ -180,10 +184,14 @@ class GameController extends Controller
         ]);
 
         $playerId = $request->input('player_id');
-        $test = $request->getContent();
         if($playerId != $this->currentPlayer->id) {
             return response()->json(['error' => 'It is not your turn'], 400);
         }
+
+        Log::info('Draw request received', [
+        'gameSessionId' => $request->input('gameSessionId'),
+        'player_id' => $request->input('player_id'),
+]);
         Log::info('Hand before draw', [
             'hand' => $this->hands[$playerId],
         ]);
@@ -191,7 +199,7 @@ class GameController extends Controller
         $card = $this->drawCard();
         $this->hands[$playerId][] = $card;
 
-        $this->saveGameState();
+        $this->saveGameState($gameSessionId);
         // TODO remove after testing
         Log::info('Hand after draw', [
         'hand' => $this->hands[$playerId]
@@ -213,7 +221,6 @@ class GameController extends Controller
         foreach ($this->players as $player) {
             $cards = $playerCards->pop(7);
             $this->hands[$player->id] = $cards;
-            $player= New PlayerController($cards);
         }
     }
 
@@ -294,6 +301,7 @@ class GameController extends Controller
     // Anzeigen des Spielstatus
     public function getGameState()
     {
+        $gameSessionId = request()->input('game_session_id');
         $this->loadGameState($gameSessionId);
 
         return response()->json([
@@ -304,7 +312,6 @@ class GameController extends Controller
             'gameOver' => $this->isGameOver,
             'hand' => ($this->hands[$this->currentPlayer->id] ?? collect())->map(fn($card) => $this->formatCard($card))->values(),
         ]);
-
     }
 
     public function saveGameState($gameSessionId)
@@ -316,7 +323,7 @@ class GameController extends Controller
             'direction' => $this->direction,
             'current_turn' => $this->currentTurn,
             'state' => [
-                'players' => $this->players->map(fn($p) => $p->only(['id', 'name']))->toArray(),
+                'players' => collect($this->players)->map(fn($p) => $p->only(['id', 'name']))->toArray(),
                 'hands' => $this->hands,
                 'topCard' => $this->formatCard($this->topCard),
             ]
@@ -346,19 +353,16 @@ class GameController extends Controller
         ]);
         Log::info('Hand before play', [
             'hand' => $hand,
-            'cardId' => $cardId
         ]);
 
-        $player = new PlayerController($hand);
-
         // Spieler spielt Karte
-        $playedCard = $player->playCard($cardId);
+        $playedCard = $hand->firstWhere('id', $cardId);
         if (!$playedCard) {
             return response()->json(['error' => 'Card not found in hand'], 404);
         }
 
         // Update Spielfeld
-        $this->hands[$playerId] = $player->cards;
+        $this->hands[$playerId] = $hand->reject(fn($card) => $card->id == $cardId)->values();
         $this->topCard = $playedCard;
         $this->startTurn();
         $this->saveGameState($gameSessionId); // wichtig: Zustand speichern
@@ -367,6 +371,9 @@ class GameController extends Controller
             'success' => true,
             'playedCard' => $this->formatCard($playedCard),
             'newTopCard' => $this->formatCard($this->topCard),
+        ]);
+        Log::info('Hand after play', [
+            'hand' =>$hand,
         ]);
     }
 }
