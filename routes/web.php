@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/image', [ProfileController::class, 'createImage'])->name('profile.createImage');
+    Route::post('/profile/image/delete', [ProfileController::class, 'deleteImage'])->name('profile.deleteImage');
 });
 Route::view('/simulator', 'simulator');
 

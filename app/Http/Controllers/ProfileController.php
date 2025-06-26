@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,38 +65,60 @@ class ProfileController extends Controller
     public function createImage(Request $request): RedirectResponse
     {
         if ($request->hasFile('image')) {
-        $image = $request->file('image'); // UploadedFile Objekt
+            $image = $request->file('image'); // UploadedFile Objekt
 
-        // 1. Dateiname
-        $name = $image->getClientOriginalName();
+            // 1. Dateiname
+            $name = $image->getClientOriginalName();
 
-        // 2. Binärinhalt
-        $content = file_get_contents($image->getRealPath());
+            // 2. Binärinhalt
+            $content = file_get_contents($image->getRealPath());
 
-        // 3. MIME-Typ
-        $mime = $image->getMimeType();
+            // 3. MIME-Typ
+            $mime = $image->getMimeType();
 
-        // Beispiel-Log:
-            Log::info('Bild hochgeladen', [
-                'Name' => $name,
-                'Typ' => $mime,
-                'Größe' => strlen($content) . ' Bytes',
-            ]);
+            $id = $request->user()->id;
 
-            // Optional: speichern
-            // Storage::put('uploads/' . $name, $content);
+            try{
+                User::where('id', $id)
+                ->update([
+                    'path' => $name,
+                    'filetype' => $mime,
+                    'size' =>  strlen($content) . ' bytes',
+                    'profile_image' => $content,
+                ]);
+            }catch (\Exception $e) {
+                Log::error('Fehler beim Hochladen des Bildes', [
+                    'Fehlermeldung' => $e->getMessage(),
+                ]);
+            }
         } else {
             Log::warning('Kein Bild erhalten');
         }
 
         return Redirect::route('profile.edit')->with('status', 'Profile image updated successfully.');
-        // return back()->with('success', 'Profile image uploaded successfully.');
-        // $user = $request->user();
-        // $path = $request->file('image')->store('profile_images', 'public');
+    }
+    public function deleteImage(Request $request): RedirectResponse
+    {
+        $id = $request->user()->id;
+        if (!$id) {
+            Log::error('User ID not found');
+            return Redirect::route('profile.edit')->withErrors(['error' => 'User not found']);
+        }
 
-        // $user->profile_image = $path;
-        // $user->save();
+        try{
+            User::where('id', $id)
+            ->update([
+                'path' => NULL,
+                'filetype' => NULL,
+                'size' =>  NULL,
+                'profile_image' => NULL,
+            ]);
+        }catch (\Exception $e) {
+            Log::error('Fehler beim Hochladen des Bildes', [
+                'Fehlermeldung' => $e->getMessage(),
+            ]);
+        }
 
-        // return Redirect::route('profile.edit')->with('status', 'Profile image updated successfully.');
+        return Redirect::route('profile.edit')->with('status', 'image deleted successfully.');
     }
 }
