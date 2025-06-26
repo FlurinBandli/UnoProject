@@ -180,7 +180,9 @@ export default function ActionSimulator() {
       <p className={textHeader}>
         Oberste Karte:{' '}
         <span className={textBody}>
-          {topCard?.id} ({topCard?.color_id})
+          {'Karte #'} {topCard?.id} {', Farbe: '}
+          {topCard?.color_id}
+          {', Aktionen: '} {topCard?.actions.join(', ')}
         </span>
       </p>
       <div className={textBody}>
@@ -211,9 +213,9 @@ export default function ActionSimulator() {
           <dl>
             {hand.map((h) => (
               <li key={h.id}>
-                {`Karte #${h.id} Farbe ${h.color_id}, Aktion: ${h.actions.join(
-                  ', '
-                )}`}
+                {`Karte #${h.id} , Farbe: ${
+                  h.color_id
+                }, Aktionen: ${h.actions.join(', ')}`}
                 <ActionButton
                   onClickHandler={() => playCardHandler(h.id)}
                   buttonType="tertiary"

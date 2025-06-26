@@ -31,12 +31,6 @@ class GameController extends Controller
         ];
     }
 
-    // Konstruktor, der die Spieler und die oberste Karte initialisiert
-    public function __construct()
-    {
-        Log::info(' Session ID at the start of constructor: ' . session()->getId());
-    }
-
     public function loadGameState($gameSessionId)
     {
         $gameSession = GameSession::findOrFail($gameSessionId);
@@ -48,16 +42,16 @@ class GameController extends Controller
 
         $this->hands = [];
         foreach ($state['hands'] as $playerId => $cards) {
-            $this->hands[$playerId] = collect($cards)->map(function ($card) {
-                return new Card((array) $card);
-            });
+            $this->hands[$playerId] = collect($cards)->map(function ($cardData) {
+                return Card::with('action')->find($cardData['id']);
+            })->filter();
         }
         $this->players = collect($state['players'])->map(function ($p) {
             $user = new User((array) $p);
             $user->id = $p['id'] ?? null;
             return $user;
         });
-        $this->topCard = new Card((array) ($state['topCard'] ?? []));
+        $this->topCard = Card::with('action')->find($state['topCard']['id'] ?? null);
     }
 
     public function startGame(Request $request)
@@ -80,8 +74,10 @@ class GameController extends Controller
 
         $state = [
             'players' => $this->players->map(fn($p) => $p->only(['id', 'name']))->toArray(),
-            'hands' => $this->hands,
-            'topCard' => $this->topCard,
+            'hands' => collect($this->hands)->map(function ($cards) {
+                return $cards->map(fn($card) => $this->formatCard($card))->toArray();
+            })->toArray(),
+            'topCard' => $this->formatCard($this->topCard),
         ];
 
         $gameSession = GameSession::create([
@@ -108,25 +104,9 @@ class GameController extends Controller
         ]);
     }
 
-    // Speichert alle Karten der Spieler in der Datenbank
-    public function storePlayerCards()
-    {
-        $this->loadGameState($gameSessionId);
-
-        foreach ($this->players as $player) {
-            $cards = array_map(fn($card) => $this->formatCard($card), $this->hands[$player->id]);
-
-            $player->update([
-                'hand' => json_encode ($this->hands[$player->id])
-            ]);
-        }
-    }
-
     // Wählt den nächsten Spieler aus, der an der Reihe ist und erhöht die Runde um eins
     public function startTurn()
     {
-        $this->loadGameState($gameSessionId);
-
         $this->currentPlayer = $this->endTurn();
         $this->currentTurn++;
     }
@@ -134,8 +114,6 @@ class GameController extends Controller
     // Wenn das Spiel vorbei ist, den Gewinner zurückgeben, sonst den nächsten Spieler
     public function endTurn()
     {
-        $this->loadGameState($gameSessionId);
-
         if ($this->checkWinner()){
             $this->isGameOver = true;
             return $this->endGame();
@@ -149,8 +127,6 @@ class GameController extends Controller
     // Wenn die Richtung Uhrzeigersinn ist, den nächsten Spieler auswählen, sonst den vorherigen
     public function nextPlayer()
     {
-        $this->loadGameState($gameSessionId);
-
         if ($this->direction){
             $this->currentPlayerIndex = ($this->currentPlayerIndex + 1) % count($this->players);
         } else {
@@ -159,18 +135,10 @@ class GameController extends Controller
         return $this->players[$this->currentPlayerIndex];
     }
 
-    // von allen Karten eine zufällige Karte ziehen
-    public function drawCard()
-    {
-        $card = Card::with('action')->inRandomOrder()->first();
-
-        return $this->formatCard($card);
-    }
-
     // Überprüft, ob der Spieler an der Reihe ist
     // Wenn ja, eine Karte ziehen und die Hand des Spielers aktualisieren
     // Wenn nicht, eine Fehlermeldung zurückgeben
-    public function handleDrawRequest(Request $request)
+    public function drawCard(Request $request)
     {
         $gameSessionId = $request->input('game_session_id');
         $this->loadGameState($gameSessionId);
@@ -196,7 +164,7 @@ class GameController extends Controller
             'hand' => $this->hands[$playerId],
         ]);
 
-        $card = $this->drawCard();
+        $card = Card::with('action')->inRandomOrder()->first();
         $this->hands[$playerId][] = $card;
 
         $this->saveGameState($gameSessionId);
@@ -207,7 +175,7 @@ class GameController extends Controller
 
         return response()->json([
             'success' => true,
-            'drawnCard' => $card,
+            'drawnCard' => $this->formatCard($card),
         ]);
     }
 
@@ -227,7 +195,7 @@ class GameController extends Controller
     // Wenn Uno reverse gespielt wird, die Richtung ändern
     public function setDirection($card)
     {
-        if ($card->action == 'reverse') {
+        if ($card->action->contains('action_name', 'reverse')) {
             $this->direction = !$this->direction;
         }
     }
@@ -235,10 +203,15 @@ class GameController extends Controller
     // Überprüfen, ob es eine gültige Eingabe gibt
     public function checkValidInput()
     {
-        $this->loadGameState($gameSessionId);
-
         foreach ($this->hands[$this->currentPlayer->id] as $card) {
-            if ($card->action == $this->topCard->action || $card->color_id == $this->topCard->color_id) {
+            $cardActions = $card->action->pluck('action_name')->toArray();
+            $topCardActions = $this->topCard->action->pluck('action_name')->toArray();
+
+            if ($card->id === $this->topCard->id ||
+                in_array('wild', $cardActions) ||
+                array_intersect($cardActions, $topCardActions) ||
+                $card->color_id === $this->topCard->color_id
+            ) {
                 return true;
             }
         }
@@ -248,8 +221,6 @@ class GameController extends Controller
     // Falls es keine gültige Eingabe gibt, eine Karte ziehen
     public function drawCardIfNoValidInput()
     {
-        $this->loadGameState($gameSessionId);
-
         if (!$this->checkValidInput()){
             $this->hands[$this->currentPlayer->id][] = $this->drawCard();
         }
@@ -260,14 +231,12 @@ class GameController extends Controller
     {
         $this->loadGameState($gameSessionId);
 
-        return (count($this->hands[$this->currentPlayer->id]) == 1);
+        return (count($this->hands[$this->currentPlayer->id]) === 1);
     }
 
     // Wenn Spieler vergisst Uno Button zu klicken, muss er zwei Karten ziehen
     public function applyPenalty()
     {
-        $this->loadGameState($gameSessionId);
-
         for ($i = 0; $i < 2; $i++) {
             $this->hands[$this->currentPlayer->id][] = $this->drawCard();
         }
@@ -276,10 +245,8 @@ class GameController extends Controller
     // Überprüfen, ob der Spieler keine Karten mehr hat und gewonnen hat
     public function checkWinner()
     {
-        $this->loadGameState($gameSessionId);
-
         foreach ($this->players as $player) {
-            if (count($this->hands[$player->id]) == 0) {
+            if (count($this->hands[$player->id]) === 0) {
                 $this->isGameOver = true;
                 return $player;
             }
@@ -290,28 +257,10 @@ class GameController extends Controller
     // Wenn das Spiel vorbei ist, den Gewinner zurückgeben
     public function endGame()
     {
-        $this->loadGameState($gameSessionId);
-
         $winner = $this->checkWinner();
         if ($winner) {
             return response()->json(['message' => 'Game Over', 'winner' => $winner]);
         }
-    }
-
-    // Anzeigen des Spielstatus
-    public function getGameState()
-    {
-        $gameSessionId = request()->input('game_session_id');
-        $this->loadGameState($gameSessionId);
-
-        return response()->json([
-            'players' =>$this->players,
-            'currentPlayer' => $this->currentPlayer,
-            'direction' => $this->direction,
-            'topCard' => $this->formatCard($this->topCard),
-            'gameOver' => $this->isGameOver,
-            'hand' => ($this->hands[$this->currentPlayer->id] ?? collect())->map(fn($card) => $this->formatCard($card))->values(),
-        ]);
     }
 
     public function saveGameState($gameSessionId)
@@ -324,7 +273,9 @@ class GameController extends Controller
             'current_turn' => $this->currentTurn,
             'state' => [
                 'players' => collect($this->players)->map(fn($p) => $p->only(['id', 'name']))->toArray(),
-                'hands' => $this->hands,
+                'hands' => collect($this->hands)->map(function ($cards) {
+                    return collect($cards)->map(fn($card) => $this->formatCard($card))->toArray();
+                })->toArray(),
                 'topCard' => $this->formatCard($this->topCard),
             ]
         ]);

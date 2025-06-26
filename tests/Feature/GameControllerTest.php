@@ -4,7 +4,7 @@ use App\Models\Card;
 use App\Models\User;
 use App\Http\Controllers\GameController;
 use Tests\TestCase;
-
+use Illuminate\Foundaton\Testing\RefreshDatabase;
 
     test('drawStartingHand assigns top card and 7 cards per player', function () {
         $players = User::limit(4)->get();
@@ -107,4 +107,132 @@ use Tests\TestCase;
 
         $this->assertEquals($currentPlayerId, $winner->id);
         $this->assertNotNull($winner);
+    });
+
+    test('card can be played if it matches the top card color', function () {
+        $controller = new GameController();
+
+        $player = User::find(1);
+        $topCard = Card::with('action')->find(5);
+        $matchingCard = Card::with('action')->find(8);
+
+        $controller->currentPlayer = $player;
+        $controller->topCard = $topCard;
+        $controller->hands[$player->id] = collect([$matchingCard]);
+
+        $result = $controller->checkValidInput();
+
+        expect($result)->toBeTrue();
+    });
+
+    test('card can be played if it matches the top card action', function () {
+        $controller = new GameController();
+
+        $player = User::find(1);
+        $topCard = Card::with('action')->find(1);
+        $matchingCard = Card::with('action')->find(16);
+
+        $controller->currentPlayer = $player;
+        $controller->topCard = $topCard;
+        $controller->hands[$player->id] = collect([$matchingCard]);
+
+        $result = $controller->checkValidInput();
+
+        expect($result)->toBeTrue();
+    });
+
+    test('card can be played if it matches the top card id', function () {
+        $controller = new GameController();
+
+        $player = User::find(1);
+        $topCard = Card::with('action')->find(3);
+        $matchingCard = Card::with('action')->find(3);
+
+        $controller->currentPlayer = $player;
+        $controller->topCard = $topCard;
+        $controller->hands[$player->id] = collect([$matchingCard]);
+
+        $result = $controller->checkValidInput();
+
+        expect($result)->toBeTrue();
+    });
+
+    test('card can be played if it has color 5(wild)', function () {
+        $controller = new GameController();
+
+        $player = User::find(1);
+        $topCard = Card::with('action')->find(7);
+        $matchingCard = Card::with('action')->find(61);
+
+        $controller->currentPlayer = $player;
+        $controller->topCard = $topCard;
+        $controller->hands[$player->id] = collect([$matchingCard]);
+
+        $result = $controller->checkValidInput();
+
+        expect($result)->toBeTrue();
+    });
+
+    test('card cannot be played if it does not match the top card color', function() {
+        $controller = new GameController();
+
+        $player = User::find(1);
+        $topCard = Card::with('action')->find(7);
+        $matchingCard = Card::with('action')->find(51);
+
+        $controller->currentPlayer = $player;
+        $controller->topCard = $topCard;
+        $controller->hands[$player->id] = collect([$matchingCard]);
+
+        $result = $controller->checkValidInput();
+
+        expect($result)->toBeFalse();
+    });
+
+    test('card cannot be played if it does not match the top card action', function(){
+        $controller = new GameController();
+
+        $player = User::find(1);
+        $topCard = Card::with('action')->find(7);
+        $matchingCard = Card::with('action')->find(51);
+
+        $controller->currentPlayer = $player;
+        $controller->topCard = $topCard;
+        $controller->hands[$player->id] = collect([$matchingCard]);
+
+        $result = $controller->checkValidInput();
+
+        expect($result)->toBeFalse();
+    });
+
+    test('card cannot be played if it does not match the top card id', function() {
+        $controller = new GameController();
+
+        $player = User::find(1);
+        $topCard = Card::with('action')->find(7);
+        $matchingCard = Card::with('action')->find(51);
+
+        $controller->currentPlayer = $player;
+        $controller->topCard = $topCard;
+        $controller->hands[$player->id] = collect([$matchingCard]);
+
+        $result = $controller->checkValidInput();
+
+        expect($result)->toBeFalse();
+    });
+
+    test('card cannot be played if it is not a wild card', function() {
+        $controller = new GameController();
+
+        $player = User::find(1);
+        $topCard = Card::with('action')->find(7);
+        $matchingCard = Card::with('action')->find(51);
+
+        $controller->currentPlayer = $player;
+        $controller->topCard = $topCard;
+        $controller->hands[$player->id] = collect([$matchingCard]);
+
+        $result = $controller->checkValidInput();
+
+        expect($result)->toBeFalse();
     });
