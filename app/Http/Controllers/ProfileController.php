@@ -65,32 +65,26 @@ class ProfileController extends Controller
     public function createImage(Request $request): RedirectResponse
     {
         if ($request->hasFile('image')) {
-            $image = $request->file('image'); // UploadedFile Objekt
+        $image = $request->file('image'); // UploadedFile Objekt
 
-            // 1. Dateiname
-            $name = $image->getClientOriginalName();
+        // 1. Dateiname
+        $name = $image->getClientOriginalName();
 
-            // 2. Binärinhalt
-            $content = file_get_contents($image->getRealPath());
+        // 2. Binärinhalt
+        $content = file_get_contents($image->getRealPath());
 
-            // 3. MIME-Typ
-            $mime = $image->getMimeType();
+        // 3. MIME-Typ
+        $mime = $image->getMimeType();
 
-            $id = $request->user()->id;
+        // Beispiel-Log:
+            Log::info('Bild hochgeladen', [
+                'Name' => $name,
+                'Typ' => $mime,
+                'Größe' => strlen($content) . ' Bytes',
+            ]);
 
-            try{
-                User::where('id', $id)
-                ->update([
-                    'path' => $name,
-                    'filetype' => $mime,
-                    'size' =>  strlen($content) . ' bytes',
-                    'profile_image' => $content,
-                ]);
-            }catch (\Exception $e) {
-                Log::error('Fehler beim Hochladen des Bildes', [
-                    'Fehlermeldung' => $e->getMessage(),
-                ]);
-            }
+            // Optional: speichern
+            // Storage::put('uploads/' . $name, $content);
         } else {
             Log::warning('Kein Bild erhalten');
         }
