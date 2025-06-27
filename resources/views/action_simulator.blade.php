@@ -9,7 +9,7 @@
     @viteReactRefresh
     @vite(['resources/js/action-simulator-app.jsx'])
 </head>
-<body class="bg-gray-100 p-6">
+<!-- <body class="bg-gray-100 p-6">
 <div class="max-w-3xl mx-auto bg-white p-6 rounded shadow mb-8">
     <h1 class="text-2xl font-bold mb-4">UNO Spiel Simulator (AJAX)</h1>
     <div class="space-x-2 mb-4">
@@ -29,10 +29,10 @@
         <h2 class="mt-6 font-semibold">Handkarten des aktuellen Spielers:</h2>
         <ul id="playerHand" class="list-disc ml-6 mb-4"></ul>
     </div>
-</div>
+</div> -->
 <!-- React Action Simulator -->
 <div id="actionSimulator"></div>
-<script>
+<!-- <script>
     const actionRouteMap = {
         skip: '/api/action/skip',
         reverse: '/api/action/reverse',
@@ -117,6 +117,6 @@
     }
     // Initialer Ladeversuch
     updateGameState();
-</script>
+</script> <-->
 </body>
 </html>

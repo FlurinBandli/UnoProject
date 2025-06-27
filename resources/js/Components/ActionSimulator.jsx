@@ -38,7 +38,7 @@ export default function ActionSimulator() {
   const [updateMessage, setUpdateMessage] = useState('');
   const [gameSessionId, setGameSessionId] = useState(null);
 
-  async function getGameState() {
+  async function startGame() {
     setIsLoading(true);
     setErrorMessage('');
     try {
@@ -85,9 +85,11 @@ export default function ActionSimulator() {
       });
       if (!response.ok) {
         console.log(response);
-        throw new Error('Network response was not ok', response);
+        throw new Error('Du bist nicht am Zug', response);
       }
 
+      const data = await response.json();
+      setHand((prevHand) => [...prevHand, data.drawnCard]);
       setUpdateMessage('Karte erfolgreich gezogen');
       setErrorMessage('');
     } catch (error) {
@@ -123,19 +125,27 @@ export default function ActionSimulator() {
         }),
       });
       if (!response.ok) {
-        throw new Error('Network response was not ok');
+        throw new Error('Karte ist nicht spielbar');
       }
       const data = await response.json();
+      setUpdateMessage('Karte erfolgreich gespielt');
+      setTopCard(data.newTopCard);
+      setCurrentPlayer(data.currentPlayer);
+      setHand((prevHand) =>
+        prevHand.filter((c) => c.id !== data.playedCard.id)
+      );
+      setErrorMessage('');
     } catch (error) {
       console.error('Error fetching play card: ', error);
       setErrorMessage('Fehler beim Spielen der Karte: ' + error.message);
+      setUpdateMessage('');
     } finally {
       setIsLoading(false);
     }
   }
 
   function startButtonHandler() {
-    getGameState();
+    startGame();
   }
 
   function drawCardHandler(playerId) {
@@ -188,7 +198,7 @@ export default function ActionSimulator() {
       <div className={textBody}>
         <p className={textSubtitle}>Spieler: </p>
         {players.length > 0 && (
-          <dl>
+          <ul>
             {players.map((p) => (
               <li className="mt-2" key={p.id}>
                 {' '}
@@ -204,13 +214,13 @@ export default function ActionSimulator() {
                 }
               </li>
             ))}
-          </dl>
+          </ul>
         )}
       </div>
       <div className={textBody}>
         <p className={textSubtitle}>Handkarten des aktuellen Spielers: </p>
         {hand.length && (
-          <dl>
+          <ul>
             {hand.map((h) => (
               <li key={h.id}>
                 {`Karte #${h.id} , Farbe: ${
@@ -226,7 +236,7 @@ export default function ActionSimulator() {
                 </ActionButton>
               </li>
             ))}
-          </dl>
+          </ul>
         )}
       </div>
     </div>
