@@ -31,7 +31,7 @@ export default function ActionSimulator() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentPlayer, setCurrentPlayer] = useState(null);
-  const [hand, setHand] = useState([]);
+  const [hands, setHands] = useState([]);
   const [direction, setDirection] = useState(true);
   const [topCard, setTopCard] = useState(null);
   const [players, setPlayers] = useState([]);
@@ -52,7 +52,7 @@ export default function ActionSimulator() {
 
       setGameSessionId(data.gameSessionId);
       setCurrentPlayer(data.currentPlayer);
-      setHand(data.hand);
+      setHands(data.hands);
       setDirection(data.direction);
       setTopCard(data.topCard);
       setPlayers(data.players);
@@ -85,15 +85,20 @@ export default function ActionSimulator() {
       });
       if (!response.ok) {
         console.log(response);
-        throw new Error('Du bist nicht am Zug', response);
+        const errorData = await response.json();
+        throw new Error(
+          errorData.error || 'Unbekannter Fehler beim Ziehen der Karte'
+        );
       }
 
       const data = await response.json();
-      setHand((prevHand) => [...prevHand, data.drawnCard]);
+      setHands((prev) => ({
+        ...prev,
+        [currentPlayer.id]: [...prev[currentPlayer.id], data.drawnCard],
+      }));
       setUpdateMessage('Karte erfolgreich gezogen');
       setErrorMessage('');
     } catch (error) {
-      console.error('Error fetching draw card: ', error);
       setErrorMessage('Fehler beim Ziehen der Karte: ' + error.message);
       setUpdateMessage('');
     } finally {
@@ -125,18 +130,23 @@ export default function ActionSimulator() {
         }),
       });
       if (!response.ok) {
-        throw new Error('Karte ist nicht spielbar');
+        const errorDate = await response.json();
+        throw new Error(
+          errorDate.error || 'Unbekannter Fehler beim Spielen der Karte'
+        );
       }
       const data = await response.json();
       setUpdateMessage('Karte erfolgreich gespielt');
       setTopCard(data.newTopCard);
       setCurrentPlayer(data.currentPlayer);
-      setHand((prevHand) =>
-        prevHand.filter((c) => c.id !== data.playedCard.id)
-      );
+      setHands((prev) => ({
+        ...prev,
+        [currentPlayer.id]: prev[currentPlayer.id].filter(
+          (c) => c.id !== data.playedCard.id
+        ),
+      }));
       setErrorMessage('');
     } catch (error) {
-      console.error('Error fetching play card: ', error);
       setErrorMessage('Fehler beim Spielen der Karte: ' + error.message);
       setUpdateMessage('');
     } finally {
@@ -218,10 +228,10 @@ export default function ActionSimulator() {
         )}
       </div>
       <div className={textBody}>
-        <p className={textSubtitle}>Handkarten des aktuellen Spielers: </p>
-        {hand.length && (
+        <p className={textSubtitle}>Handkarten von {currentPlayer?.name}: </p>
+        {hands[currentPlayer?.id]?.length && (
           <ul>
-            {hand.map((h) => (
+            {hands[currentPlayer?.id].map((h) => (
               <li key={h.id}>
                 {`Karte #${h.id} , Farbe: ${
                   h.color_id
