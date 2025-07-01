@@ -12,6 +12,8 @@ function ActionButton({
     backgroundColor = 'bg-green-600';
   } else if (buttonType === 'tertiary') {
     backgroundColor = 'bg-red-600';
+  } else if (buttonType === 'quaternary') {
+    backgroundColor = 'bg-yellow-600';
   } else {
     backgroundColor = 'bg-blue-600';
   }
@@ -37,6 +39,7 @@ export default function ActionSimulator() {
   const [players, setPlayers] = useState([]);
   const [updateMessage, setUpdateMessage] = useState('');
   const [gameSessionId, setGameSessionId] = useState(null);
+  const [hasDrawnCard, setHasDrawnCard] = useState(false);
 
   async function startGame() {
     setIsLoading(true);
@@ -92,12 +95,19 @@ export default function ActionSimulator() {
       }
 
       const data = await response.json();
-      setHands((prev) => ({
-        ...prev,
-        [currentPlayer.id]: [...prev[currentPlayer.id], data.drawnCard],
-      }));
-      setUpdateMessage('Karte erfolgreich gezogen');
-      setErrorMessage('');
+
+      if (!data.error) {
+        setHands((prev) => ({
+          ...prev,
+          [currentPlayer.id]: [...prev[currentPlayer.id], data.drawnCard],
+        }));
+        setCurrentPlayer(data.currentPlayer);
+        setUpdateMessage('Karte erfolgreich gezogen');
+        setErrorMessage('');
+      } else {
+        setErrorMessage('Fehler beim Ziehen der Karte: ' + data.error);
+        setUpdateMessage('');
+      }
     } catch (error) {
       setErrorMessage('Fehler beim Ziehen der Karte: ' + error.message);
       setUpdateMessage('');
@@ -130,22 +140,25 @@ export default function ActionSimulator() {
         }),
       });
       if (!response.ok) {
-        const errorDate = await response.json();
+        const errorData = await response.json();
         throw new Error(
-          errorDate.error || 'Unbekannter Fehler beim Spielen der Karte'
+          errorData.error || 'Unbekannter Fehler beim Spielen der Karte'
         );
       }
       const data = await response.json();
-      setUpdateMessage('Karte erfolgreich gespielt');
-      setTopCard(data.newTopCard);
-      setCurrentPlayer(data.currentPlayer);
-      setHands((prev) => ({
-        ...prev,
-        [currentPlayer.id]: prev[currentPlayer.id].filter(
-          (c) => c.id !== data.playedCard.id
-        ),
-      }));
-      setErrorMessage('');
+      if (!data.error) {
+        setUpdateMessage('Karte erfolgreich gespielt');
+        setTopCard(data.newTopCard);
+        setCurrentPlayer(data.currentPlayer);
+        setHands((prev) => ({
+          ...prev,
+          [currentPlayer.id]: prev[currentPlayer.id].filter(
+            (c) => c.id !== data.playedCard.id
+          ),
+        }));
+      } else {
+        setErrorMessage('Fehler beim Spielen der Karte: ' + data.error);
+      }
     } catch (error) {
       setErrorMessage('Fehler beim Spielen der Karte: ' + error.message);
       setUpdateMessage('');
@@ -154,6 +167,44 @@ export default function ActionSimulator() {
     }
   }
 
+  async function advanceTurn() {
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await fetch('/api/game/advance-turn', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          _token: document.querySelector('meta[name="csrf-token"]')?.content,
+          current_player_id: currentPlayer?.id,
+          game_session_id: gameSessionId,
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(
+          errorData.error || 'Unbekannter Fehler beim Beenden des Zuges'
+        );
+      }
+
+      if (!data.error) {
+        setUpdateMessage('Zug erfolgreich beendet');
+        setCurrentPlayer(data.currentPlayer);
+      } else {
+        setErrorMessage('Fehler beim Beenden des Zuges: ' + data.error);
+        setUpdateMessage('');
+      }
+    } catch (error) {
+      setErrorMessage('Fehler beim Beenden des Zuges: ' + error.message);
+      setUpdateMessage('');
+    } finally {
+      setIsLoading(false);
+    }
+  }
   function startButtonHandler() {
     startGame();
   }
@@ -164,6 +215,10 @@ export default function ActionSimulator() {
 
   function playCardHandler(cardId) {
     playCard(cardId);
+  }
+
+  function advanceTurnHandler() {
+    advanceTurn();
   }
 
   const textHeader = 'font-bold text-gray-700 dark:text-gray-300 mt-3 mb-3';
@@ -248,6 +303,14 @@ export default function ActionSimulator() {
             ))}
           </ul>
         )}
+
+        <ActionButton
+          onClickHandler={advanceTurnHandler}
+          buttonType="quaternary"
+          disabled={isLoading}
+        >
+          Zug beenden
+        </ActionButton>
       </div>
     </div>
   );
