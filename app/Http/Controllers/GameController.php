@@ -77,6 +77,7 @@ class GameController extends Controller
             'max_players' => 4,
         ]);
 
+        // Lädt die Spieler und initialisiert das Spiel
         $this->players = User::limit(4)->get();
         $this->drawStartingHand();
         $this->currentPlayer = $this->players->random();
@@ -92,6 +93,7 @@ class GameController extends Controller
             'hasDrawnCard' => $this->hasDrawnCard,
         ];
 
+        // Erstellt eine neue Spielsession in der Datenbank
         $gameSession = GameSession::create([
             'game_id' => $game->id,
             'current_player_id' => $this->currentPlayer->id,
@@ -113,12 +115,10 @@ class GameController extends Controller
     }
 
     // Wenn das Spiel vorbei ist, den Gewinner zurückgeben, sonst den nächsten Spieler
-    public function advanceTurn()
+    public function advanceTurn(Request $request)
     {
         $gameSessionId = request()->input('game_session_id');
         $this->loadGameState($gameSessionId);
-
-        $this->currentTurn++;
 
         if(!$this->hasDrawnCard) {
             return response()->json([
@@ -126,9 +126,20 @@ class GameController extends Controller
             ], 200);
         }
 
+        $this->nextPlayer();
+        $this->saveGameState($gameSessionId);
+
+        return response()->json([
+            'currentPlayer' => $this->currentPlayer,
+        ]);
+    }
+
+    public function nextPlayer()
+    {
+        $this->currentTurn++;
+
         $playerIds = $this->players->pluck('id')->values();
         $playerCount =$playerIds->count();
-
         $currentIndex = $playerIds->search($this->currentPlayer->id);
 
         do {
@@ -143,11 +154,6 @@ class GameController extends Controller
 
         $this->currentPlayer = $this->players->firstWhere('id', $nextplayerId);
         $this->hasDrawnCard = false;
-        $this->saveGameState($gameSessionId);
-
-        return response()->json([
-            'currentPlayer' => $this->currentPlayer,
-        ]);
     }
 
     // Überprüft, ob der Spieler an der Reihe ist
@@ -220,17 +226,6 @@ class GameController extends Controller
             $card->color_id === $this->topCard->color_id ||
             array_intersect($cardActions, $topCardActions) ||
             in_array('wild', $cardActions);
-    }
-
-    // Falls es keine gültige Eingabe gibt, eine Karte ziehen
-    public function drawCardIfNoValidInput()
-    {
-        $card = $this->drawRandomCard();
-        $this->hands[$this->currentPlayer->id][] = $card;
-
-        if (!$this->isCardPlayable($card)) {
-            $this->advanceTurn();
-        }
     }
 
     // Überprüfen, ob Spieler genau eine Karte hat
@@ -323,7 +318,7 @@ class GameController extends Controller
         // Update Spielfeld
         $this->hands[$playerId] = $hand->reject(fn($card) => $card->id == $cardId)->values();
         $this->topCard = $playedCard;
-        $this->advanceTurn();
+        $this->nextPlayer();
         $this->saveGameState($gameSessionId); // wichtig: Zustand speichern
         $unoCall = $this->checkUnoCall();
         if ($this->checkWinner()) {
@@ -336,7 +331,6 @@ class GameController extends Controller
         return response()->json([
             'success' => true,
             'playedCard' => $this->formatCard($playedCard),
-            'newTopCard' => $this->formatCard($this->topCard),
             'unoCall' => $unoCall,
             'currentPlayer' => $this->currentPlayer,
             'hands' => collect($this->hands)->map(fn ($cards) =>

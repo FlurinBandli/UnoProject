@@ -1,4 +1,4 @@
-import { set } from 'lodash';
+import { has, set } from 'lodash';
 import { useState } from 'react';
 function ActionButton({
   children,
@@ -6,7 +6,9 @@ function ActionButton({
   onClickHandler = () => {},
   buttonType = 'primary',
   size = 'medium',
+  opacityLevel = '',
 }) {
+  // Hintergrundfarbe basierend auf dem Button-Typ
   let backgroundColor = '';
   if (buttonType === 'secondary') {
     backgroundColor = 'bg-green-600';
@@ -17,11 +19,12 @@ function ActionButton({
   } else {
     backgroundColor = 'bg-blue-600';
   }
+  // Wenn der Button nicht geklickt werden kann, wird die Opacity angepasst
   return (
     <button
       className={`${backgroundColor} ${
         size === 'small' ? 'px-2 py-1 ml-2 mb-1' : 'px-4 py-2'
-      } text-white rounded mr-2`}
+      } text-white rounded mr-2 ${opacityLevel}`}
       disabled={disabled}
       onClick={onClickHandler}
     >
@@ -29,6 +32,8 @@ function ActionButton({
     </button>
   );
 }
+
+// useStates um den Zustand des Spiels zu verwalten
 export default function ActionSimulator() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -40,7 +45,10 @@ export default function ActionSimulator() {
   const [updateMessage, setUpdateMessage] = useState('');
   const [gameSessionId, setGameSessionId] = useState(null);
   const [hasDrawnCard, setHasDrawnCard] = useState(false);
+  const [hasTwoCards, setHasTwoCards] = useState(false);
 
+  // Startet das Spiel, indem es die API aufruft und den Spielstatus aktualisiert
+  // und die Spieler, Karten und andere relevante Informationen setzt.
   async function startGame() {
     setIsLoading(true);
     setErrorMessage('');
@@ -69,6 +77,7 @@ export default function ActionSimulator() {
     }
   }
 
+  // Ruft die API auf, um eine Karte zu ziehen, und aktualisiert den Zustand des Spiels
   async function drawCard(playerId) {
     setIsLoading(true);
     setErrorMessage('');
@@ -96,6 +105,7 @@ export default function ActionSimulator() {
 
       const data = await response.json();
 
+      // Updatet den Zustand nur, wenn kein Fehler aufgetreten ist
       if (!data.error) {
         setHands((prev) => ({
           ...prev,
@@ -104,6 +114,7 @@ export default function ActionSimulator() {
         setCurrentPlayer(data.currentPlayer);
         setUpdateMessage('Karte erfolgreich gezogen');
         setErrorMessage('');
+        setHasDrawnCard(true);
       } else {
         setErrorMessage('Fehler beim Ziehen der Karte: ' + data.error);
         setUpdateMessage('');
@@ -116,6 +127,7 @@ export default function ActionSimulator() {
     }
   }
 
+  // Ruft die API auf, um eine Karte zu spielen und aktualisiert den Zustand des Spiels
   async function playCard(cardId) {
     setIsLoading(true);
     setErrorMessage('');
@@ -146,18 +158,23 @@ export default function ActionSimulator() {
         );
       }
       const data = await response.json();
+
+      // Updatet den Zustand nur, wenn kein Fehler aufgetreten ist
       if (!data.error) {
         setUpdateMessage('Karte erfolgreich gespielt');
-        setTopCard(data.newTopCard);
-        setCurrentPlayer(data.currentPlayer);
+        setTopCard(data.playedCard);
+        console.log('Updated top card:', data.playedCard);
+        setHasDrawnCard(false);
         setHands((prev) => ({
           ...prev,
           [currentPlayer.id]: prev[currentPlayer.id].filter(
             (c) => c.id !== data.playedCard.id
           ),
         }));
+        setCurrentPlayer(data.currentPlayer);
       } else {
         setErrorMessage('Fehler beim Spielen der Karte: ' + data.error);
+        setUpdateMessage('');
       }
     } catch (error) {
       setErrorMessage('Fehler beim Spielen der Karte: ' + error.message);
@@ -167,6 +184,8 @@ export default function ActionSimulator() {
     }
   }
 
+  // Ruft die API auf, um den Zug zu beenden und aktualisiert den Zustand des Spiels
+  // und wechselt zum nächsten Spieler.
   async function advanceTurn() {
     setIsLoading(true);
     setErrorMessage('');
@@ -182,7 +201,6 @@ export default function ActionSimulator() {
           game_session_id: gameSessionId,
         }),
       });
-      const data = await response.json();
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -191,9 +209,13 @@ export default function ActionSimulator() {
         );
       }
 
+      const data = await response.json();
+
+      // Updatet den Zustand nur, wenn kein Fehler aufgetreten ist
       if (!data.error) {
         setUpdateMessage('Zug erfolgreich beendet');
         setCurrentPlayer(data.currentPlayer);
+        setHasDrawnCard(false);
       } else {
         setErrorMessage('Fehler beim Beenden des Zuges: ' + data.error);
         setUpdateMessage('');
@@ -205,6 +227,38 @@ export default function ActionSimulator() {
       setIsLoading(false);
     }
   }
+
+  async function checkUnoCall() {
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await fetch('/api/game/check-uno-call', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          _token: document.querySelector('meta[name="csrf-token"]')?.content,
+          player_id: currentPlayer?.id,
+          game_session_id: gameSessionId,
+        }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(
+          errorData.error || 'Unbekannter Fehler beim Überprüfen des Uno-Rufs'
+        );
+      }
+      const data = await response.json();
+
+      if (!data.error) {
+      }
+    } catch (error) {
+    } finally {
+      setIsLoading(false);
+    }
+  }
+  // Handler-Funktionen für die verschiedenen Aktionen
   function startButtonHandler() {
     startGame();
   }
@@ -221,20 +275,28 @@ export default function ActionSimulator() {
     advanceTurn();
   }
 
+  function checkUnoCallHandler() {
+    checkUnoCall();
+  }
+
+  // Stile für die Textabschnitte
   const textHeader = 'font-bold text-gray-700 dark:text-gray-300 mt-3 mb-3';
   const textSubtitle = 'font-semibold text-gray-700 dark:text-gray-300 mb-3';
   const textBody = 'font-normal text-gray-700 dark:text-gray-300 mb-3';
 
+  // Anzeige der aktuellen Spielinformationen
   return (
     <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
         React Version des Simulators
       </h2>
 
+      {/* Button zum Starten des Spiels */}
       <ActionButton disabled={isLoading} onClickHandler={startButtonHandler}>
         Spiel starten!
       </ActionButton>
 
+      {/* Anzeige von Fehlermeldungen und Statusaktualisierungen */}
       {errorMessage.length > 0 && (
         <p className="text-red-500 mb-4">{errorMessage}</p>
       )}
@@ -242,6 +304,8 @@ export default function ActionSimulator() {
       {updateMessage && (
         <p className="text-red-500 mb-3 mt-3">{updateMessage}</p>
       )}
+
+      {/* Anzeige der aktuellen Spielinformationen */}
       <p className={textHeader}>
         Aktueller Spieler:{' '}
         <span className={textBody}>{currentPlayer?.name} </span>
@@ -260,6 +324,7 @@ export default function ActionSimulator() {
           {', Aktionen: '} {topCard?.actions.join(', ')}
         </span>
       </p>
+
       <div className={textBody}>
         <p className={textSubtitle}>Spieler: </p>
         {players.length > 0 && (
@@ -273,6 +338,7 @@ export default function ActionSimulator() {
                     buttonType="secondary"
                     onClickHandler={() => drawCardHandler(p.id)}
                     disabled={isLoading}
+                    opacityLevel={hasDrawnCard ? 'opacity-25' : 'opacity-100'}
                   >
                     Karte ziehen
                   </ActionButton>
@@ -282,6 +348,8 @@ export default function ActionSimulator() {
           </ul>
         )}
       </div>
+
+      {/* Anzeige der Handkarten des aktuellen Spielers */}
       <div className={textBody}>
         <p className={textSubtitle}>Handkarten von {currentPlayer?.name}: </p>
         {hands[currentPlayer?.id]?.length && (
@@ -304,12 +372,22 @@ export default function ActionSimulator() {
           </ul>
         )}
 
+        {/* Button zum Beenden des Zuges */}
         <ActionButton
           onClickHandler={advanceTurnHandler}
           buttonType="quaternary"
           disabled={isLoading}
+          opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
         >
           Zug beenden
+        </ActionButton>
+        <ActionButton
+          onClickHandler={checkUnoCallHandler}
+          buttonType="quaternary"
+          disabled={isLoading}
+          opacityLevel={hasTwoCards ? 'opacity-100' : 'opacity-25'}
+        >
+          Uno!
         </ActionButton>
       </div>
     </div>

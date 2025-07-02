@@ -28,6 +28,7 @@ Route::get('/game/start-game', [GameController::class, 'startGame']);
 Route::post('/game/draw-card', [GameController::class, 'drawCard']);
 Route::post('/game/play-card', [GameController::class, 'playCard']);
 Route::post('/game/advance-turn', [Gamecontroller::class, 'advanceTurn']);
+Route::post('/game/check-uno-call', [GameController::class, 'checkUnoCall']);
 
 // Test Game Routes
 Route::post('/game/test-draw-starting-hand', [GameTestController::class, 'testDrawStartingHand']);
