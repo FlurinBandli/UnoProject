@@ -54,11 +54,13 @@ class ActionController extends Controller
 
         // 3. Aktion durchführen
         if ($this->gameController->direction) {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 2) % count(
-                $this->gameController->players);
+            $this->gameController->currentPlayer = ($this->gameController->currentPlayer + 2) % count(
+                $this->gameController->players
+            );
         } else {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 2 + count(
-                $this->gameController->players)) % count($this->gameController->players);
+            $this->gameController->currentPlayer = ($this->gameController->currentPlayer - 2 + count(
+                $this->gameController->players
+            )) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -89,11 +91,13 @@ class ActionController extends Controller
         }
 
         if ($this->gameController->direction) {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 1) % count(
-                $this->gameController->players);
+            $this->gameController->currentPlayer = ($this->gameController->currentPlayer + 1) % count(
+                $this->gameController->players
+            );
         } else {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 1 + count(
-                $this->gameController->players)) % count($this->gameController->players);
+            $this->gameController->currentPlayer = ($this->gameController->currentPlayer - 1 + count(
+                $this->gameController->players
+            )) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -118,11 +122,13 @@ class ActionController extends Controller
 
         // 3. Aktion durchführen
         if ($this->gameController->direction) {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex + 1) % count(
-                $this->gameController->players);
+            $this->gameController->currentPlayer = ($this->gameController->currentPlayer + 1) % count(
+                $this->gameController->players
+            );
         } else {
-            $this->gameController->currentPlayerIndex = ($this->gameController->currentPlayerIndex - 1 + count(
-                $this->gameController->players)) % count($this->gameController->players);
+            $this->gameController->currentPlayer = ($this->gameController->currentPlayer - 1 + count(
+                $this->gameController->players
+            )) % count($this->gameController->players);
         }
 
         // 4. Ergebnis zurückgeben
@@ -148,8 +154,8 @@ class ActionController extends Controller
         // 3. Aktion durchführen
         $drawnCards = collect();
 
-        for ($i = 0 ; $i < 2; $i++) {
-           $drawnCards->push($this->gameController->drawCard());
+        for ($i = 0; $i < 2; $i++) {
+            $drawnCards->push($this->gameController->drawRandomCard());
         }
 
         $currentPlayerId = $this->gameController->currentPlayer->id;
@@ -209,7 +215,7 @@ class ActionController extends Controller
         $drawnCards = collect();
 
         for ($i = 0; $i < 4; $i++) {
-            $drawnCards->push($this->gameController->drawCard());
+            $drawnCards->push($this->gameController->drawRandomCard());
         }
 
         $currentPlayerId = $this->gameController->currentPlayer->id;

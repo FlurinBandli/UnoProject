@@ -45,7 +45,7 @@ export default function ActionSimulator() {
   const [updateMessage, setUpdateMessage] = useState('');
   const [gameSessionId, setGameSessionId] = useState(null);
   const [hasDrawnCard, setHasDrawnCard] = useState(false);
-  const [hasTwoCards, setHasTwoCards] = useState(false);
+  const [hasUnoCall, setHasUnoCall] = useState(false);
 
   // Startet das Spiel, indem es die API aufruft und den Spielstatus aktualisiert
   // und die Spieler, Karten und andere relevante Informationen setzt.
@@ -228,6 +228,8 @@ export default function ActionSimulator() {
     }
   }
 
+  // Sendet einen Uno-Ruf an die API, um zu überprüfen, ob der aktuelle Spieler
+  // tatsächlich nur noch eine Karte hat, und aktualisiert den Zustand des Spiels.
   async function checkUnoCall() {
     setIsLoading(true);
     setErrorMessage('');
@@ -356,7 +358,7 @@ export default function ActionSimulator() {
           <ul>
             {hands[currentPlayer?.id].map((h) => (
               <li key={h.id}>
-                {`Karte #${h.id} , Farbe: ${
+                {`Karte # ${h.id} , Farbe: ${
                   h.color_id
                 }, Aktionen: ${h.actions.join(', ')}`}
                 <ActionButton
@@ -381,11 +383,13 @@ export default function ActionSimulator() {
         >
           Zug beenden
         </ActionButton>
+
+        {/* Uno Button der gedrückt werden muss, wenn ein Spieler noch eine Karte hat */}
         <ActionButton
           onClickHandler={checkUnoCallHandler}
           buttonType="quaternary"
           disabled={isLoading}
-          opacityLevel={hasTwoCards ? 'opacity-100' : 'opacity-25'}
+          opacityLevel={hasUnoCall ? 'opacity-100' : 'opacity-25'}
         >
           Uno!
         </ActionButton>
