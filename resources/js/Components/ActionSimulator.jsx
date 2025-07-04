@@ -45,7 +45,8 @@ export default function ActionSimulator() {
   const [updateMessage, setUpdateMessage] = useState('');
   const [gameSessionId, setGameSessionId] = useState(null);
   const [hasDrawnCard, setHasDrawnCard] = useState(false);
-  const [hasUnoCall, setHasUnoCall] = useState(false);
+  const [unoCallRequired, setUnoCallRequired] = useState(false);
+  const [unoCallTimer, setUnoCallTimer] = useState(null);
 
   // Startet das Spiel, indem es die API aufruft und den Spielstatus aktualisiert
   // und die Spieler, Karten und andere relevante Informationen setzt.
@@ -172,6 +173,10 @@ export default function ActionSimulator() {
           ),
         }));
         setCurrentPlayer(data.currentPlayer);
+        if (data.unoCallRequired) {
+          startUnoCallTimer();
+          setUnoCallRequired(true);
+        }
       } else {
         setErrorMessage('Fehler beim Spielen der Karte: ' + data.error);
         setUpdateMessage('');
@@ -230,11 +235,17 @@ export default function ActionSimulator() {
 
   // Sendet einen Uno-Ruf an die API, um zu überprüfen, ob der aktuelle Spieler
   // tatsächlich nur noch eine Karte hat, und aktualisiert den Zustand des Spiels.
-  async function checkUnoCall() {
+  async function submitUnoCall() {
+    if (unoCallTimer) {
+      clearTimeout(unoCallTimer);
+      setUnoCallTimer(null);
+    }
+    setUnoCallRequired(false);
     setIsLoading(true);
     setErrorMessage('');
+
     try {
-      const response = await fetch('/api/game/check-uno-call', {
+      const response = await fetch('/api/game/call-uno', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -252,14 +263,43 @@ export default function ActionSimulator() {
         );
       }
       const data = await response.json();
-
-      if (!data.error) {
-      }
+      setCurrentPlayer(data.currentPlayer);
+      setUpdateMessage(data.message);
     } catch (error) {
+      setErrorMessage('Fehler beim Überprüfen des Uno-Rufs: ' + error.message);
     } finally {
       setIsLoading(false);
     }
   }
+
+  async function startUnoCallTimer() {
+    const timer = setTimeout(async () => {
+      setUnoCallRequired(false);
+      setUnoCallTimer(null);
+
+      try {
+        const response = await fetch('/api/game/apply-penalty', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            _token: document.querySelector('meta[name="csrf-token"]')?.content,
+            game_session_id: gameSessionId,
+            player_id: currentPlayer?.id,
+          }),
+        });
+        const data = await response.json();
+        setUpdateMessage(data.message);
+        await advanceTurn();
+      } catch (error) {
+        setErrorMessage('Fehler beim Anwenden der Strafe: ' + error.message);
+      }
+    }, 10000);
+    setUnoCallRequired(true);
+    setUnoCallTimer(timer);
+  }
+
   // Handler-Funktionen für die verschiedenen Aktionen
   function startButtonHandler() {
     startGame();
@@ -277,8 +317,8 @@ export default function ActionSimulator() {
     advanceTurn();
   }
 
-  function checkUnoCallHandler() {
-    checkUnoCall();
+  function submitUnoCallHandler() {
+    submitUnoCall();
   }
 
   // Stile für die Textabschnitte
@@ -385,14 +425,15 @@ export default function ActionSimulator() {
         </ActionButton>
 
         {/* Uno Button der gedrückt werden muss, wenn ein Spieler noch eine Karte hat */}
-        <ActionButton
-          onClickHandler={checkUnoCallHandler}
-          buttonType="quaternary"
-          disabled={isLoading}
-          opacityLevel={hasUnoCall ? 'opacity-100' : 'opacity-25'}
-        >
-          Uno!
-        </ActionButton>
+        {unoCallRequired && (
+          <ActionButton
+            onClickHandler={submitUnoCallHandler}
+            buttonType="quaternary"
+            disabled={isLoading}
+          >
+            Uno!
+          </ActionButton>
+        )}
       </div>
     </div>
   );
