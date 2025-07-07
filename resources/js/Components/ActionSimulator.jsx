@@ -166,12 +166,7 @@ export default function ActionSimulator() {
         setTopCard(data.playedCard);
         console.log('Updated top card:', data.playedCard);
         setHasDrawnCard(false);
-        setHands((prev) => ({
-          ...prev,
-          [currentPlayer.id]: prev[currentPlayer.id].filter(
-            (c) => c.id !== data.playedCard.id
-          ),
-        }));
+        setHands(data.hands);
         setCurrentPlayer(data.currentPlayer);
         if (data.unoCallRequired) {
           startUnoCallTimer();
@@ -235,7 +230,7 @@ export default function ActionSimulator() {
 
   // Sendet einen Uno-Ruf an die API, um zu überprüfen, ob der aktuelle Spieler
   // tatsächlich nur noch eine Karte hat, und aktualisiert den Zustand des Spiels.
-  async function submitUnoCall() {
+  async function callUno() {
     if (unoCallTimer) {
       clearTimeout(unoCallTimer);
       setUnoCallTimer(null);
@@ -256,17 +251,19 @@ export default function ActionSimulator() {
           game_session_id: gameSessionId,
         }),
       });
+
+      const data = await response.json();
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(
-          errorData.error || 'Unbekannter Fehler beim Überprüfen des Uno-Rufs'
+          errorData.error || 'Unbekannter Fehler beim Überprüfen des Unos'
         );
       }
-      const data = await response.json();
+      setHands(data.hands);
       setCurrentPlayer(data.currentPlayer);
       setUpdateMessage(data.message);
     } catch (error) {
-      setErrorMessage('Fehler beim Überprüfen des Uno-Rufs: ' + error.message);
+      setErrorMessage('Fehler beim Überprüfen des Unos: ' + error.message);
     } finally {
       setIsLoading(false);
     }
@@ -276,25 +273,7 @@ export default function ActionSimulator() {
     const timer = setTimeout(async () => {
       setUnoCallRequired(false);
       setUnoCallTimer(null);
-
-      try {
-        const response = await fetch('/api/game/apply-penalty', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            _token: document.querySelector('meta[name="csrf-token"]')?.content,
-            game_session_id: gameSessionId,
-            player_id: currentPlayer?.id,
-          }),
-        });
-        const data = await response.json();
-        setUpdateMessage(data.message);
-        await advanceTurn();
-      } catch (error) {
-        setErrorMessage('Fehler beim Anwenden der Strafe: ' + error.message);
-      }
+      callUno();
     }, 10000);
     setUnoCallRequired(true);
     setUnoCallTimer(timer);
@@ -317,8 +296,8 @@ export default function ActionSimulator() {
     advanceTurn();
   }
 
-  function submitUnoCallHandler() {
-    submitUnoCall();
+  function callUnoHandler() {
+    callUno();
   }
 
   // Stile für die Textabschnitte
@@ -396,21 +375,23 @@ export default function ActionSimulator() {
         <p className={textSubtitle}>Handkarten von {currentPlayer?.name}: </p>
         {hands[currentPlayer?.id]?.length && (
           <ul>
-            {hands[currentPlayer?.id].map((h) => (
-              <li key={h.id}>
-                {`Karte # ${h.id} , Farbe: ${
-                  h.color_id
-                }, Aktionen: ${h.actions.join(', ')}`}
-                <ActionButton
-                  onClickHandler={() => playCardHandler(h.id)}
-                  buttonType="tertiary"
-                  disabled={isLoading}
-                  size="small"
-                >
-                  Spielen
-                </ActionButton>
-              </li>
-            ))}
+            {hands[currentPlayer?.id]
+              ?.toSorted((a, b) => a.id - b.id)
+              .map((h, i) => (
+                <li key={`${h.id}_${i}`}>
+                  {`Karte # ${h.id} , Farbe: ${
+                    h.color_id
+                  }, Aktionen: ${h.actions.join(', ')}`}
+                  <ActionButton
+                    onClickHandler={() => playCardHandler(h.id)}
+                    buttonType="tertiary"
+                    disabled={isLoading}
+                    size="small"
+                  >
+                    Spielen
+                  </ActionButton>
+                </li>
+              ))}
           </ul>
         )}
 
@@ -427,7 +408,7 @@ export default function ActionSimulator() {
         {/* Uno Button der gedrückt werden muss, wenn ein Spieler noch eine Karte hat */}
         {unoCallRequired && (
           <ActionButton
-            onClickHandler={submitUnoCallHandler}
+            onClickHandler={callUnoHandler}
             buttonType="quaternary"
             disabled={isLoading}
           >

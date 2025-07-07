@@ -15,11 +15,12 @@ class GameController extends Controller
     public $hands = [];
     public $currentPlayer;
     public $currentTurn = 0;
-    public $direction = true;  // true = Uhrzeigersinn, false = Gegenuhrzeigersinn
+    public $direction = true; // true = Uhrzeigersinn, false = Gegenuhrzeigersinn
     public $topCard;
     public $isGameOver = false;
     public $hasDrawnCard = false;
     public $waitingForUno = false;
+    public $unoTimer = null;
 
     //Helferfunktion, um die Karten zu formatieren
     public function formatCard($card)
@@ -62,6 +63,7 @@ class GameController extends Controller
         $this->topCard = Card::with('action')->find($state['topCard']['id'] ?? null);
         $this->hasDrawnCard = $state['hasDrawnCard'] ?? false;
         $this->waitingForUno = $state['waitingForUno'] ?? false;
+        $this->unoTimer = $state['unoTimer'] ?? null;
     }
 
     // Startet ein neues Spiel, erstellt in der Datenbank einen neuen Spielstand und zieht die Startkarten
@@ -136,6 +138,8 @@ class GameController extends Controller
         ]);
     }
 
+    // Wechselt abhängig von der Richtung zum nächsten Spieler
+    // Wenn der aktuelle Spieler keine Karten mehr hat, wird der nächste Spieler übersprungen
     public function nextPlayer()
     {
         $this->currentTurn++;
@@ -151,10 +155,10 @@ class GameController extends Controller
                 $currentIndex = ($currentIndex - 1 + $playerCount) % $playerCount;
             }
 
-            $nextplayerId = $playerIds[$currentIndex];
-        } while (count($this->hands[$nextplayerId]) === 0);
+            $nextPlayerId = $playerIds[$currentIndex];
+        } while (count($this->hands[$nextPlayerId]) === 0);
 
-        $this->currentPlayer = $this->players->firstWhere('id', $nextplayerId);
+        $this->currentPlayer = $this->players->firstWhere('id', $nextPlayerId);
     }
 
     // Überprüft, ob der Spieler an der Reihe ist
@@ -198,11 +202,11 @@ class GameController extends Controller
     // Solange Karten ziehen, bis es sieben Karten sind pro Spieler und eine topCard
     public function drawStartingHand()
     {
-        $playerCards = Card::with('action')->inRandomOrder()->take(count($this->players) * 2 + 1)->get();
+        $playerCards = Card::with('action')->inRandomOrder()->take(count($this->players) * 7 + 1)->get();
         $this->topCard = $playerCards->pop();
 
         foreach ($this->players as $player) {
-            $cards = $playerCards->pop(2);
+            $cards = $playerCards->pop(7);
             $this->hands[$player->id] = $cards;
         }
     }
@@ -230,37 +234,36 @@ class GameController extends Controller
             in_array('wild', $cardActions);
     }
 
-
-    // Wenn Spieler vergisst Uno Button zu klicken, muss er zwei Karten ziehen
-    public function applyPenalty(Request $request)
-    {
-        $gameSessionId = $request->input('game_session_id');
-        $this->loadGameState($gameSessionId);
-
-        for ($i = 0; $i < 2; $i++) {
-            $this->hands[$this->currentPlayer->id][] = $this->drawRandomCard();
-        }
-
-        $this->waitingForUno = false;
-        $this->nextPlayer();
-        $this->saveGameState($gameSessionId);
-
-        return response()->json([
-            'message' => 'Uno vergessen, zwei Karten gezogen'
-        ]);
-    }
-
+    // Spieler ruft Uno, wenn er nur noch eine Karte hat
+    // Wenn der Timer abgelaufen ist, zieht der Spieler zwei Karten
+    // und der nächste Spieler ist an der Reihe
     public function callUno(Request $request)
     {
         $gameSessionId = $request->input('game_session_id');
+        $playerId = $request->input('player_id');
         $this->loadGameState($gameSessionId);
 
+        $missedTimer = time() - $this->unoTimer > 10;
+        if ($missedTimer) {
+            for ($i = 0; $i < 2; $i++) {
+                $card = $this->drawRandomCard();
+                $this->hands[$playerId][] = $card;
+            }
+        }
+
+        $this->hasDrawnCard = false;
+        $this->waitingForUno = false;
+        $this->unoTimer = null;
         $this->nextPlayer();
         $this->saveGameState($gameSessionId);
 
         return response()->json([
-            'message' => 'Uno aufgerufen',
+            'message' => $missedTimer ? 'Uno vergessen, zwei Karten gezogen' : 'Uno aufgerufen',
             'currentPlayer' => $this->currentPlayer,
+            'hands' => collect($this->hands)->map(
+                fn($cards) =>
+                collect($cards)->map(fn($card) => $this->formatCard($card))->toArray()
+            )->toArray(),
         ]);
     }
 
@@ -307,6 +310,7 @@ class GameController extends Controller
                 'topCard' => $this->formatCard($this->topCard),
                 'hasDrawnCard' => $this->hasDrawnCard,
                 'waitingForUno' => $this->waitingForUno,
+                'unoTimer' => $this->unoTimer,
             ]
         ]);
     }
@@ -344,15 +348,20 @@ class GameController extends Controller
         $this->topCard = $playedCard;
         if (count($this->hands[$this->currentPlayer->id]) === 1) {
             $this->waitingForUno = true;
+            $this->unoTimer = time();
             $this->saveGameState($gameSessionId);
             return response()->json([
                 'message' => 'Du musst Uno button klicken',
                 'unoCallRequired' => true,
                 'currentPlayer' => $this->currentPlayer,
                 'playedCard' => $this->formatCard($playedCard),
-
+                'hands' => collect($this->hands)->map(
+                    fn($cards) =>
+                    collect($cards)->map(fn($card) => $this->formatCard($card))->toArray()
+                )->toArray(),
             ]);
         }
+
         $this->nextPlayer();
         $this->hasDrawnCard = false;
         $this->saveGameState($gameSessionId); // wichtig: Zustand speichern
@@ -360,6 +369,10 @@ class GameController extends Controller
             return response()->json([
                 'message' => 'Spiel beendet',
                 'isGameOver' => $this->isGameOver,
+                'hands' => collect($this->hands)->map(
+                    fn($cards) =>
+                    collect($cards)->map(fn($card) => $this->formatCard($card))->toArray()
+                )->toArray(),
             ]);
         }
 
