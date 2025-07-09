@@ -6,7 +6,6 @@ use App\Models\Card;
 use App\Models\User;
 use App\Models\GameSession;
 use App\Http\States\GameState;
-use Illuminate\Support\Facades\Log;
 
 class GameService
 {
@@ -35,7 +34,6 @@ class GameService
     public function getFormattedPlayers(): array
     {
         return $this->state->players->map(fn($p) => $p->only(['id', 'name']))->toArray();
-        Log::info('Formatted players:', ['players' => $this->state->players]);
     }
 
     public function drawRandomCard(): Card
@@ -113,7 +111,6 @@ class GameService
         $this->state->currentTurn = $session->current_turn;
         $this->state->currentPlayer = User::find($session->current_player_id);
         $this->state->players = collect($state['players'])->map(fn($p) => new User((array) $p));
-        Log::info('Loaded players:', ['players' => $this->state->players]);
 
         $this->state->hands = [];
         foreach ($state['hands'] as $playerId => $cards) {
@@ -132,7 +129,6 @@ class GameService
         $ids = $this->state->players->pluck('id')->values();
         $i = $ids->search($this->state->currentPlayer->id);
         $count = $ids->count();
-        Log::info('ids:', ['ids' => $ids, 'i' => $i, 'count' => $count]);
 
         do {
             $i = $this->state->direction ? ($i + 1) % $count : ($i - 1 + $count) % $count;
@@ -144,11 +140,11 @@ class GameService
 
     public function drawStartingHand(): void
     {
-        $cards = Card::with('action')->inRandomOrder()->take(count($this->state->players) * 2 + 1)->get();
+        $cards = Card::with('action')->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 2)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
         }
     }
 
