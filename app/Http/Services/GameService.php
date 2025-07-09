@@ -35,6 +35,7 @@ class GameService
     public function getFormattedPlayers(): array
     {
         return $this->state->players->map(fn($p) => $p->only(['id', 'name']))->toArray();
+        Log::info('Formatted players:', ['players' => $this->state->players]);
     }
 
     public function drawRandomCard(): Card
@@ -112,6 +113,7 @@ class GameService
         $this->state->currentTurn = $session->current_turn;
         $this->state->currentPlayer = User::find($session->current_player_id);
         $this->state->players = collect($state['players'])->map(fn($p) => new User((array) $p));
+        Log::info('Loaded players:', ['players' => $this->state->players]);
 
         $this->state->hands = [];
         foreach ($state['hands'] as $playerId => $cards) {
@@ -142,11 +144,11 @@ class GameService
 
     public function drawStartingHand(): void
     {
-        $cards = Card::with('action')->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
+        $cards = Card::with('action')->inRandomOrder()->take(count($this->state->players) * 2 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 2)->all();
         }
     }
 
