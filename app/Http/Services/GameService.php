@@ -6,14 +6,17 @@ use App\Models\Card;
 use App\Models\User;
 use App\Models\GameSession;
 use App\Http\States\GameState;
+use App\Http\Services\ActionService;
 
 class GameService
 {
     public GameState $state;
+    public ActionService $actionService;
 
     public function __construct()
     {
         $this->state = new GameState();
+        $this->actionService = new ActionService();
     }
 
     public function formatCard($card): array
@@ -140,11 +143,11 @@ class GameService
 
     public function drawStartingHand(): void
     {
-        $cards = Card::with('action')->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
+        $cards = Card::with('action')->inRandomOrder()->take(count($this->state->players) * 2 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 2)->all();
         }
     }
 
@@ -182,6 +185,8 @@ class GameService
 
         $this->state->hands[$playerId] = array_values(array_filter($hand, fn($card) => $card->id !== $cardId));
         $this->state->topCard = $played;
+
+        $this->actionService->handleActions(Card::find($cardId));
 
         if (count($this->state->hands[$playerId]) === 1) {
             $this->state->waitingForUno = true;
