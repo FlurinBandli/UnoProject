@@ -6,9 +6,18 @@ use App\Models\Game;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use App\Events\UserJoinedLobby;
+use App\Events\UserLeftLobby;
+use App\Events\UserKickedFromLobby;
 
 class LobbyController extends Controller
 {
+
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
     /**
      * Zeigt eine Liste aller verfügbaren Lobbys an.
      * (Kann später für eine Lobby-Übersichtsseite verwendet werden)
@@ -17,9 +26,22 @@ class LobbyController extends Controller
      */
     public function index()
     {
-        // Logik, um alle offenen Lobbys aus der Datenbank abzurufen
-        $lobbies = Lobby::all(); // Beispiel: Holt alle Lobbys
-        return view('lobby.index', compact('lobbies'));
+        $lobbies = Game::with('host', 'users')->get()->map(function ($lobby) {
+            // Calculate current players
+            $currentPlayers = $lobby->users->count();
+            return [
+                'id' => $lobby->id,
+                'game_code' => $lobby->game_code,
+                'name' => $lobby->name,
+                'max_players' => $lobby->max_players,
+                'game_host' => $lobby->host->name,
+                'current_players' => $currentPlayers,
+            ];
+        });
+
+        return Inertia::render('Lobby/Lobby_index', [
+            'lobbies' => $lobbies,
+        ]);
     }
 
     /**
@@ -40,22 +62,28 @@ class LobbyController extends Controller
      */
     public function store(Request $request)
     {
-        // Validierung der eingegebenen Daten (z.B. Name der Lobby)
         $request->validate([
-            'name' => 'required|string|max:255',
-            // Weitere Validierungsregeln hinzufügen, falls erforderlich
+            'lobbyName' => ['required', 'string', 'max:255'],
+            'maxPlayers' => ['required', 'integer', 'min:2', 'max:16'],
         ]);
 
-        // Erstellen einer neuen Lobby-Instanz
-        $lobby = new Lobby();
-        $lobby->name = $request->input('name');
-        $lobby->creator_id = Auth::id(); // Setzt den Ersteller der Lobby auf den aktuell angemeldeten Benutzer
-        // Initialisiere die Spielerliste (der Ersteller ist der erste Spieler)
-        $lobby->players()->attach(Auth::id());
-        $lobby->save();
+        do {
+            $gameCode = mt_rand(100000, 999999);
+        } while (Game::where('game_code', $gameCode)->exists()); // Keep generating until unique
 
-        // Weiterleitung des Benutzers zur Lobby-Seite oder einer Übersichtsseite
-        return redirect()->route('lobby.show', $lobby->id)->with('success', 'Lobby erfolgreich erstellt!');
+        $hostId = Auth::id();
+
+        $game = Game::create([
+            'game_code' => $gameCode,
+            'host_id' => $hostId,
+            'name' => $request->lobbyName,
+            'max_players' => $request->maxPlayers,
+        ]);
+
+        $game->users()->attach($hostId);
+        $game->load('users');
+
+        return redirect()->route('lobby.show', $game->game_code);
     }
 
     /**
@@ -109,23 +137,39 @@ class LobbyController extends Controller
      * Lässt einen Benutzer einer bestehenden Lobby beitreten.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Lobby  $lobby
+     * @param  \App\Models\Game  $game
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function join(Request $request, Lobby $lobby)
+    public function join(Request $request)
     {
-        // Überprüfen, ob der Benutzer bereits in der Lobby ist
-        if ($lobby->players()->where('user_id', Auth::id())->exists()) {
-            return redirect()->route('lobby.show', $lobby->id)->with('warning', 'Du bist bereits dieser Lobby beigetreten.');
+
+        $request->validate([
+            'game_code' => ['required', 'integer', 'digits:6', 'exists:games,game_code'],
+        ], [
+            'game_code.required' => 'The game code is required.',
+            'game_code.integer' => 'The game code must be an integer.',
+            'game_code.digits' => 'The game code must be exactly 6 characters long.',
+            'game_code.exists' => 'The provided game code does not exist.'
+        ]);
+
+        $gameCode = $request->input('game_code');
+        $game = Game::where('game_code', $gameCode)->first();
+        $user = Auth::user();
+
+        // Check if the user is already in this game
+        if ($game->users->contains($user->id)) {
+            return redirect()->route('lobby.show', $gameCode);
         }
 
-        // Hinzufügen des aktuell angemeldeten Benutzers zur Lobby
-        $lobby->players()->attach(Auth::id());
+        // Check if the lobby is full
+        if ($game->users->count() >= $game->max_players) {
+            return redirect()->back()->with('error', 'Sorry, this lobby is full!');
+        }
+        $game->users()->attach($user->id);
 
-        // Optional: Broadcasten eines Ereignisses, um andere Spieler in der Lobby zu benachrichtigen
-        // broadcast(new UserJoinedLobby($lobby, Auth::user()));
+        event(new UserJoinedLobby($game, $user));
 
-        return redirect()->route('lobby.show', $lobby->id)->with('success', 'Erfolgreich der Lobby beigetreten!');
+        return redirect()->route('lobby.show', $gameCode);
     }
 
     /**
@@ -135,21 +179,28 @@ class LobbyController extends Controller
      * @param  \App\Models\Lobby  $lobby
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function leave(Request $request, Lobby $lobby)
+    public function leave(Request $request, Game $game)
     {
-        // Entfernen des aktuell angemeldeten Benutzers aus der Lobby
-        $lobby->players()->detach(Auth::id());
+        $user = Auth::user();
 
-        // Optional: Broadcasten eines Ereignisses, um andere Spieler in der Lobby zu benachrichtigen
-        // broadcast(new UserLeftLobby($lobby, Auth::user()));
-
-        // Wenn der Benutzer der Ersteller war und die Lobby leer ist, kann die Lobby gelöscht werden
-        if ($lobby->creator_id === Auth::id() && $lobby->players()->count() === 0) {
-            $lobby->delete();
-            return redirect()->route('lobby.index')->with('info', 'Lobby verlassen und gelöscht, da sie leer war.');
+        // Check if the authenticated user is part of this game
+        if (!$game->users->contains($user->id)) {
+            return redirect()->route('home')->with('error', 'You are not in this lobby.');
         }
 
-        return redirect()->route('lobby.index')->with('success', 'Lobby erfolgreich verlassen.');
+        $game->users()->detach($user->id);
+
+        // Logic for closing the lobby if the host leaves
+        if ($user->id === $game->host_id) {
+            $game->delete();
+
+            return redirect()->route('home')->with('success', 'Lobby closed.');
+        } else {
+            $game->load('users', 'host');
+            event(new UserLeftLobby($game, $user));
+
+            return redirect()->route('home')->with('success', 'You have left the lobby.');
+        }
     }
 
     /**
@@ -168,6 +219,26 @@ class LobbyController extends Controller
         $lobby->delete();
 
         return redirect()->route('lobby.index')->with('success', 'Lobby erfolgreich gelöscht.');
+    }
+
+    public function kick(Request $request, Game $game, User $userToKick)
+    {
+        $host = Auth::user();
+        if ($host->id !== $game->host_id) {
+            return back()->with('error', 'You are not authorized to kick players from this lobby.');
+        }
+        if ($host->id === $userToKick->id) {
+            return back()->with('error', 'You cannot kick yourself from the lobby.');
+        }
+        if (!$game->users->contains($userToKick->id)) {
+            return back()->with('error', 'The selected user is not in this lobby.');
+        }
+
+        $game->users()->detach($userToKick->id);
+
+        event(new UserKickedFromLobby($game, $userToKick));
+
+        return back()->with('success', $userToKick->name . ' has been kicked from the lobby.');
     }
 
     // Weitere Methoden für die Lobby-Logik können hier hinzugefügt werden,
