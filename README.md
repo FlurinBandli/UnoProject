@@ -107,7 +107,7 @@ Docker muss auf Deinem Rechner installiert sein. Wie das geht, erfährst du auf 
 
 1. Environment Variablen (nur initial notwendig!)
 
-Kopiere die Detei `.env.testing` nach `.env` und setzen folgende Werte:
+Kopiere die Datei `.env.testing` nach `.env` und setzen folgende Werte:
 
 ```bash
 # .env
@@ -117,11 +117,6 @@ DB_HOST=mysql     # muss angepasst werden
 UID={DEINE_UID}  # tippe `id -u` in deinem Terminal um die UID zu erfahren
 GID={DEINE_GID}  # tippe `id -g` in deinem Terminal um die GID zu erfahren
 ```
-
-
-
-
-
 
 2. Öffne ein Terminal und wechsle in das Rootverzeichnis des Uno Projekts (da, wo die Datei `compose.dev.yaml` liegt)
 
@@ -158,3 +153,5 @@ docker compose -f compose.dev.yaml exec workspace php artisan migrate
 ```bash
 docker compose -f compose.dev.yaml down
 ```
+
+## Troubleshouting
