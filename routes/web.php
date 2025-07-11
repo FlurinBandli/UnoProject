@@ -18,7 +18,7 @@ use Inertia\Inertia;
 |
 */
 
-Route::get('/lobby/create', [LobbyController::class,'create'])->name('lobby.create');
+Route::get('/lobby/create', [LobbyController::class, 'create'])->name('lobby.create');
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -39,7 +39,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/profile/image', [ProfileController::class, 'createImage'])->name('profile.createImage');
     Route::post('/profile/image/delete', [ProfileController::class, 'deleteImage'])->name('profile.deleteImage');
+    Route::post('/profile/image', [ProfileController::class, 'index'])->name('profile.image');
 });
-Route::view('/simulator', 'simulator');
 
-require __DIR__.'/auth.php';
+Route::view('/house-rules-simulator', 'house_rules_simulator');
+
+require __DIR__ . '/auth.php';
