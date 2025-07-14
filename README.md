@@ -154,6 +154,8 @@ GID={DEINE_GID}  # tippe `id -g` in deinem Ubuntu Terminal um die GID zu erfahre
 docker compose -f compose.dev.yaml up -d
 ```
 
+# Nur nötig, wenn du UID/GID falsch gesetzt hattest oder Permission-Fehler bekommst:
+
 4. Erteile Berechtigungen für Laravel Dependencies
 
 ```bash
