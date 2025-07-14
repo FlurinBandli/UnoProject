@@ -310,7 +310,7 @@ export default function ActionSimulator() {
     <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
         React Version des Simulators
-      </h2>
+        </h2>
 
       {/* Button zum Starten des Spiels */}
       <ActionButton disabled={isLoading} onClickHandler={startButtonHandler}>

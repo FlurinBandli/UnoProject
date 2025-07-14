@@ -6,17 +6,14 @@ use App\Models\Card;
 use App\Models\User;
 use App\Models\GameSession;
 use App\Http\States\GameState;
-use App\Http\Services\ActionService;
 
 class GameService
 {
     public GameState $state;
-    //public ActionService $actionService;
 
     public function __construct()
     {
         $this->state = new GameState();
-        //$this->actionService = new ActionService();
     }
 
     public function formatCard($card): array
@@ -126,7 +123,7 @@ class GameService
         $this->state->unoTimer = $state['unoTimer'] ?? null;
     }
 
-    public function nextPlayer(): void
+    public function getNextPlayerId(): int
     {
         $this->state->currentTurn++;
         $ids = $this->state->players->pluck('id')->values();
@@ -138,7 +135,15 @@ class GameService
             $nextId = $ids[$i];
         } while (count($this->state->hands[$nextId]) === 0);
 
-        $this->state->currentPlayer = $this->state->players->firstWhere('id', $nextId);
+        return $nextId;
+    }
+
+
+    public function nextPlayer(): void
+    {
+
+        $this->state->currentTurn++;
+        $this->state->currentPlayer = $this->state->players->firstWhere('id', $this->getNextPlayerId());
     }
 
     public function drawStartingHand(): void
@@ -170,7 +175,7 @@ class GameService
         ];
     }
 
-    public function playCard(int $playerId, int $cardId): array
+    public function playCard(int $playerId, int $cardId, ActionService $action): array
     {
         if ($playerId != $this->state->currentPlayer->id) {
             return ['error' => 'Du bist nicht am Zug'];
@@ -186,7 +191,7 @@ class GameService
         $this->state->hands[$playerId] = array_values(array_filter($hand, fn($card) => $card->id !== $cardId));
         $this->state->topCard = $played;
 
-        //$this->actionService->handleActions(Card::find($cardId));
+        $action->handleActions(Card::with('action')->find($cardId));
 
         if (count($this->state->hands[$playerId]) === 1) {
             $this->state->waitingForUno = true;

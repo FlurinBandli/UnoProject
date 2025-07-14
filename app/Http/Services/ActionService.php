@@ -1,14 +1,16 @@
 <?php
-/*
+
 namespace App\Http\Services;
 
 use App\Models\Card;
 use App\Models\Action;
 use App\Models\Color;
+use App\Http\Services\GameService;
 
 class ActionService
 {
-    protected GameService $game;
+
+    public  GameService $game;
 
     public function __construct()
     {
@@ -17,21 +19,50 @@ class ActionService
 
     public function handleActions(Card $card)
     {
-        foreach ($card->actions as $action) {
-            match ($action->action_name) {
-                'skip' => $this->applySkip(),
-                'reverse' => $this->applyReverse(),
-                '+2' => $this->applyPlusTwo(),
-                '+4' => $this->applyPlusFour(),
-                'wild' => $this->applyWild(),
-                default => null,
-            };
+        foreach ($card->action as $action) {
+            switch ($action->action_name) {
+                case 'skip':
+                    $this->applySkip();
+                    break;
+                case 'reverse':
+                    $this->applyReverse();
+                    break;
+                case '+2':
+                    $this->applyPlusTwo();
+                    break;
+                case '+4':
+                    $this->applyPlusFour();
+                    break;
+                case 'wild':
+                    $this->applyWild();
+                    break;
+                default:
+                    break;
+            }
         }
     }
 
     public function applySkip()
     {
         $this->game->nextPlayer();
-        $this->game->nextPlayer();
     }
+
+    public function applyReverse()
+    {
+        $this->game->state->direction = !$this->game->state->direction;
+    }
+
+    public function applyPlusTwo()
+    {
+        $this->game->drawMultipleCards($this->game->getNextPlayerId(), 2);
+    }
+
+    public function applyPlusFour()
+    {
+        $this->game->drawMultipleCards($this->game->getNextPlayerId(), 4);
+    }
+
+    public function applyWild() {}
+
+    public function chooseColor(int $colorId) {}
 }
