@@ -10,10 +10,12 @@ use App\Http\States\GameState;
 class GameService
 {
     public GameState $state;
+    private ActionService $action;
 
     public function __construct()
     {
         $this->state = new GameState();
+        $this->action = new ActionService();
     }
 
     public function formatCard($card): array
@@ -123,27 +125,13 @@ class GameService
         $this->state->unoTimer = $state['unoTimer'] ?? null;
     }
 
-    public function getNextPlayerId(): int
-    {
-        $this->state->currentTurn++;
-        $ids = $this->state->players->pluck('id')->values();
-        $i = $ids->search($this->state->currentPlayer->id);
-        $count = $ids->count();
-
-        do {
-            $i = $this->state->direction ? ($i + 1) % $count : ($i - 1 + $count) % $count;
-            $nextId = $ids[$i];
-        } while (count($this->state->hands[$nextId]) === 0);
-
-        return $nextId;
-    }
 
 
     public function nextPlayer(): void
     {
-
         $this->state->currentTurn++;
-        $this->state->currentPlayer = $this->state->players->firstWhere('id', $this->getNextPlayerId());
+        $nextId = $this->action->getNextPlayerId($this->state->currentPlayer->id, $this->state->direction);
+        $this->state->currentPlayer = $this->state->players->firstWhere('id', $nextId);
     }
 
     public function drawStartingHand(): void
@@ -175,7 +163,7 @@ class GameService
         ];
     }
 
-    public function playCard(int $playerId, int $cardId, ActionService $action): array
+    public function playCard(int $playerId, int $cardId): array
     {
         if ($playerId != $this->state->currentPlayer->id) {
             return ['error' => 'Du bist nicht am Zug'];
@@ -191,7 +179,7 @@ class GameService
         $this->state->hands[$playerId] = array_values(array_filter($hand, fn($card) => $card->id !== $cardId));
         $this->state->topCard = $played;
 
-        $action->handleActions(Card::with('action')->find($cardId));
+        $this->action->handleActions(Card::with('action')->find($cardId), $this->state->currentPlayer->id, $this->state->direction);
 
         if (count($this->state->hands[$playerId]) === 1) {
             $this->state->waitingForUno = true;
