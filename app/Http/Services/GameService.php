@@ -15,7 +15,7 @@ class GameService
     public function __construct()
     {
         $this->state = new GameState();
-        $this->action = new ActionService();
+        // $this->action = new ActionService($this->state->players);
     }
 
     public function formatCard($card): array
@@ -31,6 +31,12 @@ class GameService
     public function getFormattedHands(): array
     {
         return array_map(fn($cards) => array_map(fn($card) => $this->formatCard($card), $cards), $this->state->hands);
+    }
+
+
+    public function createActionService()
+    {
+        $this->action = new ActionService($this->state->players);
     }
 
     public function getFormattedPlayers(): array
@@ -113,6 +119,7 @@ class GameService
         $this->state->currentTurn = $session->current_turn;
         $this->state->currentPlayer = User::find($session->current_player_id);
         $this->state->players = collect($state['players'])->map(fn($p) => new User((array) $p));
+        $this->action = new ActionService($this->state->players);
 
         $this->state->hands = [];
         foreach ($state['hands'] as $playerId => $cards) {

@@ -9,21 +9,23 @@ use App\Models\Game;
 
 class ActionService
 {
-    private array $players;
+    private  $players;
 
-    public function __construct(array $players = [])
+    public function __construct($players)
     {
         $this->players = $players;
     }
     public function getNextPlayerId($id, $direction): int
     {
-        $testplayer = array_filter($this->players, function ($obj) use ($id) {
-            return $obj->id == $id;
-        });
+        $currentIndex = $this->players->search(fn($obj) => $obj->id == $id);
 
-        //TODO: Löschen wenn nicht mehr benötigt
-        $id = $direction ? $this->players . next($testplayer)->id : $this->players . prev($testplayer)->id;
-        return $direction ? $this->players . next($testplayer)->id : $this->players . prev($testplayer)->id;
+        $count = $this->players->count();
+
+        $nextIndex = $direction
+            ? ($currentIndex + 1) % $count           // clockwise
+            : ($currentIndex - 1 + $count) % $count; // counter-clockwise wrap
+
+        return $this->players->values()[$nextIndex]->id;
     }
 
 

@@ -40,6 +40,8 @@ class GameController extends Controller
             'state' => $this->game->generateGameState(),
         ]);
 
+        $this->game->createActionService();
+
         return response()->json([
             'message' => 'Neues Spiel gestartet',
             'gameSessionId' => $session->id,
