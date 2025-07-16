@@ -47,6 +47,8 @@ export default function ActionSimulator() {
   const [hasDrawnCard, setHasDrawnCard] = useState(false);
   const [unoCallRequired, setUnoCallRequired] = useState(false);
   const [unoCallTimer, setUnoCallTimer] = useState(null);
+  const [colorChoice, setColorChoice] = useState(null);
+  const [availableColors, setAvailableColors] = useState([]);
 
   // Startet das Spiel, indem es die API aufruft und den Spielstatus aktualisiert
   // und die Spieler, Karten und andere relevante Informationen setzt.
@@ -172,6 +174,11 @@ export default function ActionSimulator() {
           startUnoCallTimer();
           setUnoCallRequired(true);
         }
+        if (data.playedCard?.actions?.includes('wild')) {
+          setColorChoice(true);
+          setAvailableColors(data.availableColors);
+          return;
+        }
       } else {
         setErrorMessage('Fehler beim Spielen der Karte: ' + data.error);
         setUpdateMessage('');
@@ -279,6 +286,37 @@ export default function ActionSimulator() {
     setUnoCallTimer(timer);
   }
 
+  async function chooseColor(colorId) {
+    setIsLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await fetch('/api/game/choose-color', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          _token: document.querySelector('meta[name="csrf-token"]')?.content,
+          color_id: colorId,
+          game_session_id: gameSessionId,
+        }),
+      });
+      if (!response.ok) {
+        throw new Error('Fehler beim Auswählen der Farbe');
+      }
+      const data = await response.json();
+      setUpdateMessage(data.message);
+      setTopCard(data.topCard);
+      setHands(data.hands);
+      setCurrentPlayer(data.currentPlayer);
+      setColorChoice(false);
+      setAvailableColors([]);
+    } catch (error) {
+      setErrorMessage('Fehler beim Auswählen der Farbe: ' + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
   // Handler-Funktionen für die verschiedenen Aktionen
   function startButtonHandler() {
     startGame();
@@ -300,6 +338,10 @@ export default function ActionSimulator() {
     callUno();
   }
 
+  function chooseColorHandler(colorId) {
+    chooseColor(colorId);
+  }
+
   // Stile für die Textabschnitte
   const textHeader = 'font-bold text-gray-700 dark:text-gray-300 mt-3 mb-3';
   const textSubtitle = 'font-semibold text-gray-700 dark:text-gray-300 mb-3';
@@ -310,13 +352,26 @@ export default function ActionSimulator() {
     <div className="max-w-3xl mx-auto bg-white p-6 rounded shadow">
       <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
         React Version des Simulators
-        </h2>
+      </h2>
 
       {/* Button zum Starten des Spiels */}
       <ActionButton disabled={isLoading} onClickHandler={startButtonHandler}>
         Spiel starten!
       </ActionButton>
-
+      {colorChoice && (
+        <div className="mt-4">
+          <p className={textHeader}>Wähle eine Farbe:</p>
+          {availableColors.map((color) => (
+            <ActionButton
+              key={color.id}
+              onClickHandler={() => chooseColorHandler(color.id)}
+              disabled={isLoading}
+            >
+              {color.id}
+            </ActionButton>
+          ))}
+        </div>
+      )}
       {/* Anzeige von Fehlermeldungen und Statusaktualisierungen */}
       {errorMessage.length > 0 && (
         <p className="text-red-500 mb-4">{errorMessage}</p>

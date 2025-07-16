@@ -3,9 +3,6 @@
 namespace App\Http\Services;
 
 use App\Models\Card;
-use App\Models\Action;
-use App\Models\Color;
-use App\Models\Game;
 
 class ActionService
 {
@@ -28,53 +25,35 @@ class ActionService
         return $this->players->values()[$nextIndex]->id;
     }
 
-
-    public function handleActions(Card $card, int $id, bool $direction)
+    public function handleActions(Card $card): array
     {
+        $effects = [
+            'skip' => false,
+            'reverse' => false,
+            'draw' => false,
+            'wild' => false,
+        ];
+
         foreach ($card->action as $action) {
             switch ($action->action_name) {
                 case 'skip':
-                    $this->applySkip($id, $direction);
+                    $effects['skip'] = true;
                     break;
                 case 'reverse':
-                    $this->applyReverse();
+                    $effects['reverse'] = true;
                     break;
                 case '+2':
-                    $this->applyPlusTwo();
+                    $effects['draw'] = 2;
                     break;
                 case '+4':
-                    $this->applyPlusFour();
+                    $effects['draw'] = 4;
+                    $effects['wild'] = true;
                     break;
                 case 'wild':
-                    $this->applyWild();
-                    break;
-                default:
+                    $effects['wild'] = true;
                     break;
             }
         }
+        return $effects;
     }
-
-    public function applySkip($id, $direction)
-    {
-        return $this->getNextPlayerId($id, $direction);
-    }
-
-    public function applyReverse()
-    {
-        // $game->state->direction = !$game->state->direction;
-    }
-
-    public function applyPlusTwo()
-    {
-        // $game->drawMultipleCards($game->getNextPlayerId(), 2);
-    }
-
-    public function applyPlusFour()
-    {
-        // $game->drawMultipleCards($game->getNextPlayerId(), 4);
-    }
-
-    public function applyWild() {}
-
-    public function chooseColor() {}
 }

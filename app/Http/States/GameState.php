@@ -8,6 +8,7 @@ use App\Models\User;
 class GameState
 {
     public array $hands = [];
+    public array $storedEffects = [];
     public ?Card $topCard = null;
     public ?User $currentPlayer = null;
     public int $currentTurn = 0;

@@ -151,13 +151,16 @@ class GameController extends Controller
     {
         $this->game->loadGameState(($request->input('game_session_id')));
 
-        $result = $this->chooseColor($request->input('color_id'));
-
-        if (!empty($result['error'])) {
-            return response()->json($result);
-        }
+        $this->game->applyColorChoice($request->input('color_id'));
+        $this->game->nextPlayer();
 
         $this->game->saveGameState($request->input('game_session_id'));
-        return response()->json($result);
+
+        return response()->json([
+            'message' => 'Farbe gewählt',
+            'currentPlayer' => $this->game->state->currentPlayer,
+            'topCard' => $this->game->formatCard($this->game->state->topCard),
+            'hands' => $this->game->getFormattedHands(),
+        ]);
     }
 }

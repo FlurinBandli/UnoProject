@@ -4,6 +4,7 @@ namespace App\Http\Services;
 
 use App\Models\Card;
 use App\Models\User;
+use App\Models\Color;
 use App\Models\GameSession;
 use App\Http\States\GameState;
 
@@ -15,7 +16,6 @@ class GameService
     public function __construct()
     {
         $this->state = new GameState();
-        // $this->action = new ActionService($this->state->players);
     }
 
     public function formatCard($card): array
@@ -32,7 +32,6 @@ class GameService
     {
         return array_map(fn($cards) => array_map(fn($card) => $this->formatCard($card), $cards), $this->state->hands);
     }
-
 
     public function createActionService()
     {
@@ -72,6 +71,7 @@ class GameService
             'hasDrawnCard' => $this->state->hasDrawnCard,
             'waitingForUno' => $this->state->waitingForUno,
             'unoTimer' => $this->state->unoTimer,
+            'storedEffects' => $this->state->storedEffects ?? [],
         ];
     }
 
@@ -119,7 +119,7 @@ class GameService
         $this->state->currentTurn = $session->current_turn;
         $this->state->currentPlayer = User::find($session->current_player_id);
         $this->state->players = collect($state['players'])->map(fn($p) => new User((array) $p));
-        $this->action = new ActionService($this->state->players);
+        $this->createActionService();
 
         $this->state->hands = [];
         foreach ($state['hands'] as $playerId => $cards) {
@@ -130,9 +130,8 @@ class GameService
         $this->state->hasDrawnCard = $state['hasDrawnCard'] ?? false;
         $this->state->waitingForUno = $state['waitingForUno'] ?? false;
         $this->state->unoTimer = $state['unoTimer'] ?? null;
+        $this->state->storedEffects = $state['storedEffects'] ?? [];
     }
-
-
 
     public function nextPlayer(): void
     {
@@ -158,10 +157,13 @@ class GameService
             $this->drawMultipleCards($playerId, 2);
         }
 
+        $effects = $this->state->storedEffects ?? [];
+        $this->applyCardEffects($effects, $playerId);
+
+        $this->state->storedEffects = [];
         $this->state->hasDrawnCard = false;
         $this->state->waitingForUno = false;
         $this->state->unoTimer = null;
-        $this->nextPlayer();
 
         return [
             'message' => $missed ? 'Uno vergessen, zwei Karten gezogen' : 'Uno aufgerufen',
@@ -186,12 +188,12 @@ class GameService
         $this->state->hands[$playerId] = array_values(array_filter($hand, fn($card) => $card->id !== $cardId));
         $this->state->topCard = $played;
 
-        $this->action->handleActions(Card::with('action')->find($cardId), $this->state->currentPlayer->id, $this->state->direction);
-
         if (count($this->state->hands[$playerId]) === 1) {
             $this->state->waitingForUno = true;
             $this->state->unoTimer = time();
-            return [
+            $this->state->storedEffects = $this->action->handleActions($played);
+
+            return  [
                 'message' => 'UNO! Bitte klicken',
                 'unoCallRequired' => true,
                 'currentPlayer' => $this->state->currentPlayer,
@@ -200,14 +202,53 @@ class GameService
             ];
         }
 
-        $this->nextPlayer();
+        $effects = $this->action->handleActions($played);
+        $this->applyCardEffects($effects, $playerId);
         $this->state->hasDrawnCard = false;
+
+        if ($effects['wild']) {
+            return [
+                'message' => 'Farbe auswählen',
+                'availableColors' => Color::where('color', '!=', 'black')->get(),
+                'playedCard' => $this->formatCard($played),
+                'currentPlayer' => $this->state->currentPlayer,
+                'hands' => $this->getFormattedHands(),
+            ];
+        }
 
         return [
             'success' => true,
             'playedCard' => $this->formatCard($played),
             'currentPlayer' => $this->state->currentPlayer,
             'hands' => $this->getFormattedHands(),
-        ];
+        ];;
+    }
+
+    public function applyCardEffects(array $effects, int $playerId)
+    {
+        if ($effects['reverse']) {
+            $this->state->direction = !$this->state->direction;
+        }
+        if ($effects['draw']) {
+            $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction);
+            $this->drawMultipleCards($targetId, $effects['draw']);
+        }
+        if ($effects['wild']) {
+            return [
+                'message' => 'Farbe auswählen',
+                'availableColors' => Color::where('color', '!=', 'black')->get(),
+            ];
+        }
+        if ($effects['skip']) {
+            $this->nextPlayer();
+            $this->nextPlayer();
+        } else {
+            $this->nextPlayer();
+        }
+    }
+
+    public function applyColorChoice(int $colorId): void
+    {
+        $this->state->topCard->color_id = $colorId;
     }
 }
