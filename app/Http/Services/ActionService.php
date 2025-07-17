@@ -12,17 +12,20 @@ class ActionService
     {
         $this->players = $players;
     }
-    public function getNextPlayerId($id, $direction): int
+    public function getNextPlayerId($id, $direction, $hands): int
     {
         $currentIndex = $this->players->search(fn($obj) => $obj->id == $id);
-
         $count = $this->players->count();
 
-        $nextIndex = $direction
-            ? ($currentIndex + 1) % $count           // clockwise
-            : ($currentIndex - 1 + $count) % $count; // counter-clockwise wrap
+        do {
+            $currentIndex = $direction
+                ? ($currentIndex + 1) % $count           // clockwise
+                : ($currentIndex - 1 + $count) % $count; // counter-clockwise wrap
 
-        return $this->players->values()[$nextIndex]->id;
+            $nextPlayerId = $this->players->values()[$currentIndex]->id;
+        } while (count($hands[$nextPlayerId]) === 0);
+
+        return $nextPlayerId;
     }
 
     public function handleActions(Card $card): array

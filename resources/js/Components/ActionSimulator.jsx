@@ -49,6 +49,7 @@ export default function ActionSimulator() {
   const [unoCallTimer, setUnoCallTimer] = useState(null);
   const [colorChoice, setColorChoice] = useState(null);
   const [availableColors, setAvailableColors] = useState([]);
+  const [ranking, setRanking] = useState([]);
 
   // Startet das Spiel, indem es die API aufruft und den Spielstatus aktualisiert
   // und die Spieler, Karten und andere relevante Informationen setzt.
@@ -161,6 +162,10 @@ export default function ActionSimulator() {
         );
       }
       const data = await response.json();
+
+      if (data.isGameOver) {
+        setRanking(data.ranking);
+      }
 
       // Updatet den Zustand nur, wenn kein Fehler aufgetreten ist
       if (!data.error) {
@@ -379,6 +384,19 @@ export default function ActionSimulator() {
 
       {updateMessage && (
         <p className="text-red-500 mb-3 mt-3">{updateMessage}</p>
+      )}
+      {/* Anzeige der Rangliste, wenn sie vorhanden ist */}
+      {ranking.length > 0 && (
+        <div className="ranking">
+          <h3>🏆 Endstand:</h3>
+          <ol>
+            {ranking.map((name, index) => (
+              <li key={index}>
+                {index + 1}. {name}
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
 
       {/* Anzeige der aktuellen Spielinformationen */}

@@ -124,8 +124,10 @@ class GameController extends Controller
             return response()->json([
                 'message' => 'Spiel beendet',
                 'isGameOver' => true,
-                'winner' => $this->game->getWinnerId(),
+                'ranking' => $this->game->getFinalRanking(),
                 'hands' => $this->game->getFormattedHands(),
+                'topCard' => $this->game->formatCard($this->game->state->topCard),
+                'currentPlayer' => $this->game->state->currentPlayer,
             ]);
         }
 
@@ -140,7 +142,7 @@ class GameController extends Controller
         if ($this->game->checkIfGameOver()) {
             return response()->json([
                 'message' => 'Spiel beendet',
-                'winner' => $this->game->getWinnerId(),
+                'ranking' => $this->game->getFinalRanking(),
             ]);
         }
 

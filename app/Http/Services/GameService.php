@@ -87,15 +87,21 @@ class GameService
 
     public function checkIfGameOver(): bool
     {
-        return collect($this->state->hands)->filter(fn($hand) => count($hand) === 0)->count() >= 1;
+        return collect($this->state->hands)->filter(fn($hand) => count($hand) > 0)->count() <= 1;
     }
 
-    public function getWinnerId(): ?int
+    public function getFinalRanking(): array
     {
-        return collect($this->state->hands)
-            ->filter(fn($hand) => count($hand) === 0)
+        $lastPlace = collect($this->state->hands)
+            ->filter(fn($hand) => count($hand) > 0)
             ->keys()
             ->first();
+        $this->state->ranking[] = $lastPlace;
+
+        return array_map(function ($playerId) {
+            $player = $this->state->players->firstWhere('id', $playerId);
+            return $player ? $player->name : 'Unbekannt';
+        }, $this->state->ranking);
     }
 
     public function saveGameState($gameSessionId): void
@@ -136,7 +142,7 @@ class GameService
     public function nextPlayer(): void
     {
         $this->state->currentTurn++;
-        $nextId = $this->action->getNextPlayerId($this->state->currentPlayer->id, $this->state->direction);
+        $nextId = $this->action->getNextPlayerId($this->state->currentPlayer->id, $this->state->direction, $this->state->hands);
         $this->state->currentPlayer = $this->state->players->firstWhere('id', $nextId);
     }
 
@@ -174,6 +180,59 @@ class GameService
 
     public function playCard(int $playerId, int $cardId): array
     {
+        $played = $this->validatePlay($playerId, $cardId);
+        if (isset($played['error'])) return $played;
+
+        $this->removeCardFromHand($playerId, $cardId);
+        $this->state->topCard = $played;
+
+        $effects = $this->action->handleActions($played);
+        $isWild = $effects['wild'] ?? false;
+
+        if (count($this->state->hands[$playerId]) === 0 && !in_array($playerId, $this->state->ranking)) {
+            $this->state->ranking[] = $playerId;
+        }
+
+        if ($this->checkIfGameOver()) {
+            $this->state->isGameOver = true;
+            return [
+                'isGameOver' => true,
+                'ranking' => $this->getFinalRanking(),
+                'hands' => $this->getFormattedHands(),
+                'topCard' => $this->formatCard($this->state->topCard),
+                'currentPlayer' => $this->state->currentPlayer,
+            ];
+        }
+
+        if (count($this->state->hands[$playerId]) === 1) {
+            $this->state->waitingForUno = true;
+            $this->state->unoTimer = time();
+            $this->state->storedEffects = $effects;
+
+            return  [
+                'message' => 'UNO! Bitte klicken',
+                'unoCallRequired' => true,
+                'currentPlayer' => $this->state->currentPlayer,
+                'playedCard' => $this->formatCard($played),
+                'hands' => $this->getFormattedHands(),
+                'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
+            ];
+        }
+
+        $this->applyCardEffects($effects, $playerId);
+        $this->state->hasDrawnCard = false;
+
+        return [
+            'success' => true,
+            'playedCard' => $this->formatCard($played),
+            'currentPlayer' => $this->state->currentPlayer,
+            'hands' => $this->getFormattedHands(),
+            'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
+        ];
+    }
+
+    public function validatePlay(int $playerId, int $cardId)
+    {
         if ($playerId != $this->state->currentPlayer->id) {
             return ['error' => 'Du bist nicht am Zug'];
         }
@@ -185,43 +244,15 @@ class GameService
             return ['error' => 'Ungültiger Zug'];
         }
 
-        $this->state->hands[$playerId] = array_values(array_filter($hand, fn($card) => $card->id !== $cardId));
-        $this->state->topCard = $played;
+        return $played;
+    }
 
-        if (count($this->state->hands[$playerId]) === 1) {
-            $this->state->waitingForUno = true;
-            $this->state->unoTimer = time();
-            $this->state->storedEffects = $this->action->handleActions($played);
-
-            return  [
-                'message' => 'UNO! Bitte klicken',
-                'unoCallRequired' => true,
-                'currentPlayer' => $this->state->currentPlayer,
-                'playedCard' => $this->formatCard($played),
-                'hands' => $this->getFormattedHands(),
-            ];
-        }
-
-        $effects = $this->action->handleActions($played);
-        $this->applyCardEffects($effects, $playerId);
-        $this->state->hasDrawnCard = false;
-
-        if ($effects['wild']) {
-            return [
-                'message' => 'Farbe auswählen',
-                'availableColors' => Color::where('color', '!=', 'black')->get(),
-                'playedCard' => $this->formatCard($played),
-                'currentPlayer' => $this->state->currentPlayer,
-                'hands' => $this->getFormattedHands(),
-            ];
-        }
-
-        return [
-            'success' => true,
-            'playedCard' => $this->formatCard($played),
-            'currentPlayer' => $this->state->currentPlayer,
-            'hands' => $this->getFormattedHands(),
-        ];;
+    public function removeCardFromHand(int $playerId, int $cardId): void
+    {
+        $this->state->hands[$playerId] = array_values(array_filter(
+            $this->state->hands[$playerId],
+            fn($card) => $card->id !== $cardId
+        ));
     }
 
     public function applyCardEffects(array $effects, int $playerId)
@@ -230,7 +261,7 @@ class GameService
             $this->state->direction = !$this->state->direction;
         }
         if ($effects['draw']) {
-            $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction);
+            $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
             $this->drawMultipleCards($targetId, $effects['draw']);
         }
         if ($effects['wild']) {
@@ -249,6 +280,14 @@ class GameService
 
     public function applyColorChoice(int $colorId): void
     {
-        $this->state->topCard->color_id = $colorId;
+        $topCardActions = $this->state->topCard->action->pluck('action_name')->sort()->values()->all();
+
+        $this->state->topCard = Card::with('action')
+            ->where('color_id', $colorId)
+            ->get()
+            ->first(function ($card) use ($topCardActions) {
+                $matchingCardActions = $card->action->pluck('action_name')->sort()->values()->all();
+                return $topCardActions === $matchingCardActions;
+            });
     }
 }
