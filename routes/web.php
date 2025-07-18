@@ -45,6 +45,8 @@ Route::view('/action-simulator', 'action_simulator');
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');
 
+Route::view('/gameboard', 'gameboard');
+
 Route::get('/home', function () {
     return Inertia::render('Home', [
         'canLogin' => Route::has('login'),
@@ -84,6 +86,5 @@ Route::get('/lobbys', [LobbyController::class, 'index'])
     ->middleware(['auth'])
     ->name('lobby.index');
 
-require __DIR__.'/auth.php';
 require __DIR__ . '/auth.php';
-
+require __DIR__ . '/auth.php';
