@@ -5,6 +5,15 @@ namespace App\Http\States;
 use App\Models\Card;
 use App\Models\User;
 
+/**
+ * GameState
+ *
+ * Diese Klasse speichert den aktuellen Zustand eines Spiels.
+ * Sie enthält Informationen zu Spielerhänden, Spielrichtung, aktuellem Spieler,
+ * dem Top-Kartenstatus sowie temporären Spielfeldern wie Uno-Timer oder Spielende.
+ * Wird zentral im GameService verwendet.
+ */
+
 class GameState
 {
     public array $hands = [];

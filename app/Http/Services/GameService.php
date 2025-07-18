@@ -8,8 +8,16 @@ use App\Models\Color;
 use App\Models\GameSession;
 use App\Http\States\GameState;
 
+/**
+ * GameService
+ *
+ * Diese Klasse enthält die Kernlogik für das Spiel,
+ * inklusive Verwaltung von Spielzuständen, Karteneffekten, Spielerinteraktionen und Spielfluss.
+ * Wird vom GameController verwendet, um API-Anfragen aus dem Frontend zu verarbeiten.
+ */
 class GameService
 {
+    // Initialisiert den GameState und den ActionService
     public GameState $state;
     private ActionService $action;
 
@@ -18,6 +26,7 @@ class GameService
         $this->state = new GameState();
     }
 
+    // Helferfunktion, um eine Karte zu formatieren
     public function formatCard($card): array
     {
         return [
@@ -28,26 +37,31 @@ class GameService
         ];
     }
 
+    // Helferfunktion, um die Hände der Spieler zu formatieren
     public function getFormattedHands(): array
     {
         return array_map(fn($cards) => array_map(fn($card) => $this->formatCard($card), $cards), $this->state->hands);
     }
 
+    // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
     public function createActionService()
     {
         $this->action = new ActionService($this->state->players);
     }
 
+    // Spieler werden formatiert, um nur relevante Informationen zurückzugeben
     public function getFormattedPlayers(): array
     {
         return $this->state->players->map(fn($p) => $p->only(['id', 'name']))->toArray();
     }
 
+    // Eine zufällige Karte wird gezogen
     public function drawRandomCard(): Card
     {
         return Card::with('action')->inRandomOrder()->first();
     }
 
+    // Eine Karte wird für den aktuellen Spieler gezogen und zur Hand hinzugefügt
     public function drawCardForPlayer($playerId): Card
     {
         $card = $this->drawRandomCard();
@@ -55,6 +69,7 @@ class GameService
         return $card;
     }
 
+    // Mehrere Karten werden für einen Spieler gezogen
     public function drawMultipleCards(int $playerId, int $count): void
     {
         for ($i = 0; $i < $count; $i++) {
@@ -62,6 +77,7 @@ class GameService
         }
     }
 
+    // Das Spiel wird initialisiert, indem die Spieler und ihre Hände gesetzt werden
     public function generateGameState(): array
     {
         return [
@@ -75,6 +91,7 @@ class GameService
         ];
     }
 
+    // Überprüft, ob eine Karte gespielt werden kann
     public function isCardPlayable(Card $card): bool
     {
         $cardActions = $card->action->pluck('action_name')->toArray();
@@ -85,11 +102,13 @@ class GameService
             in_array('wild', $cardActions);
     }
 
+    // Überprüft, ob das Spiel vorbei ist, indem die Anzahl der Spieler mit Karten gezählt wird
     public function checkIfGameOver(): bool
     {
         return collect($this->state->hands)->filter(fn($hand) => count($hand) > 0)->count() <= 1;
     }
 
+    // Gibt die Rangliste der Spieler zurück
     public function getFinalRanking(): array
     {
         $lastPlace = collect($this->state->hands)
@@ -104,6 +123,7 @@ class GameService
         }, $this->state->ranking);
     }
 
+    // Spielzustand wird gespeichert in der Datenbank
     public function saveGameState($gameSessionId): void
     {
         $gameSession = GameSession::findOrFail($gameSessionId);
@@ -116,6 +136,7 @@ class GameService
         ]);
     }
 
+    // Spielzustand wird geladen aus der Datenbank
     public function loadGameState($gameSessionId): void
     {
         $session = GameSession::findOrFail($gameSessionId);
@@ -139,6 +160,7 @@ class GameService
         $this->state->storedEffects = $state['storedEffects'] ?? [];
     }
 
+    // Der nächste Spieler wird bestimmt und der aktuelle Zug wird erhöht
     public function nextPlayer(): void
     {
         $this->state->currentTurn++;
@@ -146,6 +168,7 @@ class GameService
         $this->state->currentPlayer = $this->state->players->firstWhere('id', $nextId);
     }
 
+    // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
         $cards = Card::with('action')->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
@@ -156,6 +179,7 @@ class GameService
         }
     }
 
+    // Überprüft, ob ein Spieler einen Uno-Ruf vergessen hat und zieht gegebenenfalls Karten
     public function handleUnoCall(int $playerId): array
     {
         $missed = time() - $this->state->unoTimer > 10;
@@ -178,6 +202,7 @@ class GameService
         ];
     }
 
+    // Eine Karte wird gespielt, die Hand des Spielers wird aktualisiert und die Effekte der Karte werden angewendet
     public function playCard(int $playerId, int $cardId): array
     {
         $played = $this->validatePlay($playerId, $cardId);
@@ -231,6 +256,7 @@ class GameService
         ];
     }
 
+    // Validiert, ob eine Karte gespielt werden kann und ob der Spieler am Zug ist
     public function validatePlay(int $playerId, int $cardId)
     {
         if ($playerId != $this->state->currentPlayer->id) {
@@ -247,6 +273,7 @@ class GameService
         return $played;
     }
 
+    // Entfernt eine Karte aus der Hand des Spielers
     public function removeCardFromHand(int $playerId, int $cardId): void
     {
         $this->state->hands[$playerId] = array_values(array_filter(
@@ -255,6 +282,7 @@ class GameService
         ));
     }
 
+    // Wendet die Effekte der Karte an und aktualisiert den Spielzustand entsprechend
     public function applyCardEffects(array $effects, int $playerId)
     {
         if ($effects['reverse']) {
@@ -278,6 +306,7 @@ class GameService
         }
     }
 
+    // Sucht in der Datenbank nach einer Karte mit der gewählten Farbe und den gleichen Aktionen
     public function applyColorChoice(int $colorId): void
     {
         $topCardActions = $this->state->topCard->action->pluck('action_name')->sort()->values()->all();

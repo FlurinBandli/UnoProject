@@ -8,15 +8,24 @@ use App\Models\Game;
 use Illuminate\Http\Request;
 use App\Http\Services\GameService;
 
+/**
+ * GameController
+ *
+ * Diese Controller-Methoden werden direkt von der Frontend-App über API-Routen aufgerufen.
+ * Sie verwalten Spiellogik, Spielerinteraktionen und den Spielstatus.
+ * Dabei greifen sie auf den GameService zu, der die Kernlogik des Spiels enthält.
+ */
 class GameController extends Controller
 {
-    private gameService $game;
+    // Initialisiert den GameService
+    private GameService $game;
 
     public function __construct()
     {
-        $this->game = new gameService();
+        $this->game = new GameService();
     }
 
+    // In der Datenbank wird ein neues Spiel erstellt und die Spieler werden hinzugefügt
     public function startGame()
     {
         $host = User::first();
@@ -28,6 +37,7 @@ class GameController extends Controller
             'max_players' => 4,
         ]);
 
+        // Die Startkarten werden an die Spieler verteilt und der aktuelle Spieler wird festgelegt
         $this->game->state->players = User::limit(4)->get();
         $this->game->drawStartingHand();
         $this->game->state->currentPlayer = $this->game->state->players->random();
@@ -40,6 +50,7 @@ class GameController extends Controller
             'state' => $this->game->generateGameState(),
         ]);
 
+        // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
         $this->game->createActionService();
 
         return response()->json([
@@ -54,6 +65,7 @@ class GameController extends Controller
         ]);
     }
 
+    // Für den akutuellen Spieler wird eine Karte gezogen
     public function drawCard(Request $request)
     {
         $this->game->loadGameState($request->input('game_session_id'));
@@ -67,21 +79,21 @@ class GameController extends Controller
             return response()->json(['error' => 'Du hast bereits gezogen']);
         }
 
+        // Karte wird der Hand des Spielers hinzugefügt und abgelegt
         $card = $this->game->drawCardForPlayer($playerId);
-        $playable = $this->game->isCardPlayable($card);
         $this->game->state->hasDrawnCard = true;
         $this->game->saveGameState($request->input('game_session_id'));
 
         return response()->json([
             'success' => true,
             'drawnCard' => $this->game->formatCard($card),
-            'cardPlayable' => $playable,
             'currentPlayer' => $this->game->state->currentPlayer,
             'hands' => $this->game->getFormattedHands(),
             'hasDrawnCard' => $this->game->state->hasDrawnCard,
         ]);
     }
 
+    // Der aktuelle Spieler wird gewechselt und die Spielzustände werden aktualisiert
     public function advanceTurn(Request $request)
     {
         $this->game->loadGameState($request->input('game_session_id'));
@@ -99,6 +111,7 @@ class GameController extends Controller
         ]);
     }
 
+    // Der Uno-Ruf wird verarbeitet, wenn ein Spieler nur noch eine Karte hat
     public function callUno(Request $request)
     {
         $this->game->loadGameState($request->input('game_session_id'));
@@ -107,6 +120,7 @@ class GameController extends Controller
         return response()->json($result);
     }
 
+    // Eine Karte wird gespielt und die Effekte der Karte werden angewendet
     public function playCard(Request $request)
     {
         $this->game->loadGameState($request->input('game_session_id'));
@@ -135,6 +149,7 @@ class GameController extends Controller
         return response()->json($result);
     }
 
+    // Das Spiel wird beendet und die Endergebnisse werden zurückgegeben
     public function endGame(Request $request)
     {
         $this->game->loadGameState($request->input('game_session_id'));
@@ -149,6 +164,7 @@ class GameController extends Controller
         return response()->json(['message' => 'Spiel läuft noch']);
     }
 
+    // Eine Farbe wird gewählt, wenn eine Wild-Karte gespielt wird
     public function chooseColor(Request $request)
     {
         $this->game->loadGameState(($request->input('game_session_id')));
