@@ -41,4 +41,6 @@ Route::middleware('auth')->group(function () {
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');
 
+Route::view('/house-rules', 'house-rules');
+
 require __DIR__.'/auth.php';
