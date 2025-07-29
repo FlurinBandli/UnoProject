@@ -1,24 +1,37 @@
 import ActivePlayer from './activePlayer';
 import Deck from './deck';
 import OtherPlayers from './otherPlayers';
+import Arrows from './Arrows';
+import Navbar from './Navbar';
 
 export default function GameBoard() {
   return (
-    <div className="h-screen w-screen bg-gray-600 grid grid-cols-5 grid-rows-5 gap-2 place-items-center">
-      <div className="row-start-3 col-start-1 flex align-start items-start">
+    <div className="relative h-screen w-screen bg-gray-600 overflow-hidden">
+      {/* Linker Spieler */}
+      <div className="absolute top-1/2 left-0 -translate-y-1/2">
         <OtherPlayers position="left" />
       </div>
-      <div className="row-start-1 col-start-3 flex justify-center items-end">
+      {/* Oberer Spieler */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2">
         <OtherPlayers position="top" />
       </div>
-      <div className="row-start-3 col-start-5 flex justify-end items-center">
+      {/* Rechter Spieler */}
+      <div className="absolute top-1/2 right-0 -translate-y-1/2">
         <OtherPlayers position="right" />
       </div>
-      <div className="row-start-3 col-start-3 flex flex-col items-center">
+      {/* Unterer Spieler */}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
+        <ActivePlayer />
+      </div>
+      {/* Kartenstapel */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <Deck />
       </div>
-      <div className="row-start-5 col-start-3 flex justify-center items-start">
-        <ActivePlayer />
+      <div>
+        <Navbar />
+      </div>
+      <div>
+        <Arrows />
       </div>
     </div>
   );
