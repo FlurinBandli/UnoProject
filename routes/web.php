@@ -39,6 +39,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::get('/join', function() {
+    return Inertia::render('JoinGame');
+})->name('join');
+
 Route::view('/house-rules-simulator', 'house_rules_simulator');
 
 require __DIR__.'/auth.php';
