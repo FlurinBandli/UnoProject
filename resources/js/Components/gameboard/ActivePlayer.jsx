@@ -1,4 +1,4 @@
-export default function ActivePlayer({ name, cards, onPlayCard }) {
+export default function ActivePlayer({ name, cards, playCardHandler }) {
   return (
     <div className="relative w-[500px] h-[200px]">
       {/* Name und Avatar */}
@@ -15,9 +15,9 @@ export default function ActivePlayer({ name, cards, onPlayCard }) {
       <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 flex flex-row">
         {cards.map((card, index) => (
           <button
-            key={card}
+            key={`${card}-${index}`}
             className="w-24 h-36 bg-yellow-400 rounded-lg border-[4px] border-white shadow -mx-5 hover:scale-[115%] hover:-translate-y-5 transition-transform duration-200"
-            onClick={() => onPlayCard(index)}
+            onClick={() => playCardHandler(card.id)}
           />
         ))}
       </div>

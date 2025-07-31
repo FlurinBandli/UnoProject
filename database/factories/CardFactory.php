@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 
 use App\Models\Action;
 use App\Models\Color;
-use App\Models\Picture;
+use App\Models\Image;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Card>
@@ -21,7 +21,7 @@ class CardFactory extends Factory
     public function definition()
     {
         return [
-            'image_id' => Picture::factory(),
+            'image_id' => Image::factory(),
             'color_id' => Color::factory(),
         ];
     }

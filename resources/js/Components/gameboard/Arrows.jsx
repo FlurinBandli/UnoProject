@@ -1,4 +1,4 @@
-export default function Arrows() {
+export default function Arrows({ direction }) {
   return (
     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] pointer-events-none">
       <div className="absolute -top-5 left-[20%] w-[180px] h-[70px] border-t-8 border-l-8 border-r-8 border-white rounded-tl-full rounded-tr-full rotate-[10deg]" />
