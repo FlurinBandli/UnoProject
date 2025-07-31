@@ -15,12 +15,6 @@ export default function Dashboard(props) {
                     <h2 className="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                         Dashboard
                     </h2>
-                    <button
-                        onClick={() => setShowJoin(true)}
-                        className="absolute bottom-6 left-6 bg-yellow-400 text-black px-4 py-2 rounded shadow hover:bg-yellow-300"
-                    >
-                        Code eingeben
-                    </button>
                 </div>
             }
         >

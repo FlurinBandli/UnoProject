@@ -8,6 +8,12 @@ export default function JoinGameModal({ isOpen, onClose }) {
     const inputsRef = useRef([]);
 
     useEffect(() => {
+        if (isOpen) {
+            setTimeout(() => inputsRef.current[0]?.focus(), 100);
+        }
+    }, [isOpen]);
+
+    useEffect(() => {
         const handleKey = (e) => {
             if (e.key === "Escape") onClose();
         };
@@ -17,33 +23,43 @@ export default function JoinGameModal({ isOpen, onClose }) {
 
     const handleChange = (e, index) => {
         const value = e.target.value.toUpperCase();
-        if (!/^[A-Z0-9]$/.test(value)) return;
+
+        // Nur A-Z und 0-9 erlauben
+        if (!/^[A-Z0-9]?$/.test(value)) return;
 
         const newCode = [...code];
         newCode[index] = value;
         setCode(newCode);
 
-        if (value && index < 5) {
-            inputs.current[index + 1]?.focus();
+        // Refocus auf nächstes Feld wenn Input gegeben
+        if (value && index < code.length - 1) {
+            inputsRef.current[index + 1]?.focus();
         }
     };
 
     const handleKeyDown = (e, index) => {
         if (e.key === "Backspace") {
-            if (code[index] !== "") {
-                const newCode = [...code];
+            const newCode = [...code];
+
+            if (newCode[index]) {
+                // Nur aktuelles Feld leeren
                 newCode[index] = "";
                 setCode(newCode);
             } else if (index > 0) {
-                inputs.current[index - 1]?.focus();
+                // Fokus nach Links verschieben
+                inputsRef.current[index - 1]?.focus();
+                newCode[index - 1]= "";
+                setCode(newCode);
             }
+
+            e.preventDefault(); // Kein doppeltes Löschen
         }
     };
 
     const handleJoin = async () => {
         const gameCode = code.join("");
         try {
-            const res = await axios.post("/join", { code: gameCode });
+            const res = await axios.post("/lobby/join", { code: gameCode });
             if (res.status === 200) {
                 router.visit("/lobby");
             }
@@ -73,7 +89,7 @@ export default function JoinGameModal({ isOpen, onClose }) {
                             type="text"
                             maxLength={1}
                             value={char}
-                            onChange={(e) => handleChange(index, e.target.value)}
+                            onChange={(e) => handleChange(e, index)}
                             onKeyDown={(e) => handleKeyDown(e, index)}
                             className="w-[60px] h-[70px] text-center text-4xl rounded bg-[#D9D9D9] rounded-[5px] text-[#332F21] font-object outline-none"
                         />
@@ -84,8 +100,8 @@ export default function JoinGameModal({ isOpen, onClose }) {
                     <button
                         onClick={handleJoin}
                         disabled={code.includes("")}
-                        className={`w-[227px] h-[64px] bg-[#F6F2BD] text-[#A09A87] text-[30px] font-object rounded shadow ${
-                            code.includes("") ? "opacity-50 cursor-not-allowed" : "hover:bg-[#F0EB9D]"
+                        className={`w-[227px] h-[64px] bg-[#FBE122] text-[#000] text-[30px] font-object rounded shadow ${
+                            code.includes("") ? "opacity-50 cursor-not-allowed" : "hover:bg-[#D9D9D9]"
                         }`}
                     >
                         Spiel beitreten
