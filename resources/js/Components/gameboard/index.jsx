@@ -401,7 +401,7 @@ export default function GameBoard() {
         />
       </button>
 
-      <button className="absolute bottom-20 right-60" onClick={callUnoHandler}>
+      <button className="absolute bottom-40 right-60" onClick={callUnoHandler}>
         <img
           src="/images/icons/call_uno.svg"
           alt="Call Uno"

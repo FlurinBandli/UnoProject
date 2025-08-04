@@ -56,7 +56,7 @@ export default function OtherPlayers({ name, cards, position }) {
           <div className="relative w-full h-full">
             {cards.map((card, index) => (
               <img
-                key={index}
+                key={`${card}-${index}`}
                 src="/images/cards/backside.png"
                 alt="Card Backside"
                 className={`w-[125px] h-[195px] scale-75 ${rotation} absolute`}

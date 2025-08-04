@@ -4,7 +4,7 @@ export default function Navbar() {
       <img
         src="/images/icons/menu.svg"
         alt="Menu"
-        className="w-[60px] h-[60px] object-cover"
+        className="w-[60px] h-[60px] object-cover absolute top-0 left-0"
       />
     </div>
   );
