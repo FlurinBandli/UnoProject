@@ -3,7 +3,7 @@
 use App\Models\Card;
 use App\Models\Action;
 use App\Models\Color;
-use App\Models\Picture;
+use App\Models\Image;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,7 +13,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->color = Color::factory()->create();
-    $this->image = Picture::factory()->create();
+    $this->image = Image::factory()->create();
     $this->action1 = Action::factory()->create();
     $this->action2 = Action::factory()->create();
 });
@@ -131,7 +131,7 @@ test('delete a card', function () {
 
 // Testet das Löschen einer nicht vorhandenen Karte
 // Erwartet wird ein 404-Status mit entsprechender Fehlermeldung
-test('delete a card that does not exist', function(){
+test('delete a card that does not exist', function () {
     $response = $this->deleteJson('/api/cards/9999');
 
     $response->assertStatus(404)
@@ -142,7 +142,7 @@ test('delete a card that does not exist', function(){
 
 // Testet das Aktualisieren einer nicht existierenden Karte
 // Erwartet wird ein 404-Status mit Fehlernachricht
-test('update a card that does not exist', function(){
+test('update a card that does not exist', function () {
     $card = Card::factory()->create([
         'color_id' => $this->color->id,
         'image_id' => $this->image->id,
@@ -165,7 +165,7 @@ test('update a card that does not exist', function(){
 
 // Testet das Erstellen einer Karte mit ungültigen bzw. fehlenden Daten
 // Erwartet wird ein 422-Status und eine Validierungsfehlermeldung
-test('create a card with invalid data', function(){
+test('create a card with invalid data', function () {
     $cardData = [
         'color_id' => null,
         'image_id' => null,
@@ -180,14 +180,14 @@ test('create a card with invalid data', function(){
 
 // Testet das Abrufen einer nicht existierenden Karte
 // Erwartet wird ein 404-Status und eine passende Fehlermeldung
-test('get a card that does not exist', function(){
+test('get a card that does not exist', function () {
     $response = $this->getJson('/api/cards/9999');
 
     $response->assertStatus(404)
         ->assertJsonFragment([
             'message' => 'Karte nicht gefunden',
         ]);
-    });
+});
 
 
 // Führt eine frische Migration und ein Seeding der Datenbank durch

@@ -338,10 +338,12 @@ export default function GameBoard() {
   }));
 
   return (
-    <div
-      className="relative h-screen w-screen bg-contain bg-no-repeat bg-center overflow-hidden"
-      style={{ backgroundImage: "url('/images/BG_light.png')" }}
-    >
+    <div>
+      <img
+        src="/images/backgrounds/BG_light.png"
+        alt="Background"
+        className="w-full h-full object-cover"
+      />
       {/* Andere Spieler */}
       {otherPlayers.map((player) => (
         <div
@@ -389,17 +391,22 @@ export default function GameBoard() {
       </div>
 
       <button
-        className="absolute bottom-10 right-80 bg-violet-500 rounded-md p-1"
+        className="absolute bottom-7 right-80"
         onClick={advanceTurnHandler}
       >
-        <span>Zug beenden</span>
+        <img
+          src="/images/icons/end_turn.svg"
+          alt="End Turn"
+          className="w-full h-full object-cover scale-75"
+        />
       </button>
 
-      <button
-        className="absolute bottom-20 right-80 bg-orange-500 rounded-md p-1 px-9"
-        onClick={callUnoHandler}
-      >
-        <span>UNO</span>
+      <button className="absolute bottom-20 right-60" onClick={callUnoHandler}>
+        <img
+          src="/images/icons/call_uno.svg"
+          alt="Call Uno"
+          className="w-full h-full object-cover scale-75"
+        />
       </button>
     </div>
   );

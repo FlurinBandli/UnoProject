@@ -59,7 +59,7 @@ class GameService
     // Eine zufällige Karte wird gezogen
     public function drawRandomCard(): Card
     {
-        return Card::with('action')->inRandomOrder()->first();
+        return Card::with(['action', 'image'])->inRandomOrder()->first();
     }
 
     // Eine Karte wird für den aktuellen Spieler gezogen und zur Hand hinzugefügt
@@ -151,10 +151,10 @@ class GameService
 
         $this->state->hands = [];
         foreach ($state['hands'] as $playerId => $cards) {
-            $this->state->hands[$playerId] = collect($cards)->map(fn($c) => Card::with('action')->find($c['id']))->filter()->all();
+            $this->state->hands[$playerId] = collect($cards)->map(fn($c) => Card::with(['action', 'image'])->find($c['id']))->filter()->all();
         }
 
-        $this->state->topCard = Card::with('action')->find($state['topCard']['id'] ?? null);
+        $this->state->topCard = Card::with(['action', 'image'])->find($state['topCard']['id'] ?? null);
         $this->state->hasDrawnCard = $state['hasDrawnCard'] ?? false;
         $this->state->waitingForUno = $state['waitingForUno'] ?? false;
         $this->state->unoTimer = $state['unoTimer'] ?? null;
@@ -172,7 +172,7 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-        $cards = Card::with('action')->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
@@ -312,7 +312,7 @@ class GameService
     {
         $topCardActions = $this->state->topCard->action->pluck('action_name')->sort()->values()->all();
 
-        $this->state->topCard = Card::with('action')
+        $this->state->topCard = Card::with(['action', 'image'])
             ->where('color_id', $colorId)
             ->get()
             ->first(function ($card) use ($topCardActions) {
