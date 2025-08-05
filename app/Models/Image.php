@@ -5,11 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Picture extends Model
+class Image extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['bild_value']; 
+    protected $fillable = ['bild_value'];
     public $timestamps = false;
     public function cards()
     {

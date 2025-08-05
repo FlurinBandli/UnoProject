@@ -103,6 +103,34 @@ Der Vorteil ist, dass Du weder PHP, MySQL noch NodeJS lokal auf dem Rechner inst
 
 Docker muss auf Deinem Rechner installiert sein. Wie das geht, erfährst du auf diesen Seiten: [https://docs.docker.com/desktop/setup/install/windows-install/](https://docs.docker.com/desktop/setup/install/windows-install/) [https://docs.docker.com/desktop/setup/install/mac-install/](https://docs.docker.com/desktop/setup/install/mac-install/)
 
+**Ubuntu installieren und starten**
+
+Mithilfe von Ubuntu wird Docker um ein Vielfaches schneller
+
+Achtung: Wenn du Ubuntu wieder deinstallieren möchtest, vergewissere dich , dass dein Projekt in Docker Desktop nicht mehr läuft.
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Neuen Account mit Passwort erstellen
+
+In Docker Desktop unter Settings -> Resources -> WSL integration -> Enable integration with additional distros: Ubuntu einschalten
+
+Im File Explorer Uno Projekt kopieren und in Linux Ubuntu Home Account einfügen. Fehlermeldung von vite kann ignoriert werden,
+solange Datei gleichen Inhalt wie im anderen Uno Projekt enthält.
+
+Im VS Code den neuen unoproject Ordner öffnen.
+
+Im Startmenü Ubuntu starten um dir Berechtigungen für das Ändern von Dateien zu geben (Benötigt das Ubuntu Passwort)
+
+```bash
+sudo chown -R $(whoami):$(whoami) ~/unoproject
+```
+
+Wenn Änderungen am Code nicht im Source Control Panel angezeigt werden:
+CTRL+SHIFT+P Developer: Reload Window
+
 **Container bauen und starten**
 
 1. Environment Variablen (nur initial notwendig!)
@@ -112,9 +140,10 @@ Kopiere die Detei `.env.testing` nach `.env` und setzen folgende Werte:
 ```bash
 # .env
 DB_CONNECTION=mysql
+DB_HOST=mysql     # muss angepasst werden
 ...
-UID={DEINE_UID}  # tippe `id -u` in deinem Terminal um die UID zu erfahren
-GID={DEINE_GID}  # tippe `id -g` in deinem Terminal um die GID zu erfahren
+UID={DEINE_UID}  # tippe `id -u` in deinem Ubuntu Terminal um die UID zu erfahren
+GID={DEINE_GID}  # tippe `id -g` in deinem Ubuntu Terminal um die GID zu erfahren
 ```
 
 2. Öffne ein Terminal und wechsle in das Rootverzeichnis des Uno Projekts (da, wo die Datei `compose.dev.yaml` liegt)
@@ -125,7 +154,17 @@ GID={DEINE_GID}  # tippe `id -g` in deinem Terminal um die GID zu erfahren
 docker compose -f compose.dev.yaml up -d
 ```
 
-4. Installiere die Laravel Dependencies
+# Nur nötig, wenn du UID/GID falsch gesetzt hattest oder Permission-Fehler bekommst:
+
+4. Erteile Berechtigungen für Laravel Dependencies
+
+```bash
+docker compose -f compose.dev.yaml exec --user root workspace bash
+chown -R www-data:www-data /var/www
+exit
+```
+
+5. Installiere die Laravel Dependencies
 
 ```bash
 docker compose -f compose.dev.yaml exec workspace bash
@@ -135,19 +174,19 @@ npm run dev
 # Achtung: Du befindest dich gerade per bash auf dem Container. Wenn du zurück willst, beende das npm script (strg + c) und danach das container terminal (exit)
 ```
 
-5. Führe die Migrationsscripte aus
+6. Führe die Migrationsscripte aus
 
 ```bash
 # muss nur beim ersten Mal gemacht werden
 docker compose -f compose.dev.yaml exec workspace php artisan migrate
 ```
 
-6. Projekt und phpMyAdmin sind im Browser aufrufbar
+7. Projekt und phpMyAdmin sind im Browser aufrufbar
 
 - Uno Projekt: http://localhost
 - phpMyAdmin: http://localhost:8080
 
-7. Container stoppen
+8. Container stoppen
 
 ```bash
 docker compose -f compose.dev.yaml down
