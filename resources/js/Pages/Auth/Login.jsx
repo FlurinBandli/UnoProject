@@ -76,8 +76,10 @@ export default function Login({ status, canResetPassword }) {
                         <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">Remember me</span>
                     </label>
                 </div>
-
-                <div className="flex items-center justify-end mt-4">
+                <div className="flex flex-col items-center mt-4">
+                    <PrimaryButton className="w-64" disabled={processing}>
+                        Log in
+                    </PrimaryButton>
                     {canResetPassword && (
                         <Link
                             href={route('password.request')}
@@ -86,10 +88,15 @@ export default function Login({ status, canResetPassword }) {
                             Forgot your password?
                         </Link>
                     )}
-
-                    <PrimaryButton className="ml-4" disabled={processing}>
-                        Log in
-                    </PrimaryButton>
+                </div>
+                <div className="flex justify-center mt-4 text-sm">
+                    <span className="text-gray-600 dark:text-gray-400">Don't have an account?</span>
+                    <Link
+                        href={route('register')}
+                        className="ml-1 underline text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    >
+                        Sign up here
+                    </Link>
                 </div>
             </form>
         </GuestLayout>

@@ -5,6 +5,7 @@ import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
 import { Head, Link, useForm } from '@inertiajs/react';
+import Checkbox from '@/Components/Checkbox';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -12,6 +13,7 @@ export default function Register() {
         email: '',
         password: '',
         password_confirmation: '',
+        agb: false,
     });
 
     useEffect(() => {
@@ -103,17 +105,37 @@ export default function Register() {
                     <InputError message={errors.password_confirmation} className="mt-2" />
                 </div>
 
-                <div className="flex items-center justify-end mt-4">
+                <div className="flex items-center mt-4">
+                    <label className="flex items-center">
+                        <Checkbox
+                            name="agb"
+                            checked={data.agb}
+                            onChange={handleOnChange}
+                            required
+                        />
+                        <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
+                            I accept the
+                            <a
+                                href="#"
+                                className="ml-1 underline text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                            >
+                                Terms & Conditions
+                            </a>
+                        </span>
+                    </label>
+                </div>
+
+                <div className="flex flex-col items-center mt-4">
+                    <PrimaryButton className="w-64" disabled={processing}>
+                        Register
+                    </PrimaryButton>
+
                     <Link
                         href={route('login')}
                         className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
                     >
                         Already registered?
                     </Link>
-
-                    <PrimaryButton className="ml-4" disabled={processing}>
-                        Register
-                    </PrimaryButton>
                 </div>
             </form>
         </GuestLayout>
