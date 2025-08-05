@@ -52,6 +52,21 @@ Route::get('/join', function() {
     return Inertia::render('JoinGame');
 })->name('join');
 
+Route::get('/loadingscreen', function () {
+    return Inertia::render('LoadingScreen', [
+        'players' => [
+            ['name' => 'Host', 'avatar' => '/images/avatar.png', 'isReady' => false],
+            ['name' => 'Testspieler', 'avatar' => '/images/avatar.png', 'isReady' => false],
+        ],
+        'rules' => [
+            ['title' => 'Regel 1', 'description' => 'Du darfst nur eine Karte legen.'],
+            ['title' => 'Regel 2', 'description' => 'Ziehe 2 Karten bei Aussetzen.'],
+        ],
+        'tips' => 'Behalte deine Farben im Blick!',
+        'isHost' => true, // Oder dynamisch prüfen
+    ]);
+})->name('loadingscreen');
+
 Route::view('/house-rules-simulator', 'house_rules_simulator');
 
 require __DIR__.'/auth.php';

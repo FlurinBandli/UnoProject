@@ -1,0 +1,154 @@
+import { useState, useEffect } from "react";
+import Navbar from "@/Components/Navbar";
+
+export default function LoadingScreen({
+    players,
+    rules,
+    tips,
+    isHost,
+    hostId,
+    currentPlayerId,
+    props
+}) {
+    // Host und Testuser immer Ready
+    const [readyPlayers, setReadyPlayers] = useState(() =>
+        players.map(p => {
+            if (p.id === hostId || p.id === 999) {
+                return { ...p, isReady: true };
+            }
+            return p;
+        })
+    );
+
+    // Alle Spieler Ready?
+    const allReady = readyPlayers.every(p => p.isReady);
+
+    useEffect(() => {
+        // Simuliere Lade-Status
+        const interval = setInterval(() => {
+            // Player-Status von DB (TODO)
+        }, 3000);
+        return () => clearInterval(interval);
+    }, []);
+
+
+    const handleStart = () => {
+        if (allReady && isHost) {
+            // Weiter zu Spiel
+            window.location.href = "/game";
+        }
+    };
+
+    const toggleReady = () => {
+        setReadyPlayers(prev =>
+            prev.map(p =>
+                p.id === currentPlayerId ? { ...p, isReady: !p.isReady } : p
+            )
+        );
+    };
+
+    return (
+        <>
+            <Navbar title="Loadingscreen" isHost={currentPlayerId === hostId} />
+            
+            <div className="relative w-screen h-screen text-white font-[Object Sans] overflow-hidden">
+                {/* Background */}
+                <img
+                    src="/images/BG_dark.png"
+                    alt="Hintergrund"
+                    className="absolute inset-0 w-full h-full object-cover z-0"
+                />
+
+                {/* Content */}
+                <div className="absolute inset-0 px-10 pt-[100px] flex">
+                    {/* Rules and tips */}
+                    <div className="w-1/2 pr-10">
+                    <h3 className="text-2xl font-bold text-[#FBE122] border-b border-[#FBE122] mb-4">Aktive Regeln</h3>
+                    {rules.map((rule, index) => (
+                        <div key={index} className="mb-4">
+                            <h4 className="text-lg font-bold">{rule.title}</h4>
+                            <p className="text-sm whitespace-pre-line">{rule.description}</p>
+                        </div>
+                    ))}
+
+                    <h3 className="text-lg font-bold mt-6 mb-2">Spieletipps</h3>
+                    <p className="text-sm whitespace-pre-line">{tips}</p>
+                    </div>
+
+                    {/* Spielerstatus */}
+                    <div className="w-1/2 flex flex-col gap-4">
+                        {readyPlayers.map((player, index) => (
+                            <div key={index} className="flex items-center gap-3">
+                                <img
+                                    src={player.avatar}
+                                    alt="Avatar"
+                                    className="w-[55px] h-[55px] rounded-full object-cover"
+                                />
+                                <span className="text-lg font-semibold truncate max-w-[150px]">{player.name}</span>
+                                {player.isReady ? (
+                                    <img
+                                        src="/images/ready.png"
+                                        alt="Bereit"
+                                        className="w-5 h-5"
+                                    />
+                                ) : (
+                                    <div className="flex items-center gap-1">
+                                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                        <img
+                                            src="/images/not-ready.png"
+                                            alt="Not Ready"
+                                            className="w-5 h-5"
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Status + Buttons */}
+                    <div className="fixed bottom-8 right-8 flex flex-col items-end gap-2 z-40">
+                        <div className="flex items-center gap-2 text-sm">
+                            <span className="text-white">
+                                {allReady
+                                    ? isHost
+                                        ? "Alle Spieler bereit!"
+                                        : "Warte auf Host..."
+                                    : isHost
+                                    ? "Warte bis alle Spieler bereit sind..."
+                                    : "Nur der Host kann das Spiel starten!"}
+                            </span>
+                            {!allReady && (
+                                <div className="w-[16px] h-[16px] border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            )}
+                        </div>
+
+                        {/* Buttons */}
+                        {isHost && allReady ? (
+                            <button
+                                onClick={handleStart}
+                                className="w-[150px] h-[45px] bg-transparent border-none"
+                            >
+                                <img
+                                    src="/images/start-game-button.png"
+                                    alt="Spiel starten"
+                                    className="w-full h-full object-contain"
+                                />
+                            </button>
+                        ) : (
+                            <button
+                                onClick={toggleReady}
+                                className="w-[150px] h-[45px] bg-transparent border-none"
+                            >
+                                <img
+                                    src="/images/ready-button.png"
+                                    alt="Bereit"
+                                    className="w-full h-full object-contain"
+                                />
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
