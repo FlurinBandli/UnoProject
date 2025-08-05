@@ -7,7 +7,7 @@ use App\Http\Controllers\ActionController;
 use App\Http\Controllers\HouseRulesController;
 use App\Http\Controllers\GameTestController;
 use App\Http\Controllers\ImageController;
-
+use App\Http\Controllers\LobbyController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -30,6 +30,13 @@ Route::post('/game/play-card', [GameController::class, 'playCard']);
 Route::post('/game/advance-turn', [Gamecontroller::class, 'advanceTurn']);
 Route::post('/game/call-uno', [GameController::class, 'callUno']);
 Route::post('/game/choose-color', [GameController::class, 'chooseColor']);
+Route::post('/game/draw-starting-hand', [GameController::class, 'drawStartingHand']);
+Route::post('/game/next-player', [GameController::class, 'nextPlayer']);
+Route::post('/game/end-turn', [GameController::class, 'endTurn']);
+Route::post('/game/draw-card', [GameController::class, 'handleDrawRequest']);
+Route::get('/game/state', [GameController::class, 'getGameState']);
+Route::get('game/play-card', [GameController::class, 'playCard']);
+Route::post('/game/join', [LobbyController::class, 'join']);
 
 // Test Game Routes
 Route::post('/game/test-draw-starting-hand', [GameTestController::class, 'testDrawStartingHand']);

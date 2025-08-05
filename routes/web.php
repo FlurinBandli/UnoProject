@@ -42,6 +42,33 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::view('/action-simulator', 'action_simulator');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
+    Route::get('/lobby/{lobby}', [LobbyController::class, 'show'])->name('lobby.show');
+    Route::post('/lobby/join', [LobbyController::class, 'joinByCode'])->name('lobby.join');
+    Route::post('/lobby/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
+    Route::delete('/lobby/{lobby}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
+    Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
+});
+
+Route::get('/join', function() {
+    return Inertia::render('JoinGame');
+})->name('join');
+
+Route::get('/loadingscreen', function () {
+    return Inertia::render('LoadingScreen', [
+        'players' => [
+            ['name' => 'Host', 'avatar' => '/images/avatar.png', 'isReady' => false],
+            ['name' => 'Testspieler', 'avatar' => '/images/avatar.png', 'isReady' => false],
+        ],
+        'rules' => [
+            ['title' => 'Regel 1', 'description' => 'Du darfst nur eine Karte legen.'],
+            ['title' => 'Regel 2', 'description' => 'Ziehe 2 Karten bei Aussetzen.'],
+        ],
+        'tips' => 'Behalte deine Farben im Blick!',
+        'isHost' => true, // Oder dynamisch prüfen
+    ]);
+})->name('loadingscreen');
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');
 
