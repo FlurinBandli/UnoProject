@@ -1,33 +1,96 @@
-export default function Navbar({ hide, title, isHost }) {
-    if (hide) return null;
+import { router } from "@inertiajs/react";
+
+export default function Navbar({ title, isHost, showBack = true, variant }) {
+    const handleBack = () => {
+        window.history.back();
+    };
+
+    const handleProfile = () => {
+        router.visit("/profile");
+    };
+
+    const handleInfo = () => {
+        router.visit("/info");
+    };
+
+    const handleSettings = () => {
+        router.visit("/settings");
+    };
+
+    const isWelcome = variant === "welcome";
+    const titleClass = isWelcome
+        ? "text-5xl text-white ml-[100px] font-extrabold font-[Bricolage Grotesque Condensed]"
+        : "text-5xl text-white font-bold font-[Bricolage Grotesque Condensed]";
+
 
     return (
-        <div className="fixed top-0 left-0 w-full h-[89px] px-6 flex items-center justify-center z-50 backdrop-blur-[6px] bg-[#0000004D]">
+        <div className="absolute top-0 left-0 w-full h-[11.5%] px-6 flex items-center justify-between z-40 backdrop-blur-[20px] bg-black/30 shadow-md transition-all">
+            {/* Zurück-Button (nicht auf Welcome page)*/}
+            {!isWelcome && showBack && (
+                <button
+                    onClick={handleBack}
+                    className="absolute left-6 text-[18px] font-[Object Sans]"
+                >
+                    <img
+                        src="/images/leave-lobby.png"
+                        alt="Zurück"
+                    />
+                </button>
+            )}
+
             {/* Titel */}
-            <h2 className="text-3xl font-bold font-[Bricolage Grotesque Condensed] text-white">{title}</h2>
+            <div className={isWelcome ? "" : "absolute left-1/2 transform -translate-x-1/2"}>
+                <h1 className={titleClass}>{title}</h1>
+            </div>
 
             {/* Icons rechts */}
-            <div className="absolute right-6 top-1/2 -translate-y-1/2 flex gap-4 items-center">
-                {!isHost && (
-                    <img
-                        src="/images/info.png"
-                        alt="Info"
-                        className="w-6 h-6 cursor-pointer"
-                    />
-                )}
-                <img
-                    src="/images/avatar.png"
-                    alt="Profil"
-                    className="w-6 h-6 cursor-pointer"
-                />
-                {isHost && (
-                    <img
-                        src="/images/settings.png"
-                        alt="Settings"
-                        className="w-6 h-6 cursor-pointer"
-                    />
-                )}
+            <div className="flex gap-6 items-center absolute right-6">
+                {isHost
+                    ? (
+                        <>
+                            <button
+                                onClick={handleProfile}
+                            >
+                                <img
+                                    src="/images/avatar.png"
+                                    alt="Profil"
+                                    className="w-[22px] h-[22px]"
+                                />
+                            </button>
+                            <button
+                                onClick={handleSettings}
+                            >
+                                <img
+                                    src="/images/settings.png"
+                                    alt="Einstellungen"
+                                    className="w-[22px] h-[22px]"
+                                />
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button
+                                onClick={handleProfile}
+                            >
+                                <img
+                                    src="/images/avatar.png"
+                                    alt="Profil"
+                                    className="w-[22px] h-[22px]"
+                                />
+                            </button>
+                            <button
+                                onClick={handleInfo}
+                            >
+                                <img
+                                    src="/images/info.png"
+                                    alt="Info"
+                                    className="w-[22px] h-[22px]"
+                                />
+                            </button>
+                        </>
+                    )
+                }
             </div>
         </div>
-    )
+    );
 }

@@ -123,7 +123,7 @@ class LobbyController extends Controller
      * @param  \App\Models\Lobby  $lobby
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function joinByCode(Request $request)
+    public function join(Request $request)
     {
         $request->validate([
             'code' => 'required|string|size:6',

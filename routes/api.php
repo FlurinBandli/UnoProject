@@ -31,7 +31,7 @@ Route::post('/game/draw-card', [GameController::class, 'handleDrawRequest']);
 Route::get('/game/state', [GameController::class, 'getGameState']);
 Route::get('game/play-card', [GameController::class, 'playCard']);
 Route::post('/game/join', [LobbyController::class, 'join']);
-
+ 
 // Test Game Routes
 Route::post('/game/test-draw-starting-hand', [GameTestController::class, 'testDrawStartingHand']);
 Route::post('/game/test-start-game', [GameTestController::class, 'testStartGame']);
