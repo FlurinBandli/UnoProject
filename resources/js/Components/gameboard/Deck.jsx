@@ -1,5 +1,5 @@
 import ActionButton from './ActionButton';
-export default function Deck({ topCard, topCardStack, drawCardHandler }) {
+export default function Deck({ topCard, topCardStack, drawCard }) {
   return (
     <div className="relative w-60 h-40">
       {/* Top Karte */}
@@ -27,8 +27,8 @@ export default function Deck({ topCard, topCardStack, drawCardHandler }) {
 
       {/* Kartenstapel */}
       <ActionButton
-        onClick={drawCardHandler}
-        disabled={!drawCardHandler}
+        onClick={drawCard}
+        disabled={!drawCard}
         className="absolute left-[calc(50%-15rem)] top-0"
       >
         <div className="relative w-[125px] h-[195px] scale-75">

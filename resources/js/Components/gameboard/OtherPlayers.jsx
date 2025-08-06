@@ -46,7 +46,7 @@ export default function OtherPlayers({
                 src="/images/cards/backside.png"
                 alt="Card Backside"
                 className={`w-[125px] h-[195px] ${
-                  isCurrentPlayer ? 'scale-125' : 'scale-75'
+                  isCurrentPlayer ? 'scale-125' : 'scale-80'
                 } ${rotation} absolute`}
                 style={{ [offsetAxis]: `${index * 60}px` }}
               />

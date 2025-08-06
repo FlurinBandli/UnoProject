@@ -2,7 +2,7 @@ import ActionButton from './ActionButton';
 export default function ActivePlayer({
   name,
   cards,
-  playCardHandler,
+  playCard,
   isCurrentPlayer,
 }) {
   return (
@@ -13,9 +13,9 @@ export default function ActivePlayer({
           <ActionButton
             key={`${card}-${index}`}
             className={`relative w-[125px] h-[195px] ${
-              isCurrentPlayer ? 'scale-125' : 'scale-75'
+              isCurrentPlayer ? 'scale-125' : 'scale-80'
             } -mx-[30px] hover:scale-[115%] hover:-translate-y-5 transition-transform duration-200`}
-            onClick={() => playCardHandler(card.id)}
+            onClick={() => playCard(card.id)}
           >
             <img
               src={card.image_url}

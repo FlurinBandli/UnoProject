@@ -6,6 +6,7 @@ import Navbar from './Navbar';
 import PlayerBadge from './PlayerBadge';
 import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
+import { set } from 'lodash';
 
 export default function GameBoard() {
   const [errorMessage, setErrorMessage] = useState('');
@@ -22,7 +23,7 @@ export default function GameBoard() {
   const [unoCallRequired, setUnoCallRequired] = useState(false);
   const [unoCallTimer, setUnoCallTimer] = useState(null);
   const [colorChoice, setColorChoice] = useState(null);
-  const [availableColors, setAvailableColors] = useState([]);
+  const [popupColor, setPopupColor] = useState(null);
   const [ranking, setRanking] = useState([]);
 
   useEffect(() => {
@@ -158,7 +159,6 @@ export default function GameBoard() {
         }
         if (data.playedCard?.actions?.includes('wild')) {
           setColorChoice(true);
-          setAvailableColors(data.availableColors);
           return;
         }
       } else {
@@ -269,6 +269,7 @@ export default function GameBoard() {
   }
 
   async function chooseColor(colorId) {
+    setPopupColor(colorId);
     setIsLoading(true);
     setErrorMessage('');
     try {
@@ -291,37 +292,15 @@ export default function GameBoard() {
       setTopCard(data.topCard);
       setHands(data.hands);
       setCurrentPlayer(data.currentPlayer);
-      setColorChoice(false);
-      setAvailableColors([]);
     } catch (error) {
       setErrorMessage('Fehler beim Auswählen der Farbe: ' + error.message);
     } finally {
       setIsLoading(false);
     }
-  }
-  // Handler-Funktionen für die verschiedenen Aktionen
-
-  function drawCardHandler(playerId) {
-    console.log('karte gezogen');
-    drawCard(playerId);
-  }
-
-  function playCardHandler(cardId) {
-    console.log('karte gespielt');
-    playCard(cardId);
-  }
-
-  function advanceTurnHandler() {
-    console.log('skip geklickt');
-    advanceTurn();
-  }
-
-  function callUnoHandler() {
-    callUno();
-  }
-
-  function chooseColorHandler(colorId) {
-    chooseColor(colorId);
+    setTimeout(() => {
+      setPopupColor(null);
+      setColorChoice(false);
+    }, 2000);
   }
 
   const activePlayer =
@@ -347,6 +326,16 @@ export default function GameBoard() {
     cards: hands[player?.id] || [],
     position: usedPositions[index],
   }));
+
+  function popupColorName(colorId) {
+    const colorMap = {
+      1: 'blue',
+      2: 'red',
+      3: 'yellow',
+      4: 'green',
+    };
+    return colorMap[colorId] || 'unknown';
+  }
 
   return (
     <div>
@@ -382,7 +371,7 @@ export default function GameBoard() {
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
         <ActivePlayer
           cards={activePlayer.cards}
-          playCardHandler={playCardHandler}
+          playCard={playCard}
           isCurrentPlayer={activePlayer.id === currentPlayer?.id}
         />
         <PlayerBadge name={activePlayer.name} position="bottom" />
@@ -392,9 +381,9 @@ export default function GameBoard() {
         <Deck
           topCardStack={topCardStack}
           topCard={topCard}
-          drawCardHandler={
+          drawCard={
             activePlayer?.id === currentPlayer?.id
-              ? () => drawCardHandler(currentPlayer?.id)
+              ? () => drawCard(currentPlayer?.id)
               : null
           }
         />
@@ -411,7 +400,7 @@ export default function GameBoard() {
       <ActionButton
         className="absolute bottom-[40px] right-[340px]"
         disabled={isLoading}
-        onClick={advanceTurnHandler}
+        onClick={advanceTurn}
         opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
       >
         <img
@@ -424,7 +413,7 @@ export default function GameBoard() {
       {unoCallRequired && (
         <ActionButton
           className="absolute bottom-[100px] right-[270px]"
-          onClick={callUnoHandler}
+          onClick={callUno}
           disabled={isLoading}
         >
           <img
@@ -433,6 +422,46 @@ export default function GameBoard() {
             className="scale-[0.6]"
           />
         </ActionButton>
+      )}
+      {colorChoice && (
+        <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-6">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-7">
+            <img
+              src="/images/color_selection/color_selection.svg"
+              alt="Color Selection"
+              className="scale-[0.9]"
+            />
+          </div>{' '}
+          <ActionButton
+            className=" absolute left-[37.2%] top-[42.5%] w-[180px] h-[87px]"
+            onClick={() => chooseColor(2)}
+          ></ActionButton>
+          <ActionButton
+            className=" absolute left-[50.5%] top-[42.5%] w-[180px] h-[87px]"
+            onClick={() => chooseColor(4)}
+          ></ActionButton>
+          <ActionButton
+            className=" absolute left-[37.2%] top-[56.5%] w-[180px] h-[87px]"
+            onClick={() => chooseColor(1)}
+          ></ActionButton>
+          <ActionButton
+            className=" absolute left-[50.5%] top-[56.5%] w-[180px] h-[87px]"
+            onClick={() => chooseColor(3)}
+          ></ActionButton>
+        </div>
+      )}
+      {popupColor && (
+        <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-8">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-9">
+            <img
+              src={`/images/color_selection/color_selection_${popupColorName(
+                popupColor
+              )}.svg`}
+              alt="Color Selection"
+              className="scale-[0.9]"
+            />
+          </div>{' '}
+        </div>
       )}
     </div>
   );
