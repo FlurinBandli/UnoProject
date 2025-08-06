@@ -33,7 +33,7 @@
 <script>
    function updateGameState() {
         $.get('/api/game/state', function (data) {
-            //TODO remove after testing
+
             console.log('hallo', data);
             $('#currentPlayer')
                 .text(data.currentPlayer?.name || '---')
@@ -76,7 +76,6 @@
         }).fail(function (xhr) {
             $('#message').text(xhr.responseJSON?.error || 'Fehler beim Ziehen der Karte');
         });
-         //TODO remove after testing
         console.log(playerId);
     });
 
