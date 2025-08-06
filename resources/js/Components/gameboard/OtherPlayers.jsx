@@ -1,9 +1,14 @@
-export default function OtherPlayers({ name, cards, position }) {
+export default function OtherPlayers({
+  name,
+  cards,
+  position,
+  isCurrentPlayer,
+}) {
   // Rotation anhand der Position
   const rotationMap = {
-    right: '-rotate-90',
-    top: 'rotate-180',
     left: 'rotate-90',
+    top: 'rotate-180',
+    right: '-rotate-90',
   };
   const rotation = rotationMap[position];
   // Richtung der Karten
@@ -12,14 +17,14 @@ export default function OtherPlayers({ name, cards, position }) {
   const offsetAxis = position === 'top' ? 'left' : 'top';
 
   const positionStyles = {
-    right: {
-      stackPos: 'top-0 -right-20 -translate-y-1/4',
+    left: {
+      stackPos: 'top-0 -left-2 -translate-y-1/4',
     },
     top: {
       stackPos: 'left-1/2 -translate-x-1/2 -top-11',
     },
-    left: {
-      stackPos: 'top-0 -left-2 -translate-y-1/4',
+    right: {
+      stackPos: 'top-0 -right-20 -translate-y-1/4',
     },
   };
 
@@ -40,7 +45,9 @@ export default function OtherPlayers({ name, cards, position }) {
                 key={`${card}-${index}`}
                 src="/images/cards/backside.png"
                 alt="Card Backside"
-                className={`w-[125px] h-[195px] scale-75 ${rotation} absolute`}
+                className={`w-[125px] h-[195px] ${
+                  isCurrentPlayer ? 'scale-125' : 'scale-75'
+                } ${rotation} absolute`}
                 style={{ [offsetAxis]: `${index * 60}px` }}
               />
             ))}

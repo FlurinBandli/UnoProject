@@ -302,14 +302,17 @@ export default function GameBoard() {
   // Handler-Funktionen für die verschiedenen Aktionen
 
   function drawCardHandler(playerId) {
+    console.log('karte gezogen');
     drawCard(playerId);
   }
 
   function playCardHandler(cardId) {
+    console.log('karte gespielt');
     playCard(cardId);
   }
 
   function advanceTurnHandler() {
+    console.log('skip geklickt');
     advanceTurn();
   }
 
@@ -332,8 +335,8 @@ export default function GameBoard() {
 
   const positionsByCount = {
     2: ['top'],
-    3: ['right', 'left'],
-    4: ['right', 'top', 'left'],
+    3: ['left', 'right'],
+    4: ['left', 'top', 'right'],
   };
 
   const usedPositions = positionsByCount[players.length] || [];
@@ -357,16 +360,20 @@ export default function GameBoard() {
         <div
           key={player.name}
           className={`absolute ${
-            player.position === 'right'
-              ? 'top-1/2 right-0 -translate-y-1/2'
+            player.position === 'left'
+              ? 'top-1/2 left-0 -translate-y-1/2'
               : player.position === 'top'
               ? 'top-0 left-1/2 -translate-x-1/2'
-              : player.position === 'left'
-              ? 'top-1/2 left-0 -translate-y-1/2'
+              : player.position === 'right'
+              ? 'top-1/2 right-0 -translate-y-1/2'
               : ''
           }`}
         >
-          <OtherPlayers cards={player.cards} position={player.position} />
+          <OtherPlayers
+            cards={player.cards}
+            position={player.position}
+            isCurrentPlayer={player.id === currentPlayer?.id}
+          />
 
           <PlayerBadge name={player.name} position={player.position} />
         </div>
@@ -376,6 +383,7 @@ export default function GameBoard() {
         <ActivePlayer
           cards={activePlayer.cards}
           playCardHandler={playCardHandler}
+          isCurrentPlayer={activePlayer.id === currentPlayer?.id}
         />
         <PlayerBadge name={activePlayer.name} position="bottom" />
       </div>
@@ -384,7 +392,11 @@ export default function GameBoard() {
         <Deck
           topCardStack={topCardStack}
           topCard={topCard}
-          drawCardHandler={() => drawCardHandler(currentPlayer?.id)}
+          drawCardHandler={
+            activePlayer?.id === currentPlayer?.id
+              ? () => drawCardHandler(currentPlayer?.id)
+              : null
+          }
         />
       </div>
       {/* Menüleiste */}

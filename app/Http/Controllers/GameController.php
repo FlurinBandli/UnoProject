@@ -40,7 +40,8 @@ class GameController extends Controller
         // Die Startkarten werden an die Spieler verteilt und der aktuelle Spieler wird festgelegt
         $this->game->state->players = User::limit(4)->get();
         $this->game->drawStartingHand();
-        $this->game->state->currentPlayer = $this->game->state->players->random();
+        // TODO change first to random after testing
+        $this->game->state->currentPlayer = $this->game->state->players->first();
 
         $session = GameSession::create([
             'game_id' => $game->id,

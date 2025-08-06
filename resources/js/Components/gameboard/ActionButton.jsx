@@ -1,7 +1,7 @@
 export default function ActionButton({
   children,
   disabled = false,
-  onClickHandler = () => {},
+  onClick = () => {},
   opacityLevel = '',
   isLoading = false,
   src = '',
@@ -11,7 +11,7 @@ export default function ActionButton({
   return (
     <button
       disabled={disabled || isLoading}
-      onClick={onClickHandler}
+      onClick={onClick}
       className={`${className} ${opacityLevel}`}
     >
       {src ? (
