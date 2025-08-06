@@ -3,6 +3,8 @@ import Deck from './deck';
 import OtherPlayers from './otherPlayers';
 import Arrows from './Arrows';
 import Navbar from './Navbar';
+import PlayerBadge from './PlayerBadge';
+import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
 
 export default function GameBoard() {
@@ -300,14 +302,17 @@ export default function GameBoard() {
   // Handler-Funktionen für die verschiedenen Aktionen
 
   function drawCardHandler(playerId) {
+    console.log('karte gezogen');
     drawCard(playerId);
   }
 
   function playCardHandler(cardId) {
+    console.log('karte gespielt');
     playCard(cardId);
   }
 
   function advanceTurnHandler() {
+    console.log('skip geklickt');
     advanceTurn();
   }
 
@@ -328,13 +333,19 @@ export default function GameBoard() {
         }
       : { id: 0, name: '', cards: [] };
 
-  const positions = ['right', 'top', 'left'];
+  const positionsByCount = {
+    2: ['top'],
+    3: ['left', 'right'],
+    4: ['left', 'top', 'right'],
+  };
 
-  const otherPlayers = players.slice(1, 4).map((player, index) => ({
+  const usedPositions = positionsByCount[players.length] || [];
+
+  const otherPlayers = players.slice(1).map((player, index) => ({
     id: player?.id || 0,
     name: player?.name || '',
     cards: hands[player?.id] || [],
-    position: positions[index],
+    position: usedPositions[index],
   }));
 
   return (
@@ -349,36 +360,43 @@ export default function GameBoard() {
         <div
           key={player.name}
           className={`absolute ${
-            player.position === 'right'
-              ? 'top-1/2 right-0 -translate-y-1/2'
+            player.position === 'left'
+              ? 'top-1/2 left-0 -translate-y-1/2'
               : player.position === 'top'
               ? 'top-0 left-1/2 -translate-x-1/2'
-              : player.position === 'left'
-              ? 'top-1/2 left-0 -translate-y-1/2'
+              : player.position === 'right'
+              ? 'top-1/2 right-0 -translate-y-1/2'
               : ''
           }`}
         >
           <OtherPlayers
-            name={player.name}
             cards={player.cards}
             position={player.position}
+            isCurrentPlayer={player.id === currentPlayer?.id}
           />
+
+          <PlayerBadge name={player.name} position={player.position} />
         </div>
       ))}
       {/* Unterer Spieler */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
         <ActivePlayer
-          name={activePlayer.name}
           cards={activePlayer.cards}
           playCardHandler={playCardHandler}
+          isCurrentPlayer={activePlayer.id === currentPlayer?.id}
         />
+        <PlayerBadge name={activePlayer.name} position="bottom" />
       </div>
       {/* Kartenstapel */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <Deck
           topCardStack={topCardStack}
           topCard={topCard}
-          drawCardHandler={() => drawCardHandler(currentPlayer?.id)}
+          drawCardHandler={
+            activePlayer?.id === currentPlayer?.id
+              ? () => drawCardHandler(currentPlayer?.id)
+              : null
+          }
         />
       </div>
       {/* Menüleiste */}
@@ -390,24 +408,32 @@ export default function GameBoard() {
         <Arrows direction={direction} />
       </div>
 
-      <button
-        className="absolute bottom-7 right-80"
+      <ActionButton
+        className="absolute bottom-[40px] right-[340px]"
+        disabled={isLoading}
         onClick={advanceTurnHandler}
+        opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
       >
         <img
           src="/images/icons/end_turn.svg"
           alt="End Turn"
-          className="w-full h-full object-cover scale-75"
+          className=" scale-75"
         />
-      </button>
+      </ActionButton>
 
-      <button className="absolute bottom-40 right-60" onClick={callUnoHandler}>
-        <img
-          src="/images/icons/call_uno.svg"
-          alt="Call Uno"
-          className="w-full h-full object-cover scale-75"
-        />
-      </button>
+      {unoCallRequired && (
+        <ActionButton
+          className="absolute bottom-[100px] right-[270px]"
+          onClick={callUnoHandler}
+          disabled={isLoading}
+        >
+          <img
+            src="/images/icons/call_uno.svg"
+            alt="Call Uno"
+            className="scale-[0.6]"
+          />
+        </ActionButton>
+      )}
     </div>
   );
 }
