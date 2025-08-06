@@ -19,8 +19,6 @@ use Inertia\Inertia;
 |
 */
 
-Route::get('/lobby/create', [LobbyController::class, 'create'])->name('lobby.create');
-
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
@@ -30,18 +28,19 @@ Route::get('/', function () {
     ]);
 });
 
+
+
+//Dashboard
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
+//Profil routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::post('/profile/image', [ProfileController::class, 'index'])->name('profile.image');
 });
-
-Route::view('/action-simulator', 'action_simulator');
+//Lobby routes
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
     Route::get('/lobby/{lobby}', [LobbyController::class, 'show'])->name('lobby.show');
@@ -50,10 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/lobby/{lobby}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
     Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
 });
-
-Route::get('/join', function() {
-    return Inertia::render('JoinGame');
-})->name('join');
+Route::get('/lobby/create', [LobbyController::class,'create'])->name('lobby.create');
 
 Route::get('/loadingscreen', function () {
     return Inertia::render('LoadingScreen', [
@@ -70,20 +66,12 @@ Route::get('/loadingscreen', function () {
     ]);
 })->name('loadingscreen');
 
-Route::view('/house-rules-simulator', 'house_rules_simulator');
+Route::get('/join', function() {
+    return Inertia::render('JoinGame');
+})->name('join');
 
-Route::view('/gameboard', 'gameboard');
-
-Route::get('/home', function () {
-    return Inertia::render('Home', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-})->middleware(['auth'])->name('home');
-
-Route::post('/lobby', [LobbyController::class, 'store'])
+/* TODO : Delete unused routes
+ Route::post('/lobby', [LobbyController::class, 'store'])
     ->middleware(['auth'])
     ->name('lobby.store');
 
@@ -111,7 +99,23 @@ Route::post('/lobby/{game}/kick/{userToKick}', [LobbyController::class, 'kick'])
 
 Route::get('/lobbys', [LobbyController::class, 'index'])
     ->middleware(['auth'])
-    ->name('lobby.index');
+    ->name('lobby.index'); */
 
-require __DIR__ . '/auth.php';
+
+
+
+
+
+//Gameboard routes
+Route::view('/gameboard', 'gameboard');
+
+
+
+
+Route::view('/house-rules-simulator', 'house_rules_simulator');
+
+
+
+
+
 require __DIR__ . '/auth.php';
