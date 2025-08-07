@@ -1,0 +1,139 @@
+/* ObjectSans-Thin */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-Thin.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-Thin.woff') format('woff');
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ObjectSans-ThinSlanted */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-ThinSlanted.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-ThinSlanted.woff') format('woff');
+    font-weight: 100;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ObjectSans-Light */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-Light.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-Light.woff') format('woff');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ObjectSans-LightSlanted */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-LightSlanted.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-LightSlanted.woff') format('woff');
+    font-weight: 300;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ObjectSans-Regular */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-Regular.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-Regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ObjectSans-Slanted */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-Slanted.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-Slanted.woff') format('woff');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ObjectSans-Medium */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-Medium.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-Medium.woff') format('woff');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ObjectSans-MediumSlanted */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-MediumSlanted.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-MediumSlanted.woff') format('woff');
+    font-weight: 500;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ObjectSans-Bold */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-Bold.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-Bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ObjectSans-BoldSlanted */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-BoldSlanted.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-BoldSlanted.woff') format('woff');
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ObjectSans-Heavy */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-Heavy.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-Heavy.woff') format('woff');
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ObjectSans-HeavySlanted */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-HeavySlanted.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-HeavySlanted.woff') format('woff');
+    font-weight: 800;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ObjectSans-Black */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-Black.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-Black.woff') format('woff');
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ObjectSans-BlackSlanted */
+@font-face {
+    font-family: 'Object Sans';
+    src: url('../fonts/object_sans/web/ObjectSans-BlackSlanted.woff2') format('woff2'),
+         url('../fonts/object_sans/web/ObjectSans-BlackSlanted.woff') format('woff');
+    font-weight: 900;
+    font-style: italic;
+    font-display: swap;
+}

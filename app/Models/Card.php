@@ -22,8 +22,8 @@ class Card extends Model
     {
         return $this->belongsTo(Color::class);
     }
-    public function picture()
+    public function image()
     {
-        return $this->belongsTo(Picture::class);
+        return $this->belongsTo(Image::class);
     }
 }

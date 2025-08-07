@@ -1,0 +1,89 @@
+@import url('fonts.css');
+
+.bg-dark {
+    background-image: url('../images/BG_dark.png');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-color: #f0f0f0;
+}
+
+.input-field {
+    background-color: white;
+    border: none;
+    border-radius: 9999px;
+    padding: 10px 20px;
+    width: 100%;
+    box-sizing: border-box;
+    outline: none;
+    color: #333;
+}
+
+.input-field-label {
+    color: white;
+    display: block;
+    font-size:small;
+    margin-left: 30px;
+}
+
+.form-info-text {
+    font-family: 'Object Sans';
+    font-size: 1.15rem;
+    color: white;
+    margin-bottom: 1rem;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.primary-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* width: auto; */
+    height: 50px;
+    background-color: #FBE122;
+    border: none;
+    cursor: pointer;
+    outline: none;
+    overflow: visible;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    padding: 0 25px;
+    border-radius: 25px;
+}
+
+.primary-button-content {
+    position: relative;
+    z-index: 2;
+    color: #332F21;
+    font-family: 'Object Sans', sans-serif;
+    font-size: 1rem;
+    white-space: nowrap;
+}
+
+.primary-button::before,
+.primary-button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 40px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 1;
+    pointer-events: none;
+    background-size: 100% 100%;
+}
+
+.primary-button::before {
+    left: 0;
+    background-image: url('../images/button_left_edge.png');
+    transform: translateX(-40%);
+}
+
+.primary-button::after {
+    right: 0;
+    background-image: url('../images/button_right_edge.png');
+    transform: translateX(40%);
+}
