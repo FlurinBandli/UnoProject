@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 
 export default function HouseRules() {
-    // const rules = fetch('/api/house-rules');
-    // console.log(rules);
     const [rules, setRules] = useState([]);
     async function fetchHouseRules() {
         const response = await fetch("/api/house-rules");
@@ -16,6 +14,10 @@ export default function HouseRules() {
 
     return (
         <div className="house-rules">
+            <div className="search-bar">
+                <input type="text" placeholder="Suchen...." className="search-input"></input>
+                <button><span className="material-symbols-outlined">search</span></button>
+            </div>
             <h1>House Rules</h1>
             <ul>
                 {rules.length > 0 ? (
