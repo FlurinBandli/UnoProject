@@ -26,7 +26,7 @@ export default function LoadingScreen({
     useEffect(() => {
         // Simuliere Lade-Status
         const interval = setInterval(() => {
-            // Player-Status von DB (TODO)
+            // TODO: DB connection
         }, 3000);
         return () => clearInterval(interval);
     }, []);
@@ -49,7 +49,7 @@ export default function LoadingScreen({
 
     return (
         <>
-            <Navbar title="Loadingscreen" isHost={currentPlayerId === hostId} />
+            <Navbar title="Loadingscreen" isHost={isHost} showBack={true} />
             
             <div className="relative w-screen h-screen text-white font-[Object Sans] overflow-hidden">
                 {/* Background */}
@@ -76,31 +76,43 @@ export default function LoadingScreen({
                     </div>
 
                     {/* Spielerstatus */}
-                    <div className="w-1/2 flex flex-col gap-4">
+                    <div className="w-1/2 pl-10 flex flex-col gap-4">
                         {readyPlayers.map((player, index) => (
-                            <div key={index} className="flex items-center gap-3">
-                                <img
-                                    src={player.avatar}
-                                    alt="Avatar"
-                                    className="w-[55px] h-[55px] rounded-full object-cover"
-                                />
-                                <span className="text-lg font-semibold truncate max-w-[150px]">{player.name}</span>
-                                {player.isReady ? (
+                            <div
+                                key={index}
+                                className="flex items-center justify-between rounded-[30px] px-6 py-3"
+                            >
+                                {/* Avatar + Name */}
+                                <div className="flex items-center gap-4">
                                     <img
-                                        src="/images/ready.png"
-                                        alt="Bereit"
-                                        className="w-5 h-5"
+                                        src={player.avatar}
+                                        alt="Avatar"
+                                        className="w-[64px] h-[64px] rounded-full object-cover border-[2px] border-white"
                                     />
-                                ) : (
-                                    <div className="flex items-center gap-1">
-                                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                    <span className="text-xl font-bold text-white truncate max-w-[220px] font-[Bricolage Grotesque Condensed]">
+                                        {player.name}
+                                    </span>
+                                </div>
+
+                                {/* Status */}
+                                <div className="flex items-center gap-2">
+                                    {player.isReady ? (
                                         <img
-                                            src="/images/not-ready.png"
-                                            alt="Not Ready"
-                                            className="w-5 h-5"
+                                            src="/images/ready.png"
+                                            alt="Bereit"
+                                            className="w-[24px] h-[24px]"
                                         />
-                                    </div>
-                                )}
+                                    ) : (
+                                        <>
+                                            <div className="w-[22px] h-[22px] border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            <img
+                                                src="/images/not-ready.png"
+                                                alt="Nicht bereit"
+                                                className="w-[22px] h-[22px]"
+                                            />
+                                        </>
+                                    )}
+                                </div>
                             </div>
                         ))}
                     </div>
@@ -111,7 +123,7 @@ export default function LoadingScreen({
                             <span className="text-white">
                                 {allReady
                                     ? isHost
-                                        ? "Alle Spieler bereit!"
+                                        ? ""
                                         : "Warte auf Host..."
                                     : isHost
                                     ? "Warte bis alle Spieler bereit sind..."

@@ -12,7 +12,6 @@ export default function Lobby({ lobby, auth }) {
         const interval = setInterval(() => {
             router.reload({ only: ['lobby'], preserveScroll: true });
         }, 3000);
-
         return () => clearInterval(interval);
     }, []);
 
@@ -75,51 +74,36 @@ export default function Lobby({ lobby, auth }) {
                 />
 
                 {/* Lobby Code */}
-                <div className="absolute top-[100px] w-full flex justify-center items-center gap-3 z-30">
-                    <span className="text-xl font-semibold font-[Bricolage Grotesque Condensed]">
-                        Code für Freunde: 
-                    </span>
-                    <span className="text-[#FBE122] text-xl font-bold tracking-widest">
-                        {lobby.code}
-                    </span>
-                    <img
-                        src="/images/copy.png"
-                        alt="Copy Code"
-                        onClick={copyCode}
-                        className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform"
-                    />
-                </div>
+                <div className="absolute top-[15%] w-full flex flex-col items-center z-30">
+                    <div className="flex items-center gap-2 font-[Bricolage Grotesque Condensed] text-[30px] font-bold">
+                        <span>Code für Freunde: </span>
+                        <span className="text-[#FBE122] ml-10 tracking-widest">{lobby.code}</span>
+                        <img
+                            src="/images/copy.png"
+                            alt="Copy"
+                            onClick={copyCode}
+                            className="w-[20px] h-[20px] cursor-pointer hover:scale-110 transition-transform"
+                        />
+                    </div>
 
-                {/* Steuerleiste für Host */}
-                <div className="absolute top-[160px] left-6 z-30 flex gap-3 items-center">
-                    {isHost && (
-                        <>
-                            {/* Testing */}
-                            <button
-                                onClick={toggleTestPlayer}
-                                className="px-2 py-1 bg-white text-black text-xs rounded"
-                            >
-                                {testPlayerAdded ? "Testspieler entfernen" : "Testspieler hinzufügen"}
-                            </button>
-                        </>
-                    )}
+                    {/* Top Line */}
+                    <div className="absolute top-[60px] left-[40px] right-[40px] h-[1px] bg-[#FBE122] opacity-20 z-20" />
                 </div>
 
                 {/* Spielerliste */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[20%] w-[350px] flex flex-col gap-4 z-30">
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col gap-6 items-start z-30">
                     {[0, 1, 2, 3].map((i) => {
                         const player = players[i];
                         return (
                             <div key={i} className="flex items-center gap-4">
-                                <div className="w-[55px] h-[55px] rounded-full overflow-hidden">
-                                    {/* Avatar */}
+                                <div className="w-[65px] h-[65px] rounded-full overflow-hidden bg-gray-300 border-2 border-white">
                                     <img
-                                        src="/images/avatar.png"
-                                        alt="Avatar"
+                                        src={player?.avatar || "/images/avatar.png"}
+                                        alt={player?.name || "Spieler"}
                                         className="w-full h-full object-cover"
                                     />
                                 </div>
-                                <span className=" text-lg font-semibold">
+                                <span className="text-[20px] font-bold text-white">
                                     {player ? player.name : "-"}
                                 </span>
                             </div>
@@ -127,21 +111,40 @@ export default function Lobby({ lobby, auth }) {
                     })}
                 </div>
 
-                {/* Hinweis : Weiter-Button */}
+                {/* Bottom Line */}
+                <di className="absolute top-[600px] left-[40px] right-[40px] h-[1px] bg-[#FBE122] opacity-20 z-20" />
+
+                {/* Hinweis / Weiter-Button */}
                 {isHost && (
                     players.length < 2 ? (
-                        <div className="absolute bottom-4 right-6 text-sm text-white opacity-90 z-30 flex items-center gap-2">
-                            <span>Du benötigst zwei Spieler</span>
-                            <div className="w-[16px]h-[16px] border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <div className="absolute bottom-6 right-6 text-[14px] text-white z-30 flex items-center gap-2">
+                            <span>Du benötigst mindestens zwei Spieler</span>
+                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         </div>
                     ) : (
                         <button
                             onClick={handleContinue}
-                            className="absolute bottom-6 right-6 px-6 py-3 rounded bg-[#FBE122] text-black text-xl font-bold z-30 hover:scale-105 transition-transform"
+                            className="absolute bottom-6 right-6 mr-7 z-30 hover:scale-105 transition-transform"
                         >
-                            Weiter
+                            <img
+                                src="/images/continue-button.png"
+                                alt="Weiter"
+                                className="w-[140px]"
+                            />
                         </button>
                     )
+                )}
+
+                {/* Testspieler-Button für Host */}
+                {isHost && (
+                    <div className="absolute top-[550px] right-6 z-30">
+                        <button
+                            onClick={toggleTestPlayer}
+                            className="px-3 py-1 bg-white text-black text-xs rounded"
+                        >
+                            {testPlayerAdded ? "Testspieler entfernen" : "Testspieler hinzufügen"}
+                        </button>
+                    </div>
                 )}
             </div>
         </>

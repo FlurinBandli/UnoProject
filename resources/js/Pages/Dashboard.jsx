@@ -1,7 +1,7 @@
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Head } from "@inertiajs/react";
 import GameTable from "../Game/GameTable";
-import JoinGameModal from "@/Components/JoinGameModal";
+import JoinGameModal from "@/Components/JoinLobbyModal";
 import { useState } from "react";
 
 export default function Dashboard(props) {

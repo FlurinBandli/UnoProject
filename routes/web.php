@@ -44,7 +44,6 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
     Route::get('/lobby/{lobby}', [LobbyController::class, 'show'])->name('lobby.show');
-    Route::post('/lobby/join', [LobbyController::class, 'joinByCode'])->name('lobby.join');
     Route::post('/lobby/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
     Route::delete('/lobby/{lobby}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
     Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
