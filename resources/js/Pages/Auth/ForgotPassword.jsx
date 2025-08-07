@@ -2,6 +2,7 @@ import GuestLayout from '@/Layouts/GuestLayout';
 import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
+import Navbar from '@/Components/Navbar';
 import { Head, useForm } from '@inertiajs/react';
 
 
@@ -23,6 +24,7 @@ export default function ForgotPassword({ status }) {
     return (
         <GuestLayout>
             <Head title="Forgot Password" />
+            <Navbar title="Passwort vergessen" showBack={true} variant="minimal" />
 
             <div className="form-info-text">
                 Gib deine Email adresse ein um einen Code zu erhalten.

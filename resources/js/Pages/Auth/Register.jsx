@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
+import Navbar from '@/Components/Navbar';
 import { Head, Link, useForm } from '@inertiajs/react';
 import Checkbox from '@/Components/Checkbox';
 
@@ -35,6 +36,7 @@ export default function Register() {
     return (
         <GuestLayout>
             <Head title="Register" />
+            <Navbar title="Registrieren" showBack={true} variant="minimal" />
 
             <form onSubmit={submit}>
                 <div>
