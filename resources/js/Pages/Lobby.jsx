@@ -63,7 +63,7 @@ export default function Lobby({ lobby, auth }) {
 
     return (
         <>
-            <Navbar title="Lobby" isHost={isHost} />
+            <Navbar title="Lobby" isHost={isHost} variant="default" />
             
             <div className="relative w-screen h-screen font-[Object Sans] text-white overflow-hidden">
                 {/* Background */}

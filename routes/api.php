@@ -6,6 +6,7 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\HouseRulesController;
 use App\Http\Controllers\GameTestController;
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\LobbyController;
 
 /*
 |--------------------------------------------------------------------------
