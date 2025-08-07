@@ -7,11 +7,13 @@ export default function ActionButton({
   src = '',
   alt = '',
   className = '',
+  style = {},
 }) {
   return (
     <button
       disabled={disabled || isLoading}
       onClick={onClick}
+      style={style}
       className={`${className} ${opacityLevel}`}
     >
       {src ? (

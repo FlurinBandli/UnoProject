@@ -34,7 +34,7 @@ class GameService
             'image_id' => $card->image_id,
             'color_id' => $card->color_id,
             'actions' => $card->action->pluck('action_name'),
-            'image_url' => $card->image ? asset('images/cards/' . $card->image->bild_value . '.png') : null,
+            'image_url' => $card->image ? asset('images/cards/' . $card->image->bild_value . '.svg') : null,
         ];
     }
 

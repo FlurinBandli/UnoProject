@@ -338,7 +338,7 @@ export default function GameBoard() {
   }
 
   return (
-    <div>
+    <div className="w-screen h-screen overflow-hidden relative">
       <img
         src="/images/backgrounds/BG_light.png"
         alt="Background"
