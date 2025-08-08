@@ -32,7 +32,7 @@ export default function OtherPlayers({
           <div className="relative w-full h-full">
             {cards.map((card, index) => {
               const total = cards.length;
-              const fanRange = isCurrentPlayer ? 60 : 0;
+              const fanRange = isCurrentPlayer ? 90 : 0;
               const flipped = position === 'top' || position === 'right';
               const step = total > 1 ? fanRange / (total - 1) : 0;
               const rotate = flipped
