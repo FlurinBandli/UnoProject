@@ -18,45 +18,22 @@ export default function Welcome(home, props) {
 
             {/* Main Content */}
             <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[40%] flex flex-col items-center gap-0 z-20'>
-            
-                {/* Logo */}
-                <div className='flex flex-col items-center mb-20'>
-                    <img
-                        src='/images/logo.png'
-                        alt='Logo'
-                        className='w-24.6% h-26%'
-                    />
-                </div>
+
+
 
                 {/* Buttons */}
                 <div className='flex gap-8'>
-                    <button onClick={() => setShowCreate(true)}>
+                    <button >
                         <img
                             src='/images/create-lobby.png'
-                            alt='Lobby erstellen'
+                            alt='Welcome'
                             className='w-[130px] h-39% hover:scale-105 transition-transform'
                         />
                     </button>
-                    <button onClick={() => setShowJoin(true)}>
-                        <img
-                            src='/images/join-lobby.png'
-                            alt='Lobby beitreten'
-                            className='w-[130px] h-39% hover:scale-105 transition-transform'
-                        />
-                    </button>
-                    <button onClick={() => window.location.href = "/info"}>
-                        <img
-                            src='/images/help-&-rules.png'
-                            alt='Hilfe & Spielregeln'
-                            className='w-[130px] h-39% hover:scale-105 transition-transform'
-                        />
-                    </button>
+
                 </div>
             </div>
 
-            {/* Modals */}
-            <JoinLobbyModal isOpen={showJoin} onClose={() => setShowJoin(false)} />
-            <CreateLobbyModal isOpen={showCreate} onClose={() => setShowCreate(false)} />
             </div>
         </>
     );

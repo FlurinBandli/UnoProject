@@ -40,6 +40,7 @@ Route::post('/image/update/{id}', [ImageController::class, 'updateImage']);
 Route::delete('/image/delete/{id}', [ImageController::class, 'deleteImage']);
 
 // House Rules Routes
+Route::ApiResource('/house-rules', HouseRulesController::class);
 Route::post('/house-rules/throw-in', [HouseRulesController::class, 'throwIn']);
 Route::post('/house-rules/draw-until-playable', [HouseRulesController::class, 'drawUntilPlayable']);
 Route::post('/house-rules/stack-plus-two', [HouseRulesController::class, 'stackPlusTwo']);
@@ -47,7 +48,7 @@ Route::post('/house-rules/stack-plus-four', [HouseRulesController::class, 'stack
 Route::post('/house-rules/stack-two-on-four-same-color', [HouseRulesController::class, 'stackTwoOnFourSameColor']);
 Route::post('/house-rules/{id}/toggle', [HouseRulesController::class, 'toggle']);
 
-Route::ApiResource('house-rules', HouseRulesController::class);
+
 
 // Action Routes
 Route::post('/action/skip', [ActionController::class, 'skip']);
