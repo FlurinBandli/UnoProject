@@ -16,7 +16,7 @@ export default function HouseRules() {
         <div className="house-rules">
             <div className="search-bar">
                 <input type="text" placeholder="Suchen...." className="search-input"></input>
-                <button><span className="material-symbols-outlined">search</span></button>
+                <button><img className="magnifier" src="./images/magnifier.svg" alt="Search" /></button>
             </div>
             <h1>House Rules</h1>
             <ul>

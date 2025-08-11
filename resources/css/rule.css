@@ -1,7 +1,10 @@
+/* @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap'); */
+@import url('custom.css');
+
 .rule-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(100px, 400px));
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(100px, 600px));
+    gap: 35px;
 }
 
 ul {
@@ -12,8 +15,9 @@ ul {
     display: flex;
     align-items: center;
     min-height: 100px;
-    font-weight: bold;
-    font-size: clamp(0.2em, 2.65vw, 1.2em);
+    font-family: 'IBM Plex Serif';
+    font-weight: 600;
+    font-size: clamp(0.2em, 2.65vw, 1.5em);
     color: #333;
     text-align: center;
 }
@@ -21,19 +25,20 @@ ul {
 .rule-description {
     display: flex;
     align-items: center;
-    font-family: sans-serif;
+    font-family: 'Object Sans';
+    font-weight: 400;
     margin: 0;
-    font-size: clamp(0.1em, 1.65vw, 0.7em);
+    font-size: clamp(0.1em, 1.65vw, 1em);
 }
 
 .card {
-    width: 50%;
-    aspect-ratio: 1 / 1.68;
+    width: 334px;
+    aspect-ratio: 1 / 1.55;
     display: flex;
     justify-content: center;
     background-color: #d9d9d9;
     border: 3px solid #ffffff;
-    border-radius: 8px;
+    border-radius: 29.5px;
     padding: 17px;
     margin: 30px 5px;
 }
@@ -57,15 +62,15 @@ ul {
     aspect-ratio: 9/1;
     border-radius: 10px;
     border: none;
-    padding-left: 10px;
-    font-size: clamp(0.1em, 1.5vw, 0.6em);
+    margin-left: 10px;
+    font-size: clamp(0.1em, 1.5vw, 0.9em);
     margin-right: 5px;
     color: #000;
 }
 
 .search-bar {
-    width: 25%;
-    max-width: 225px;
+    width: 384px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -80,18 +85,25 @@ ul {
     color: #000;
 }
 
+.magnifier {
+    width: 14.5px;
+    aspect-ratio: 1/1;
+}
+
 button {
     background-color: #fbe122;
     border: none;
-    border-radius: 15%;
+    border-radius: 5px;
     padding: 3px;
     cursor: pointer;
-    height: 20px;
-    width: 20px;
-    margin-right: 5px;
+    height: 30px;
+    aspect-ratio: 1/1;
+    margin-right: 10px;
 }
 
 h1 {
-    font-family: Bricolage Grotesque Condensed;
+    width: 340px;
+    font-family: 'Bricolage Grotesque';
+    font-weight: 600;
     font-size: clamp(0.2em, 6vw, 2.5em);
 }
