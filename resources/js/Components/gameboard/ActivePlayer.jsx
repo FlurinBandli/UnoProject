@@ -13,11 +13,21 @@ export default function ActivePlayer({
           .toSorted((a, b) => a.id - b.id)
           .map((card, index) => {
             const total = cards.length;
+            const maxVisible = 7;
+            const visibleCount = Math.min(total, maxVisible);
+            const openSpacing = -60;
+            const closedSpacing = -105;
             const fanRange = isCurrentPlayer ? 90 : 0;
-            const step = total > 1 ? fanRange / (total - 1) : 0;
-            const rotate = -fanRange / 2 + step * index;
+            const step = visibleCount > 1 ? fanRange / (visibleCount - 1) : 0;
+            const isStacked = total > maxVisible && index >= maxVisible;
+            const rotate =
+              isStacked && isCurrentPlayer
+                ? 45
+                : isStacked && !isCurrentPlayer
+                ? 0
+                : -fanRange / 2 + step * index;
 
-            const centerIndex = (total - 1) / 2;
+            const centerIndex = (visibleCount - 1) / 2;
             const distanceFromCenter = index - centerIndex;
             const maxLift = 30;
             const translateY = isCurrentPlayer
@@ -28,11 +38,13 @@ export default function ActivePlayer({
 
             const scale = isCurrentPlayer ? 1.25 : 1;
 
+            const marginLeft = isStacked ? closedSpacing : openSpacing;
             return (
               <ActionButton
                 key={`${card}-${index}`}
-                className={`relative w-[125px] h-[195px] -ml-[60px] hover:scale-[115%] hover:-translate-y-5 transition-transform duration-200`}
+                className={`relative w-[125px] h-[195px] hover:scale-[115%] hover:-translate-y-5 transition-transform duration-200`}
                 style={{
+                  marginLeft: `${marginLeft}px`,
                   transform: `rotate(${rotate}deg) scale(${scale}) translateY(${translateY}px)`,
                   zIndex: index,
                 }}
