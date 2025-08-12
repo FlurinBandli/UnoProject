@@ -173,11 +173,11 @@ class GameService
     public function drawStartingHand(): void
     {
         // TODO change back to 7 after testing for both
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 10 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 10)->all();
         }
     }
 

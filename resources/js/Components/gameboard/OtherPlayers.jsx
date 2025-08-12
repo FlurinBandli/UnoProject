@@ -76,9 +76,9 @@ export default function OtherPlayers({
 
               const base = isStacked
                 ? position === 'top' || position === 'right'
-                  ? (index - maxVisible) * closedSpacing
+                  ? (index - maxVisible + 1) * closedSpacing
                   : (visibleCount - 1) * openSpacing +
-                    (index - maxVisible) * closedSpacing
+                    (index - maxVisible + 1) * closedSpacing
                 : index * openSpacing;
 
               return (
@@ -94,7 +94,7 @@ export default function OtherPlayers({
                         ? cards.length - index
                         : isStacked &&
                           (position === 'top' || position === 'right')
-                        ? visibleCount - index
+                        ? visibleCount - index - 1
                         : index,
                     transform: `rotate(${
                       positionRotation + rotate

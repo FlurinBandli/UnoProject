@@ -1,3 +1,4 @@
+import { useState, useRef } from 'react';
 import ActionButton from './ActionButton';
 export default function ActivePlayer({
   name,
@@ -5,6 +6,40 @@ export default function ActivePlayer({
   playCard,
   isCurrentPlayer,
 }) {
+  const [windowStart, setWindowStart] = useState(0);
+  const hoverTimer = useRef(null);
+  const maxVisible = 7;
+  const total = cards.length;
+  const visibleCount = Math.min(total, maxVisible);
+  const windowEnd = windowStart + visibleCount - 1;
+  const openSpacing = 60;
+  const closedSpacing = 105;
+  const fanRange = isCurrentPlayer ? 90 : 0;
+  const step = visibleCount > 1 ? fanRange / (visibleCount - 1) : 0;
+
+  const handleMouseEnter = (index) => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+
+    if (total > maxVisible) {
+      if (index >= windowEnd) {
+        hoverTimer.current = setTimeout(() => {
+          setWindowStart(Math.max(0, total - maxVisible + 1));
+        }, 1000);
+      } else if (index < windowStart) {
+        hoverTimer.current = setTimeout(() => {
+          setWindowStart(0);
+        }, 1000);
+      }
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimer.current) {
+      clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  };
+
   return (
     <div className="relative w-[30%] h-[25%] min-w-[300px] min-h-[200px] ">
       {/* Karten */}
@@ -12,42 +47,45 @@ export default function ActivePlayer({
         {cards
           .toSorted((a, b) => a.id - b.id)
           .map((card, index) => {
-            const total = cards.length;
-            const maxVisible = 7;
-            const visibleCount = Math.min(total, maxVisible);
-            const openSpacing = -60;
-            const closedSpacing = -105;
-            const fanRange = isCurrentPlayer ? 90 : 0;
-            const step = visibleCount > 1 ? fanRange / (visibleCount - 1) : 0;
-            const isStacked = total > maxVisible && index >= maxVisible;
-            const rotate =
-              isStacked && isCurrentPlayer
-                ? 45
-                : isStacked && !isCurrentPlayer
-                ? 0
-                : -fanRange / 2 + step * index;
+            const inWindow = index >= windowStart && index <= windowEnd;
+            const localIndex = Math.min(
+              Math.max(index - windowStart, 0),
+              visibleCount - 1
+            );
+            const angleBias = windowStart > 0 ? fanRange / 6 : 0;
 
-            const centerIndex = (visibleCount - 1) / 2;
-            const distanceFromCenter = index - centerIndex;
+            const rotate = inWindow
+              ? -fanRange / 2 + step * localIndex + angleBias
+              : isCurrentPlayer
+              ? index < windowStart
+                ? -fanRange / 2
+                : fanRange / 2
+              : 0;
+            const baseCenter = (visibleCount - 1) / 2;
+            const centerBias = windowStart > 0 ? -1 : 0;
+            const centerIndex = baseCenter + centerBias;
+            const distanceFromCenter = localIndex - centerIndex;
             const maxLift = 30;
             const translateY = isCurrentPlayer
-              ? index > centerIndex
+              ? localIndex > centerIndex
                 ? -maxLift + distanceFromCenter * 15
                 : -maxLift - distanceFromCenter * 15
               : 0;
 
             const scale = isCurrentPlayer ? 1.25 : 1;
 
-            const marginLeft = isStacked ? closedSpacing : openSpacing;
+            const marginLeft = inWindow ? openSpacing : closedSpacing;
             return (
               <ActionButton
                 key={`${card}-${index}`}
                 className={`relative w-[125px] h-[195px] hover:scale-[115%] hover:-translate-y-5 transition-transform duration-200`}
                 style={{
-                  marginLeft: `${marginLeft}px`,
+                  marginLeft: `${-marginLeft}px`,
                   transform: `rotate(${rotate}deg) scale(${scale}) translateY(${translateY}px)`,
                   zIndex: index,
                 }}
+                onMouseEnter={() => handleMouseEnter(index)}
+                onMouseLeave={handleMouseLeave}
                 onClick={() => playCard(card.id)}
               >
                 <img

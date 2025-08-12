@@ -6,7 +6,6 @@ import Navbar from './Navbar';
 import PlayerBadge from './PlayerBadge';
 import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
-import { set } from 'lodash';
 
 export default function GameBoard() {
   const [errorMessage, setErrorMessage] = useState('');
