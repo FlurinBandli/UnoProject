@@ -13,7 +13,7 @@
         @viteReactRefresh
         @vite(['resources/js/house-rules.jsx'])
     </head>
-    <body class="font-sans antialiased">
+    <body class="font-sans_antialiased">
         <div id="houseRules"></div>
     </body>
 </html>

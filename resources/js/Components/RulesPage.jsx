@@ -16,12 +16,12 @@ export default function HouseRules() {
         <div className="house-rules">
             <div className="search-bar">
                 <input type="text" placeholder="Suchen...." className="search-input"></input>
-                <button><img className="magnifier" src="./images/magnifier.svg" alt="Search" /></button>
+                <button className="search-button"><img className="magnifier" src="./images/magnifier.svg" alt="Search" /></button>
             </div>
-            <h1>House Rules</h1>
+            <h1 className="house-rules-title">House Rules</h1>
             <ul>
                 {rules.length > 0 ? (
-                    rules.map((rule) => <div className="rule-grid"><div className="card"><p className="rule-name" key={rule.id}>{rule.name_de}</p></div><p className="rule-description" key={rule.id}>{rule.description_de}</p></div>)
+                    rules.map((rule) => <div className="rule-grid" key={rule.id}><div className="card"><p className="rule-name">{rule.name_de}</p></div><p className="rule-description" key={rule.id}>{rule.description_de}</p></div>)
                 ) : (
                     <li>No house rules found.</li>
                 )}

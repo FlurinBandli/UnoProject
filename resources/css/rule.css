@@ -7,10 +7,6 @@
     gap: 35px;
 }
 
-ul {
-    padding: 0 40px;
-}
-
 .rule-name {
     display: flex;
     align-items: center;
@@ -28,6 +24,7 @@ ul {
     font-family: 'Object Sans';
     font-weight: 400;
     margin: 0;
+    color: #F4F9FF;
     font-size: clamp(0.1em, 1.65vw, 1em);
 }
 
@@ -52,8 +49,7 @@ ul {
     padding-top: 10px;
 }
 
-* {
-    color: #F4F9FF;
+.font-sans_antialiased {
     margin: 0;
 }
 
@@ -90,7 +86,7 @@ ul {
     aspect-ratio: 1/1;
 }
 
-button {
+.search-button {
     background-color: #fbe122;
     border: none;
     border-radius: 5px;
@@ -101,9 +97,10 @@ button {
     margin-right: 10px;
 }
 
-h1 {
+.house-rules-title {
     width: 340px;
     font-family: 'Bricolage Grotesque';
     font-weight: 600;
     font-size: clamp(0.2em, 6vw, 2.5em);
+    color: #F4F9FF;
 }
