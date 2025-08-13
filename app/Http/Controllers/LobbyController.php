@@ -2,15 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Lobby;
+use App\Events\UserJoinedLobby;
+use App\Events\UserKickedFromLobby;
+use App\Events\UserLeftLobby;
+use App\Models\Game;
+use App\Models\User;
+use Exception;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Lobby;
 
 class LobbyController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
     /**
      * Zeigt eine Liste aller verfügbaren Lobbys an.
      * (Kann später für eine Lobby-Übersichtsseite verwendet werden)
@@ -19,68 +30,93 @@ class LobbyController extends Controller
      */
     public function index(): Response
     {
-        // Logik, um Lobby aus der Datenbank abzurufen
-        $lobbies = Lobby::with('players')->get();
-        return Inertia::render('Lobby', [
-            'lobbies' => $lobbies
+        // Alle Lobbys mit Host & Users für Anzeige auflisten
+        $lobbies = Game::with(['host:id,name', 'users:id'])
+            ->get()
+            ->map(function (Game $lobby) {
+                return [
+                    'id'              => $lobby->id,
+                    'game_code'       => $lobby->game_code,
+                    'name'            => $lobby->name,
+                    'max_players'     => $lobby->max_players,
+                    'game_host'       => optional($lobby->host)->name,
+                    'current_players' => $lobby->users->count(),
+                ];
+            });
+
+        // Passe den Component-Namen an dein Frontend an (z. B. 'Lobby/Index')
+        return Inertia::render('Lobby/Index', [
+            'lobbies' => $lobbies,
+            'auth'    => ['user' => Auth::user()],
         ]);
     }
 
-    /**
-     * Zeigt das Formular zum Erstellen einer neuen Lobby an.
-     *
-     * @return \Illuminate\View\View
-     */
     public function create()
     {
         return view('lobby.create');
     }
 
-    /**
+   /**
      * Speichert eine neu erstellte Lobby in der Datenbank.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        // Validierung der eingegebenen Daten (z.B. Name der Lobby)
         $request->validate([
-            'name' => 'required|string|max:255',
-            // Weitere Validierungsregeln hinzufügen, falls erforderlich
+            'lobbyName'  => ['required', 'string', 'max:255'],
+            'maxPlayers' => ['required', 'integer', 'min:2', 'max:16'],
         ]);
 
-        // Erstellen einer neuen Lobby-Instanz
-        $lobby = Lobby::create([
-            'name' => $request->input('name'),
-            'code' => strtoupper(Str::random(6)), // generiere zufälligen Code
-            'host_id' => Auth::id(),
+        // Erstelle Lobby Code
+        do {
+            $code = random_int(100000, 999999); // 6-stellig, nur Ziffern
+        } while (Game::where('game_code', $code)->exists());
+
+        $hostId = Auth::id();
+
+        try{
+             $game = Game::create([
+            'game_code'   => $code,
+            'host_id'     => $hostId,
+            'name'        => $request->lobbyName,
+            'max_players' => $request->maxPlayers,
         ]);
+        }catch(Exception $e) {
+            echo 'Message: ' .$e->getMessage();
+        }
 
-        // Initialisiere die Spielerliste (der Ersteller ist der erste Spieler)
-        $lobby->players()->attach(Auth::id());
 
-        // Weiterleitung des Benutzers zur Lobby-Seite oder einer Übersichtsseite
-        return redirect()->route('lobby.show', $lobby->id)->with('success', 'Lobby erfolgreich erstellt!');
+
+
+        // Host als ersten Spieler hinzufügen
+        $game->users()->attach($hostId);
+        $game->load('users');
+
+        // Route nutzt game_code als Parameter
+        return redirect()->route('lobby.show', $game->game_code);
     }
-
     /**
      * Zeigt die Details einer bestimmten Lobby an.
      *
      * @param  \App\Models\Lobby  $lobby
      * @return \Illuminate\View\View
      */
-    public function show(Lobby $lobby): Response
+    public function show(Game $game): Response
     {
-        // Laden der Spieler, die dieser Lobby beigetreten sind
-        $lobby->load('players:id,name');
+          $game->load([
+            'users:id,name',
+            'host:id,name',
+        ]);
+
+
 
         return Inertia::render('Lobby', [
-            'lobby' => $lobby,
+            'game' => $game,
             'auth' => ['user' => Auth::user()],
         ]);
     }
-
     /**
      * Zeigt das Formular zum Bearbeiten einer vorhandenen Lobby an.
      * (Wahrscheinlich nicht direkt für das Spiel erforderlich, könnte aber für Admin-Funktionen nützlich sein)
@@ -88,12 +124,11 @@ class LobbyController extends Controller
      * @param  \App\Models\Lobby  $lobby
      * @return \Illuminate\View\View
      */
-    public function edit(Lobby $lobby)
+    public function edit(Game $game)
     {
-        return view('lobby.edit', compact('lobby'));
+        return view('lobby.edit', compact('game'));
     }
-
-    /**
+     /**
      * Aktualisiert eine vorhandene Lobby in der Datenbank.
      * (Wahrscheinlich nicht direkt für das Spiel erforderlich, könnte aber für Admin-Funktionen nützlich sein)
      *
@@ -101,18 +136,18 @@ class LobbyController extends Controller
      * @param  \App\Models\Lobby  $lobby
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function update(Request $request, Lobby $lobby)
+    public function update(Request $request, Game $game): RedirectResponse
     {
-        // Validierung der eingegebenen Daten
         $request->validate([
-            'name' => 'required|string|max:255',
-            // Weitere Validierungsregeln hinzufügen, falls erforderlich
+            'name' => ['required', 'string', 'max:255'],
         ]);
 
-        $lobby->name = $request->input('name');
-        $lobby->save();
+        $game->update([
+            'name' => $request->input('name'),
+        ]);
 
-        return redirect()->route('lobby.show', $lobby->id)->with('success', 'Lobby erfolgreich aktualisiert!');
+        return redirect()->route('lobby.show', $game->game_code)
+            ->with('success', 'Lobby erfolgreich aktualisiert!');
     }
 
     /**
@@ -125,68 +160,88 @@ class LobbyController extends Controller
     public function join(Request $request)
     {
         $request->validate([
-            'code' => 'required|string|size:6',
+            'game_code' => ['required', 'string', 'size:6', 'exists:games,game_code'],
+        ], [
+            'game_code.required' => 'The game code is required.'
         ]);
 
-        $lobby = Lobby::where('code', $request->input('code'))->first();
+        /** @var Game $game */
+        $game = Game::where('game_code', Str::upper($request->input('game_code')))
+            ->with('users:id')
+            ->firstOrFail();
 
-        if (!$lobby) {
-            return response()->json(['error' => 'Lobby nicht gefunden.'], 404);
+        $user = Auth::user();
+
+        // Schon drin?
+        if ($game->users->contains($user->id)) {
+            return $request->expectsJson()
+                ? response()->json([
+                    'message'  => 'Du bist bereits in der Lobby.',
+                    'redirect' => route('lobby.show', $game->game_code),
+                ], 200)
+                : redirect()->route('lobby.show', $game->game_code);
         }
 
-        if ($lobby->players()->where('user_id', Auth::id())->exists()) {
-            return response()->json([
-                'message' => 'Du bist bereits in der Lobby.',
-                'redirect' => route('lobby.show', $lobby->id)
-            ], 200);
+        // Voll?
+        if ($game->users->count() >= $game->max_players) {
+            return $request->expectsJson()
+                ? response()->json(['error' => 'Sorry, this lobby is full!'], 409)
+                : back()->with('error', 'Sorry, this lobby is full!');
         }
 
-        $lobby->players()->attach(Auth::id());
+        $game->users()->attach($user->id);
+        event(new UserJoinedLobby($game, $user));
 
-        return response()->json([
-            'message' => 'Beigetreten.',
-            'redirect' => route('lobby.show', $lobby-id)
-        ], 200);
+        return $request->expectsJson()
+            ? response()->json([
+                'message'  => 'Beigetreten.',
+                'redirect' => route('lobby.show', $game->game_code),
+            ], 200)
+            : redirect()->route('lobby.show', $game->game_code);
     }
 
-    /**
+   /**
      * Lässt einen Benutzer eine Lobby verlassen.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Lobby  $lobby
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function leave(Request $request, Lobby $lobby)
+    public function leave(Request $request, Game $game): RedirectResponse
     {
-        // Entfernen des aktuell angemeldeten Benutzers aus der Lobby
-        $lobby->players()->detach(Auth::id());
+        $user = Auth::user();
 
-        // Optional: Broadcasten eines Ereignisses, um andere Spieler in der Lobby zu benachrichtigen
-        // broadcast(new UserLeftLobby($lobby, Auth::user()));
-
-        // Wenn der Benutzer der Ersteller war und die Lobby leer ist, kann die Lobby gelöscht werden
-        if ($lobby->host_id === Auth::id() && $lobby->players()->count() === 0) {
-            $lobby->delete();
-            return redirect()->route('lobby.index')->with('info', 'Lobby verlassen und gelöscht, da sie leer war.');
+        if (!$game->users->contains($user->id)) {
+            return redirect()->route('home')->with('error', 'You are not in this lobby.');
         }
 
-        return redirect('/')->with('success', 'Lobby erfolgreich verlassen.');
+        $game->users()->detach($user->id);
+
+        // Wenn Host verlässt: Lobby schließen
+        if ($user->id === $game->host_id) {
+            $game->delete();
+            return redirect('/')->with('success', 'Lobby closed.');
+        }
+
+        $game->load('users', 'host');
+        event(new UserLeftLobby($game, $user));
+
+        return redirect('/')->with('success', 'Lobby closed.');
     }
 
-    /**
+   /**
      * Löscht eine vorhandene Lobby. (Kann für den Ersteller oder Admin-Funktionen implementiert werden)
      *
      * @param  \App\Models\Lobby  $lobby
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function destroy(Lobby $lobby)
+    public function destroy(Game $game): RedirectResponse
     {
-        // Überprüfen, ob der aktuell angemeldete Benutzer der Ersteller der Lobby ist
-        if ($lobby->creator_id !== Auth::id()) {
+        if ($game->host_id !== Auth::id()) {
             return redirect()->route('lobby.index')->with('error', 'Du bist nicht berechtigt, diese Lobby zu löschen.');
         }
 
-        $lobby->delete();
+        $game->delete();
 
         return redirect()->route('lobby.index')->with('success', 'Lobby erfolgreich gelöscht.');
     }
@@ -196,19 +251,25 @@ class LobbyController extends Controller
      *
      * @param \Illuminate\Http\Request $request
      */
-
-    public function start(Request $request)
+    public function kick(Request $request, Game $game, User $userToKick): RedirectResponse
     {
-        $lobbyId = $request->input('lobby_id');
+        $host = Auth::user();
 
-        // Spiel starten (Spiel erzeugen, Karten verteilen, etc)
-        $lobby = Lobby::findOrFail($lobbyId);
+        if ($host->id !== $game->host_id) {
+            return back()->with('error', 'You are not authorized to kick players from this lobby.');
+        }
 
-        // TODO: Logik zum Starten des Spiels...
+        if ($host->id === $userToKick->id) {
+            return back()->with('error', 'You cannot kick yourself from the lobby.');
+        }
 
-        return redirect()->route('game.show', ['lobby' => $lobbyId]);
+        if (!$game->users->contains($userToKick->id)) {
+            return back()->with('error', 'The selected user is not in this lobby.');
+        }
+
+        $game->users()->detach($userToKick->id);
+        event(new UserKickedFromLobby($game, $userToKick));
+
+        return back()->with('success', $userToKick->name . ' has been kicked from the lobby.');
     }
-
-    // Weitere Methoden für die Lobby-Logik können hier hinzugefügt werden,
-    // z.B. zum Starten des Spiels, Verwalten der Spieler in der Lobby, etc.
 }

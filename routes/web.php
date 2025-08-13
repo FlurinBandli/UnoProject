@@ -46,11 +46,18 @@ Route::middleware('auth')->group(function () {
 //Lobby routes
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
-    Route::get('/lobby/{lobby}', [LobbyController::class, 'show'])->name('lobby.show');
+    Route::get('/lobby/{game:game_code}', [LobbyController::class, 'show'])->name('lobby.show');
     Route::post('/lobby/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
     Route::delete('/lobby/{lobby}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
     Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
     //Route::post('/lobby', [LobbyController::class, 'start'])->name('lobby.index');
+
+    Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
+    Route::post('/lobby/{game:game_code}/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
+    Route::post('/lobby/{game:game_code}/kick/{user}', [LobbyController::class, 'kick'])->name('lobby.kick');
+    Route::delete('/lobby/{game:game_code}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
+
+    Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
 
 });
 Route::view('/action-simulator', 'action_simulator');
@@ -69,6 +76,7 @@ Route::post('/loadingscreen', function (Request $request) {
         'rules'   => $request->input('rules', []),
         'isHost'  => $request->boolean('isHost'),
         'hostId'  => $request->input('hostId'),
+        'gameCode' => $request->input('gameCode'),
     ]);
 })->name('loadingscreen');
 

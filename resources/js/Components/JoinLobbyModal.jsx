@@ -91,7 +91,9 @@ export default function JoinGameModal({ isOpen, onClose }) {
     const handleJoin = async () => {
         const gameCode = code.join("");
         try {
-            const res = await axios.post("/lobby/join", { code: gameCode });
+            const res = await axios.post('/lobby/join', { game_code: String(gameCode).toUpperCase() }, {
+            headers: { Accept: 'application/json' }
+            });
             if (res.status === 200 && res.data.redirect) {
                 router.visit(res.data.redirect);
             }
