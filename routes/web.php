@@ -5,6 +5,7 @@ use App\Http\Controllers\LobbyController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,19 +50,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
     Route::delete('/lobby/{lobby}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
     Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
-});
-Route::get('/lobby/create', [LobbyController::class,'create'])->name('lobby.create');
+    //Route::post('/lobby', [LobbyController::class, 'start'])->name('lobby.index');
 
+});
 Route::view('/action-simulator', 'action_simulator');
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');
 
-Route::get('/home', function () {
-    return Inertia::render('Home', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
+Route::post('/loadingscreen', function (Request $request) {
+    return Inertia::render('LoadingScreen', [
+        'canLogin'       => Route::has('login'),
+        'canRegister'    => Route::has('register'),
         'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
+        'phpVersion'     => PHP_VERSION,
+
+        // Daten aus dem POST-Body:
+        'players' => $request->input('players', []),
+        'rules'   => $request->input('rules', []),
+        'isHost'  => $request->boolean('isHost'),
+        'hostId'  => $request->input('hostId'),
     ]);
 })->name('loadingscreen');
 
@@ -106,7 +113,7 @@ Route::get('/lobbys', [LobbyController::class, 'index'])
 
 
 //Gameboard routes
-Route::view('/gameboard', 'gameboard');
+//Route::view('/gameboard', 'gameboard');
 
 
 

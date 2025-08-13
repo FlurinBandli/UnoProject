@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Card;
-use App\Http\Controllers\ActionController;
+// use App\Http\Controllers\ActionController;
 use App\Models\HouseRule;
 use Illuminate\Http\Request;
 use Illuminate\Http\jsonResponse;
@@ -11,12 +11,12 @@ use Illuminate\Http\jsonResponse;
 class HouseRulesController extends Controller
 {
 
-    private $actionController;
+    // private $actionController;
 
-    public function __construct(ActionController $actionController)
-    {
-        $this->actionController = $actionController;
-    }
+    // public function __construct(ActionController $actionController)
+    // {
+    //     $this->actionController = $actionController;
+    // }
 
     // Helferfunktion zum Überprüfen, ob eine Hausregel aktiviert ist
     public function isRuleEnabled(string $identifier): bool

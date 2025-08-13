@@ -21,16 +21,14 @@ export default function Lobby({ lobby, auth }) {
         });
     };
 
-    const handleContinue = () => {
-        router.visit(route('loadingscreen', {
-            data: {
-                players,
-                rules: [],
-                isHost: isHost,
-                hostId: auth.user?.id,
-            }
-        }));
-    };
+   const handleContinue = () => {
+    router.post(route('loadingscreen'), {
+        players,
+        rules: [],
+        isHost,
+        hostId: auth.user?.id,
+    });
+};
 
     const handleRules = () => {
         router.visit("/rules")
@@ -64,7 +62,7 @@ export default function Lobby({ lobby, auth }) {
     return (
         <>
             <Navbar title="Lobby" isHost={isHost} variant="default" />
-            
+
             <div className="relative w-screen h-screen font-[Object Sans] text-white overflow-hidden">
                 {/* Background */}
                 <img
@@ -112,7 +110,7 @@ export default function Lobby({ lobby, auth }) {
                 </div>
 
                 {/* Bottom Line */}
-                <di className="absolute top-[600px] left-[40px] right-[40px] h-[1px] bg-[#FBE122] opacity-20 z-20" />
+                <div className="absolute top-[600px] left-[40px] right-[40px] h-[1px] bg-[#FBE122] opacity-20 z-20" />
 
                 {/* Hinweis / Weiter-Button */}
                 {isHost && (

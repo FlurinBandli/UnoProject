@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import Navbar from "@/Components/Navbar";
+import { router } from "@inertiajs/react";
 
 export default function LoadingScreen({
     players,
@@ -35,7 +36,7 @@ export default function LoadingScreen({
     const handleStart = () => {
         if (allReady && isHost) {
             // Weiter zu Spiel
-            window.location.href = "/game";
+             router.visit(route('gameboard'))
         }
     };
 
@@ -50,7 +51,7 @@ export default function LoadingScreen({
     return (
         <>
             <Navbar title="Loadingscreen" isHost={isHost} showBack={true} />
-            
+
             <div className="relative w-screen h-screen text-white font-[Object Sans] overflow-hidden">
                 {/* Background */}
                 <img
