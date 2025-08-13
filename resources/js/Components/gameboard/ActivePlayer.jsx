@@ -7,23 +7,26 @@ export default function ActivePlayer({
   isCurrentPlayer,
 }) {
   const [windowStart, setWindowStart] = useState(0);
+  const [hovered, setHovered] = useState(null);
   const hoverTimer = useRef(null);
-  const maxVisible = 7;
+
+  const maxVisible = 10;
+
   const total = cards.length;
-  const visibleCount = Math.min(total, maxVisible);
+  const visibleCount = Math.ceil(total / 2);
   const windowEnd = windowStart + visibleCount - 1;
-  const openSpacing = 60;
-  const closedSpacing = 105;
-  const fanRange = isCurrentPlayer ? 90 : 0;
+  const openSpacing = 90;
+  const closedSpacing = 115;
+  const fanRange = isCurrentPlayer ? 45 : 0;
   const step = visibleCount > 1 ? fanRange / (visibleCount - 1) : 0;
 
   const handleMouseEnter = (index) => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
 
     if (total > maxVisible) {
-      if (index >= windowEnd) {
+      if (index > windowEnd) {
         hoverTimer.current = setTimeout(() => {
-          setWindowStart(Math.max(0, total - maxVisible + 1));
+          setWindowStart(Math.max(0, total - visibleCount));
         }, 1000);
       } else if (index < windowStart) {
         hoverTimer.current = setTimeout(() => {
@@ -47,7 +50,8 @@ export default function ActivePlayer({
         {cards
           .toSorted((a, b) => a.id - b.id)
           .map((card, index) => {
-            const inWindow = index >= windowStart && index <= windowEnd;
+            const inWindow = index >= windowStart && index - 1 <= windowEnd;
+            const isHoveredOpen = inWindow && hovered === index;
             const localIndex = Math.min(
               Math.max(index - windowStart, 0),
               visibleCount - 1
@@ -61,6 +65,7 @@ export default function ActivePlayer({
                 ? -fanRange / 2
                 : fanRange / 2
               : 0;
+            const extraLift = isHoveredOpen ? -20 : 0;
             const baseCenter = (visibleCount - 1) / 2;
             const centerBias = windowStart > 0 ? -1 : 0;
             const centerIndex = baseCenter + centerBias;
@@ -77,15 +82,23 @@ export default function ActivePlayer({
             const marginLeft = inWindow ? openSpacing : closedSpacing;
             return (
               <ActionButton
-                key={`${card}-${index}`}
-                className={`relative w-[125px] h-[195px] hover:scale-[115%] hover:-translate-y-5 transition-transform duration-200`}
+                key={`${card.id}-${index}`}
+                className={`relative w-[125px] h-[195px]`}
                 style={{
                   marginLeft: `${-marginLeft}px`,
-                  transform: `rotate(${rotate}deg) scale(${scale}) translateY(${translateY}px)`,
+                  transform: `rotate(${rotate}deg) scale(${scale}) translateY(${
+                    translateY + extraLift
+                  }px)`,
                   zIndex: index,
                 }}
-                onMouseEnter={() => handleMouseEnter(index)}
-                onMouseLeave={handleMouseLeave}
+                onMouseEnter={() => {
+                  setHovered(index);
+                  handleMouseEnter(index);
+                }}
+                onMouseLeave={() => {
+                  setHovered(null);
+                  handleMouseLeave();
+                }}
                 onClick={() => playCard(card.id)}
               >
                 <img
