@@ -30,6 +30,10 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/gameboard', function () {
+    return Inertia::render('Gameboard');
+})->name('gameboard');
+
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -44,8 +48,6 @@ Route::middleware('auth')->group(function () {
 Route::view('/action-simulator', 'action_simulator');
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');
-
-Route::view('/gameboard', 'gameboard');
 
 Route::get('/home', function () {
     return Inertia::render('Home', [
@@ -86,5 +88,4 @@ Route::get('/lobbys', [LobbyController::class, 'index'])
     ->middleware(['auth'])
     ->name('lobby.index');
 
-require __DIR__ . '/auth.php';
 require __DIR__ . '/auth.php';

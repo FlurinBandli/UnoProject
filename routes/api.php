@@ -3,9 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GameController;
-use App\Http\Controllers\ActionController;
 use App\Http\Controllers\HouseRulesController;
-use App\Http\Controllers\GameTestController;
 use App\Http\Controllers\ImageController;
 
 /*
@@ -45,4 +43,4 @@ Route::post('/house-rules/stack-plus-four', [HouseRulesController::class, 'stack
 Route::post('/house-rules/stack-two-on-four-same-color', [HouseRulesController::class, 'stackTwoOnFourSameColor']);
 Route::post('/house-rules/{id}/toggle', [HouseRulesController::class, 'toggle']);
 
-Route::ApiResource('house-rules', HouseRulesController::class);
+Route::apiResource('house-rules', HouseRulesController::class);
