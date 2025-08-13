@@ -6,27 +6,27 @@ export default function Arrows({ direction }) {
       {isClockwise ? (
         <>
           <img
-            src="/images/icons/arrow_top.svg"
+            src="/images/icons/direction_arrow.svg"
             alt="Arrow Top"
-            className="absolute bottom-[-80px] right-[2%] w-[281px] h-[184px] object-cover scale-y-[-1]"
+            className="absolute top-[-50%] left-[10%] w-full h-full rotate-[40deg] object-cover scale-[0.6]"
           />
           <img
-            src="/images/icons/arrow_bottom.svg"
+            src="/images/icons/direction_arrow.svg"
             alt="Arrow Bottom"
-            className="absolute top-[-40px] left-[10%] w-[281px] h-[184px] object-cover scale-y-[-1]"
+            className="absolute bottom-[-50%] right-[2%] w-full h-full rotate-[-140deg] object-cover scale-[0.6]"
           />
         </>
       ) : (
         <>
           <img
-            src="/images/icons/arrow_top.svg"
+            src="/images/icons/direction_arrow.svg"
             alt="Arrow Top"
-            className="absolute top-[-40px] left-[10%] w-[281px] h-[184px] object-cover "
+            className="absolute top-[-50%] right-[2%]  w-full h-full rotate-[-50deg] object-cover scale-[0.6] scale-x-[-0.6]"
           />
           <img
-            src="/images/icons/arrow_bottom.svg"
+            src="/images/icons/direction_arrow.svg"
             alt="Arrow Bottom"
-            className="absolute bottom-[-80px] right-[2%] w-[281px] h-[184px] object-cover "
+            className="absolute bottom-[-50%] left-[10%]  w-full h-full rotate-[130deg] object-cover scale-[0.6] scale-x-[-0.6]"
           />
         </>
       )}

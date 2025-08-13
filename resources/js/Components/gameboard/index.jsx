@@ -6,7 +6,6 @@ import Navbar from './Navbar';
 import PlayerBadge from './PlayerBadge';
 import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
-import { set } from 'lodash';
 
 export default function GameBoard() {
   const [errorMessage, setErrorMessage] = useState('');
@@ -338,7 +337,7 @@ export default function GameBoard() {
   }
 
   return (
-    <div>
+    <div className="w-screen h-screen overflow-hidden relative">
       <img
         src="/images/backgrounds/BG_light.png"
         alt="Background"

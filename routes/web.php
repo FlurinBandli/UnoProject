@@ -26,9 +26,10 @@ Route::get('/', function () {
     ]);
 });
 
+Route::get('/gameboard', function () {
+    return Inertia::render('Gameboard');
+})->name('gameboard');
 
-
-//Dashboard
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -48,18 +49,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 Route::get('/lobby/create', [LobbyController::class,'create'])->name('lobby.create');
 
-Route::get('/loadingscreen', function () {
-    return Inertia::render('LoadingScreen', [
-        'players' => [
-            ['name' => 'Host', 'avatar' => '/images/avatar.png', 'isReady' => false],
-            ['name' => 'Testspieler', 'avatar' => '/images/avatar.png', 'isReady' => false],
-        ],
-        'rules' => [
-            ['title' => 'Regel 1', 'description' => 'Du darfst nur eine Karte legen.'],
-            ['title' => 'Regel 2', 'description' => 'Ziehe 2 Karten bei Aussetzen.'],
-        ],
-        'tips' => 'Behalte deine Farben im Blick!',
-        'isHost' => true, // Oder dynamisch prüfen
+Route::view('/action-simulator', 'action_simulator');
+
+Route::view('/house-rules-simulator', 'house_rules_simulator');
+
+Route::get('/home', function () {
+    return Inertia::render('Home', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'laravelVersion' => Application::VERSION,
+        'phpVersion' => PHP_VERSION,
     ]);
 })->name('loadingscreen');
 
