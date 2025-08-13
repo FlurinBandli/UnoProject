@@ -131,16 +131,22 @@ class LobbyController extends Controller
         $lobby = Lobby::where('code', $request->input('code'))->first();
 
         if (!$lobby) {
-            return back()->withErrors(['code' => 'Lobby nicht gefunden.']);
+            return response()->json(['error' => 'Lobby nicht gefunden.'], 404);
         }
 
         if ($lobby->players()->where('user_id', Auth::id())->exists()) {
-            return redirect()->route('lobby.show', $lobby->id)->with('info', 'Du bist bereits in der Lobby.');
+            return response()->json([
+                'message' => 'Du bist bereits in der Lobby.',
+                'redirect' => route('lobby.show', $lobby->id)
+            ], 200);
         }
 
         $lobby->players()->attach(Auth::id());
 
-        return redirect()->route('lobby.show', $lobby->id);
+        return response()->json([
+            'message' => 'Beigetreten.',
+            'redirect' => route('lobby.show', $lobby-id)
+        ], 200);
     }
 
     /**

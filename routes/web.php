@@ -17,6 +17,9 @@ use Inertia\Inertia;
 |
 */
 
+Route::get('/lobby/create', [LobbyController::class,'create'])->name('lobby.create');
+Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
+
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
@@ -62,9 +65,9 @@ Route::get('/home', function () {
     ]);
 })->name('loadingscreen');
 
-Route::get('/join', function() {
-    return Inertia::render('JoinGame');
-})->name('join');
+// Route::post('/join', function() {
+//     return Inertia::render('JoinGame');
+// })->name('join');
 
 /* TODO : Delete unused routes
  Route::post('/lobby', [LobbyController::class, 'store'])
