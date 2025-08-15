@@ -212,7 +212,7 @@ class LobbyController extends Controller
         $user = Auth::user();
 
         if (!$game->users->contains($user->id)) {
-            return redirect()->route('home')->with('error', 'You are not in this lobby.');
+            return redirect()->route('welcome')->with('error', 'You are not in this lobby.');
         }
 
         $game->users()->detach($user->id);
@@ -220,13 +220,13 @@ class LobbyController extends Controller
         // Wenn Host verlässt: Lobby schließen
         if ($user->id === $game->host_id) {
             $game->delete();
-            return redirect('/')->with('success', 'Lobby closed.');
+            return redirect('/welcome')->with('success', 'Lobby closed.');
         }
 
         $game->load('users', 'host');
         event(new UserLeftLobby($game, $user));
 
-        return redirect('/')->with('success', 'Lobby closed.');
+        return redirect('/welcome')->with('success', 'Lobby closed.');
     }
 
    /**

@@ -22,13 +22,22 @@ Route::get('/lobby/create', [LobbyController::class,'create'])->name('lobby.crea
 Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
 
 Route::get('/', function () {
-    return Inertia::render('Welcome', [
+    return Inertia::render('Home', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
     ]);
 });
+
+Route::get('/welcome', function () {
+    return Inertia::render('Welcome', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'laravelVersion' => Application::VERSION,
+        'phpVersion' => PHP_VERSION,
+    ]);
+})->name('welcome');
 
 Route::get('/gameboard', function () {
     return Inertia::render('Gameboard');

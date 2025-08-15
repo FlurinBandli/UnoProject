@@ -17,7 +17,7 @@ export default function Lobby({ game, auth }) {
 
     const handleLeave = () => {
         router.post(route('lobby.leave', { game: game.id }), {}, {
-            onSuccess: () => router.visit('/')
+            onSuccess: () => router.visit('/Welcome')
         });
     };
 
