@@ -13,7 +13,7 @@ export default function ActivePlayer({
   const maxVisible = 10;
 
   const total = cards.length;
-  const visibleCount = Math.ceil(total / 2);
+  const visibleCount = total > 10 ? Math.ceil(total / 2) : total;
   const windowEnd = windowStart + visibleCount - 1;
   const openSpacing = 90;
   const closedSpacing = 115;
