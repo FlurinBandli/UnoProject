@@ -392,7 +392,7 @@ export default function GameBoard() {
       </div>
 
       <ActionButton
-        className="absolute bottom-[40px] right-[340px]"
+        className="absolute bottom-[120px] right-[290px]"
         disabled={isLoading}
         onClick={advanceTurn}
         opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}

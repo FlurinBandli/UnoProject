@@ -1,8 +1,8 @@
 export default function PlayerBadge({ name, position }) {
   const badgePositions = {
-    bottom: 'bottom-[2rem] left-[-22rem] -translate-x-1/2',
+    bottom: 'bottom-[2rem] left-[-30rem] -translate-x-1/2',
     right: 'bottom-[-13rem] right-[15rem] translate-x-1/2',
-    top: 'top-[2rem] right-[-35rem] -translate-x-1/2',
+    top: 'top-[2rem] right-[-28rem] -translate-x-1/2',
     left: 'top-[-13rem] left-[8rem] translate-x-1/2',
   };
   return (

@@ -20,9 +20,10 @@ export default function OtherPlayers({
 
   const total = cards.length;
   const maxVisible = 7;
+  const stackedCards = Math.max(0, total - maxVisible);
   const visibleCount = Math.min(total, maxVisible);
   const openSpacing = 60;
-  const closedSpacing = position === 'left' ? 8 : -8;
+  const closedSpacing = position === 'left' ? 5 : -5;
   const fanRange = isCurrentPlayer ? 90 : 0;
   const flipped = position === 'top' || position === 'right';
   const step = visibleCount > 1 ? fanRange / (visibleCount - 1) : 0;
@@ -35,6 +36,13 @@ export default function OtherPlayers({
       : position === 'right'
       ? -90
       : 0;
+
+  const stackCounter =
+    position === 'top'
+      ? 'absolute top-[13rem] left-1/8 -translate-x-1/2'
+      : position === 'left'
+      ? 'absolute left-[11rem] bottom-[3rem] -translate-y-1/2'
+      : 'absolute right-[16rem] top-[3rem] -translate-y-1/2';
   return (
     <div className="relative w-52 h-60">
       <div className="relative w-full h-full">
@@ -46,7 +54,15 @@ export default function OtherPlayers({
             height: position === 'top' ? '200px' : '600px',
           }}
         >
+          {' '}
           <div className="relative w-full h-full">
+            {stackedCards > 0 && (
+              <div
+                className={`${stackCounter} text-black text-2xl font-semibold z-[500]`}
+              >
+                +{stackedCards}
+              </div>
+            )}
             {cards.map((card, index) => {
               const isStacked = total > maxVisible && index >= maxVisible;
               const rotate =
@@ -72,7 +88,7 @@ export default function OtherPlayers({
                     : -maxLift - distanceFromCenter * 15
                   : 0;
 
-              const scale = isCurrentPlayer ? 1.25 : 1;
+              const scale = isCurrentPlayer ? 1.1 : 1;
 
               const base = isStacked
                 ? position === 'top' || position === 'right'

@@ -172,6 +172,7 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
+        // TODO set both to 7 again
         $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
         $this->state->topCard = $cards->pop();
 
