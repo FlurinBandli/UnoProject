@@ -34,7 +34,7 @@ class GameService
             'image_id' => $card->image_id,
             'color_id' => $card->color_id,
             'actions' => $card->action->pluck('action_name'),
-            'image_url' => $card->image ? asset('images/cards/' . $card->image->bild_value . '.png') : null,
+            'image_url' => $card->image ? asset('images/cards/' . $card->image->bild_value . '.svg') : null,
         ];
     }
 
@@ -172,6 +172,7 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
+        // TODO change back to 7 after testing for both
         $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
         $this->state->topCard = $cards->pop();
 

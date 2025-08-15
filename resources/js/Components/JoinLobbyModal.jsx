@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { router } from "@inertiajs/react";
 import axios from "axios";
+import { set } from "lodash";
 
 export default function JoinGameModal({ isOpen, onClose }) {
     const [code, setCode] = useState(["", "", "", "", "", ""]);
@@ -90,12 +91,20 @@ export default function JoinGameModal({ isOpen, onClose }) {
     const handleJoin = async () => {
         const gameCode = code.join("");
         try {
-            const res = await axios.post("/lobby/join", { code: gameCode });
-            if (res.status === 200) {
-                router.visit("/lobby");
+            const res = await axios.post('/lobby/join', { game_code: String(gameCode).toUpperCase() }, {
+            headers: { Accept: 'application/json' }
+            });
+            if (res.status === 200 && res.data.redirect) {
+                router.visit(res.data.redirect);
             }
         } catch (err) {
-            setError("Ungültiger oder abgelaufener Spielcode.");
+            if (err.response?.status === 404) {
+                setError("Lobby nicht gefunden.");
+            } else if (err.response?.data?.error){
+                setError(err.response.data.error);
+            } else {
+                setError("Ein unbekannter Fehler ist aufgetreten.");
+            }
         }
     };
 

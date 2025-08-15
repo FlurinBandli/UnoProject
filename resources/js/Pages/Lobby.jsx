@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
 
-export default function Lobby({ lobby, auth }) {
-    const isHost = auth.user?.id === lobby.host_id;
-    const [players, setPlayers] = useState(lobby.players);
+export default function Lobby({ game, auth }) {
+    const isHost = auth.user?.id === game.host_id;
+    const [players, setPlayers] = useState(game.users);
     const [testPlayerAdded, setTestPlayerAdded] = useState(false);
     const maxPlayers = 4;
 
@@ -16,21 +16,21 @@ export default function Lobby({ lobby, auth }) {
     }, []);
 
     const handleLeave = () => {
-        router.post(route('lobby.leave', { lobby: lobby.id }), {}, {
+        router.post(route('lobby.leave', { game: game.id }), {}, {
             onSuccess: () => router.visit('/')
         });
     };
 
-    const handleContinue = () => {
-        router.visit(route('loadingscreen', {
-            data: {
-                players,
-                rules: [],
-                isHost: isHost,
-                hostId: auth.user?.id,
-            }
-        }));
-    };
+   const handleContinue = () => {
+    router.post(route('loadingscreen'), {
+        players,
+        rules: [],
+        isHost,
+        hostId: auth.user?.id,
+        currentPlayerId:auth.user?.id,
+        gameCode: game.game_code,
+    });
+};
 
     const handleRules = () => {
         router.visit("/rules")
@@ -45,16 +45,16 @@ export default function Lobby({ lobby, auth }) {
     };
 
     const copyCode = () => {
-        navigator.clipboard.writeText(lobby.code);
+        navigator.clipboard.writeText(game.game_code);
     };
 
     const toggleTestPlayer = () => {
         if (testPlayerAdded) {
-            setPlayers(lobby.players);
+            setPlayers(game.users);
             setTestPlayerAdded(false);
         } else {
             setPlayers([
-                ...lobby.players,
+                ...game.users,
                 { id: 999, name: "Testspieler", avatar: "/images/avatar.png" }
             ]);
             setTestPlayerAdded(true);
@@ -63,8 +63,8 @@ export default function Lobby({ lobby, auth }) {
 
     return (
         <>
-            <Navbar title="Lobby" isHost={isHost} />
-            
+            <Navbar title="Lobby" isHost={isHost} variant="default" />
+
             <div className="relative w-screen h-screen font-[Object Sans] text-white overflow-hidden">
                 {/* Background */}
                 <img
@@ -77,7 +77,7 @@ export default function Lobby({ lobby, auth }) {
                 <div className="absolute top-[15%] w-full flex flex-col items-center z-30">
                     <div className="flex items-center gap-2 font-[Bricolage Grotesque Condensed] text-[30px] font-bold">
                         <span>Code für Freunde: </span>
-                        <span className="text-[#FBE122] ml-10 tracking-widest">{lobby.code}</span>
+                        <span className="text-[#FBE122] ml-10 tracking-widest">{game.game_code}</span>
                         <img
                             src="/images/copy.png"
                             alt="Copy"
@@ -112,7 +112,7 @@ export default function Lobby({ lobby, auth }) {
                 </div>
 
                 {/* Bottom Line */}
-                <di className="absolute top-[600px] left-[40px] right-[40px] h-[1px] bg-[#FBE122] opacity-20 z-20" />
+                <div className="absolute top-[600px] left-[40px] right-[40px] h-[1px] bg-[#FBE122] opacity-20 z-20" />
 
                 {/* Hinweis / Weiter-Button */}
                 {isHost && (

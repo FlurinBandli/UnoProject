@@ -18,7 +18,7 @@ export default function Welcome(home, props) {
 
             {/* Main Content */}
             <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[40%] flex flex-col items-center gap-0 z-20'>
-            
+
                 {/* Logo */}
                 <div className='flex flex-col items-center mb-20'>
                     <img

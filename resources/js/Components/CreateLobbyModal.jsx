@@ -42,7 +42,10 @@ export default function CreateLobbyModal({ isOpen, onClose }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const res = await axios.post("/lobby", { name });
+            const res = await axios.post("/lobby", {
+                lobbyName: name,
+                maxPlayers: 4
+            });
             if (res.status === 200 ||res.status === 302) {
                 router.visit(res.request.responseURL);
             }
@@ -70,7 +73,7 @@ export default function CreateLobbyModal({ isOpen, onClose }) {
                     </p>
 
                     <form
-                        onSubmit={handleSubmit} 
+                        onSubmit={handleSubmit}
                         className="flex flex-col items-center gap-6 w-full"
                     >
                         <input

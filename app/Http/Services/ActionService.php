@@ -49,21 +49,21 @@ class ActionService
         ];
 
         foreach ($card->action as $action) {
-            switch ($action->action_name) {
-                case 'skip':
+            switch ($action->id) {
+                case 12:
                     $effects['skip'] = true;
                     break;
-                case 'reverse':
+                case 11:
                     $effects['reverse'] = true;
                     break;
-                case '+2':
+                case 13:
                     $effects['draw'] = 2;
                     break;
-                case '+4':
+                case 14:
                     $effects['draw'] = 4;
                     $effects['wild'] = true;
                     break;
-                case 'wild':
+                case 15:
                     $effects['wild'] = true;
                     break;
             }

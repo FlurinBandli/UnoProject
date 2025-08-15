@@ -1,13 +1,13 @@
 import ActionButton from './ActionButton';
 export default function Deck({ topCard, topCardStack, drawCard }) {
   return (
-    <div className="relative w-60 h-40">
+    <div className="relative w-[12.5vw] h-[17.6vh] min-w-[125px] min-h-[190px]">
       {/* Top Karte */}
       {topCard?.image_url && (
         <img
           src={topCard.image_url}
           alt={`Card ${topCard.id}`}
-          className="absolute left-1/2 top-0 -translate-x-1/2 w-[125px] h-[195px] scale-75 z-10"
+          className="absolute left-1/2 top-0 -translate-x-1/2 w-[125px] h-[195px] z-10"
         />
       )}
       {topCardStack.slice(0, 2).map((card, index) => {
@@ -20,7 +20,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
         return (
           <div
             key={`${card}-${index}`}
-            className={`absolute left-1/2 top-0 -translate-x-1/2  w-[125px] h-[195px] scale-75 ${cardLayer}`}
+            className={`absolute left-1/2 top-0 -translate-x-1/2  w-[125px] h-[195px] ${cardLayer}`}
           ></div>
         );
       })}
@@ -31,19 +31,19 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
         disabled={!drawCard}
         className="absolute left-[calc(50%-15rem)] top-0"
       >
-        <div className="relative w-[125px] h-[195px] scale-75">
+        <div className="relative w-[125px] h-[195px]">
           <img
-            src="/images/cards/backside.png"
+            src="/images/cards/backside.svg"
             alt="Card Backside"
             className=" w-[125px] h-[195px] absolute left-2 top-2 "
           />
           <img
-            src="/images/cards/backside.png"
+            src="/images/cards/backside.svg"
             alt="Card Backside"
             className=" w-[125px] h-[195px] absolute left-1 top-1"
           />
           <img
-            src="/images/cards/backside.png"
+            src="/images/cards/backside.svg"
             alt="Card Backside"
             className=" w-[125px] h-[195px] absolute"
           />

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import Navbar from "@/Components/Navbar";
+import { router } from "@inertiajs/react";
 
 export default function LoadingScreen({
     players,
@@ -8,6 +9,7 @@ export default function LoadingScreen({
     isHost,
     hostId,
     currentPlayerId,
+    gameCode,
     props
 }) {
     // Host und Testuser immer Ready
@@ -35,7 +37,7 @@ export default function LoadingScreen({
     const handleStart = () => {
         if (allReady && isHost) {
             // Weiter zu Spiel
-            window.location.href = "/game";
+             router.visit(route('gameboard'))
         }
     };
 
@@ -50,7 +52,7 @@ export default function LoadingScreen({
     return (
         <>
             <Navbar title="Loadingscreen" isHost={isHost} showBack={true} />
-            
+
             <div className="relative w-screen h-screen text-white font-[Object Sans] overflow-hidden">
                 {/* Background */}
                 <img
@@ -104,7 +106,7 @@ export default function LoadingScreen({
                                         />
                                     ) : (
                                         <>
-                                            <div className="w-[22px] h-[22px] border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            <div classNamey="w-[22px] h-[22px] border-2 border-white border-t-transparent rounded-full animate-spin" />
                                             <img
                                                 src="/images/not-ready.png"
                                                 alt="Nicht bereit"
@@ -158,6 +160,40 @@ export default function LoadingScreen({
                                 />
                             </button>
                         )}
+                        <button
+                            onClick={() =>
+                                router.post(
+                                    route("lobby.leave", { game: gameCode })
+                                )
+                            }
+                            className="w-[150px] h-[45px] bg-transparent border-none"
+                        >
+                            <img
+                                src="/images/leave-button.png"
+                                alt="Lobby verlassen"
+                                className="w-full h-full object-contain"
+                            />
+                        </button>
+                        {isHost && (
+                            <button
+                                onClick={() =>
+                                    router.post(
+                                        route("lobby.kick", {
+                                            game: gameCode,
+                                            user: 999, //TODO Spieler auswählen
+                                        })
+                                    )
+                                }
+                                className="w-[150px] h-[45px] bg-transparent border-none"
+                            >
+                                <img
+                                    src="/images/kick-button.png"
+                                    alt="Spieler kicken"
+                                    className="w-full h-full object-contain"
+                                />
+                            </button>
+                        )}
+
                     </div>
                 </div>
             </div>

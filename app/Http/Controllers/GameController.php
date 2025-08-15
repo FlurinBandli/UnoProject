@@ -41,7 +41,7 @@ class GameController extends Controller
         $this->game->state->players = User::limit(4)->get();
         $this->game->drawStartingHand();
         // TODO change first to random after testing
-        $this->game->state->currentPlayer = $this->game->state->players->first();
+        $this->game->state->currentPlayer = $this->game->state->players->random();
 
         $session = GameSession::create([
             'game_id' => $game->id,
