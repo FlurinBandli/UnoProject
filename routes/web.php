@@ -128,6 +128,8 @@ Route::get('/lobbys', [LobbyController::class, 'index'])
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');
 
-Route::view('/house-rules', 'house-rules');
 
-require __DIR__.'/auth.php';
+
+
+
+require __DIR__ . '/auth.php';
