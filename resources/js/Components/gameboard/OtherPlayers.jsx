@@ -1,11 +1,9 @@
-export default function OtherPlayers({
-  name,
-  cards,
-  position,
-  isCurrentPlayer,
-}) {
+// Komponente, die die Karten der anderen Spieler anzeigt
+export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
+  // Definiert die Positionen der Spieler
   const offsetAxis = position === 'top' ? 'left' : 'top';
 
+  // Positionierung der Karten je nach Spielerplatz
   const positionStyles = {
     left: {
       stackPos: 'top-0 -left-6 -translate-y-1/4',
@@ -18,6 +16,7 @@ export default function OtherPlayers({
     },
   };
 
+  // Definiert das Layout der Karten
   const total = cards.length;
   const maxVisible = 7;
   const stackedCards = Math.max(0, total - maxVisible);
@@ -28,6 +27,7 @@ export default function OtherPlayers({
   const flipped = position === 'top' || position === 'right';
   const step = visibleCount > 1 ? fanRange / (visibleCount - 1) : 0;
 
+  // Rotation der Karten je nach Position
   const positionRotation =
     position === 'left'
       ? 90
@@ -37,6 +37,7 @@ export default function OtherPlayers({
       ? -90
       : 0;
 
+  // Positionierung des Zählers der gestapelten Karten
   const stackCounter =
     position === 'top'
       ? 'absolute top-[13rem] left-1/8 -translate-x-1/2'
@@ -46,7 +47,7 @@ export default function OtherPlayers({
   return (
     <div className="relative w-52 h-60">
       <div className="relative w-full h-full">
-        {/* Karten */}
+        {/* Kartenbereich */}
         <div
           className={`absolute ${positionStyles[position].stackPos} flex items-center justify-center`}
           style={{
@@ -56,6 +57,7 @@ export default function OtherPlayers({
         >
           {' '}
           <div className="relative w-full h-full">
+            {/* Zähler für zusätzliche Karten */}
             {stackedCards > 0 && (
               <div
                 className={`${stackCounter} text-black text-2xl font-semibold z-[500]`}
@@ -63,6 +65,7 @@ export default function OtherPlayers({
                 +{stackedCards}
               </div>
             )}
+            {/* Karten rendern */}
             {cards.map((card, index) => {
               const isStacked = total > maxVisible && index >= maxVisible;
               const rotate =
@@ -74,13 +77,12 @@ export default function OtherPlayers({
                   ? fanRange / 2 - step * index
                   : -fanRange / 2 + step * index;
 
+              // Positionierung im Fächer
               const centerIndex = (visibleCount - 1) / 2;
               const distanceFromCenter = index - centerIndex;
               const maxLift = 30;
               const translateY =
-                isStacked && isCurrentPlayer && position === 'left'
-                  ? 12
-                  : isStacked && isCurrentPlayer && position !== 'left'
+                isStacked && isCurrentPlayer
                   ? 12
                   : isCurrentPlayer && !isStacked
                   ? index > centerIndex
@@ -88,8 +90,10 @@ export default function OtherPlayers({
                     : -maxLift - distanceFromCenter * 15
                   : 0;
 
+              // Karten skalieren
               const scale = isCurrentPlayer ? 1.1 : 1;
 
+              // Basisposition der Karten je nach Position
               const base = isStacked
                 ? position === 'top' || position === 'right'
                   ? (index - maxVisible + 1) * closedSpacing

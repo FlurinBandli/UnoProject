@@ -1,10 +1,10 @@
+// Komponente, die die Richtungspfeile anzeigt
 export default function Arrows({ direction }) {
-  const isClockwise = direction === true;
-
   return (
     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] pointer-events-none">
-      {isClockwise ? (
+      {direction === true ? (
         <>
+          {/* Pfeile für die Uhrzeigerrichtung */}
           <img
             src="/images/icons/direction_arrow.svg"
             alt="Arrow Top"
@@ -18,6 +18,7 @@ export default function Arrows({ direction }) {
         </>
       ) : (
         <>
+          {/* Pfeile für die Gegen den Uhrzeigersinnrichtung */}
           <img
             src="/images/icons/direction_arrow.svg"
             alt="Arrow Top"

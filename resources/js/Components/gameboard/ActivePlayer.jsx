@@ -1,36 +1,41 @@
+// Komponente, die die Karten des aktiven Spielers anzeigt
 import { useState, useEffect } from 'react';
 import ActionButton from './ActionButton';
 
-export default function ActivePlayer({
-  name,
-  cards,
-  playCard,
-  isCurrentPlayer,
-}) {
+export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
+  // Zustand für die Startposition des Fensters
   const [windowStart, setWindowStart] = useState(0);
+  // Zustand für den Hover-Zustand der Karten
   const [hovered, setHovered] = useState(null);
 
+  // Maximale Anzahl sichtbarer Karten
   const maxVisible = 7;
 
+  // Kartendimensionen abhängig davon, ob der Spieler der aktuelle Spieler ist oder nicht
   const dims = isCurrentPlayer
     ? { w: 137.5, h: 214.5, midOverlap: 66, sideOverlap: 130, edgePeek: 6 }
     : { w: 125, h: 195, midOverlap: 60, sideOverlap: 119, edgePeek: 6 };
   const { w: midW, h: midH, midOverlap, sideOverlap, edgePeek } = dims;
 
+  // Kartenfächerung
   const fanRange = isCurrentPlayer ? 45 : 0;
   const sideStep = Math.max(1, midW - sideOverlap);
 
+  // Karten sortieren
   const sorted = cards.toSorted((a, b) => a.id - b.id);
   const total = sorted.length;
 
+  // Fensterstart anpassen, um zu verhindern, dass es über die maximale Anzahl der Karten hinausgeht
   useEffect(() => {
     const maxStart = Math.max(0, total - maxVisible);
     if (windowStart > maxStart) setWindowStart(maxStart);
   }, [total]);
 
+  // Berechnungen für Fenster Logik
   const maxStart = Math.max(0, total - maxVisible);
   const start = Math.min(windowStart, maxStart);
 
+  // Karten in drei Teile aufteilen
   const middle = sorted.slice(start, start + maxVisible);
   const leftStack = sorted.slice(0, start);
   const rightStack = sorted.slice(start + maxVisible);
@@ -38,21 +43,25 @@ export default function ActivePlayer({
   const canLeft = leftStack.length > 0;
   const canRight = rightStack.length > 0;
 
+  // Funktionen für das Verschieben der Karten
   const pageLeft = () =>
     canLeft && setWindowStart(Math.max(0, windowStart - maxVisible));
   const pageRight = () =>
     canRight && setWindowStart(Math.min(maxStart, windowStart + maxVisible));
 
+  // Berechnungen für das Fächern der Karten
   const step = middle.length > 1 ? fanRange / (middle.length - 1) : 0;
   const middleWidth =
     middle.length > 0 ? midW + (middle.length - 1) * (midW - midOverlap) : 0;
 
+  // Drehung der mittleren Karten
   const lastX = (middle.length - 1) * (midW - midOverlap);
-  const leftEdgeRotate = middle.length ? -fanRange / 2 + step * 0 : 0;
+  const leftEdgeRotate = middle.length ? -fanRange / 2 : 0;
   const rightEdgeRotate = middle.length
     ? -fanRange / 2 + step * (middle.length - 1)
     : 0;
 
+  // Links und Rechts maximal drei Karten anzeigen um Platz zu sparen
   const leftFull = leftStack.slice(-3);
   const rightFull = rightStack.slice(0, 3);
   const leftWidth = leftFull.length
@@ -64,12 +73,13 @@ export default function ActivePlayer({
 
   return (
     <div className="relative w-full h-[25%] min-h-[200px] ">
-      {/* Karten */}
+      {/* Kartenbereich */}
       <div
         className="absolute -bottom-11 left-1/2 -translate-x-1/2 "
         style={{ height: midH }}
       >
         <div className="relative" style={{ width: middleWidth, height: midH }}>
+          {/* Linke Karten */}
           {leftFull.length > 0 && (
             <div
               className="absolute bottom-0"
@@ -79,6 +89,7 @@ export default function ActivePlayer({
                 height: midH,
               }}
             >
+              {/* linke Karten rendern */}
               {leftFull.map((card, i) => {
                 const x = i * sideStep;
                 const z = i;
@@ -98,6 +109,7 @@ export default function ActivePlayer({
                   />
                 );
               })}
+              {/* Zähler und Button für zusätzliche Karten */}
               {canLeft && (
                 <>
                   <div
@@ -166,7 +178,7 @@ export default function ActivePlayer({
               );
             })}
           </div>
-
+          {/* Rechte Karten */}
           {rightFull.length > 0 && (
             <div
               className="absolute bottom-0"
@@ -176,6 +188,7 @@ export default function ActivePlayer({
                 height: midH,
               }}
             >
+              {/* rechte Karten rendern */}
               {rightFull.map((card, i) => {
                 const x = i * sideStep;
                 const z = i;
@@ -195,6 +208,7 @@ export default function ActivePlayer({
                   />
                 );
               })}
+              {/* Zähler für zusätzliche Karten */}
               {canRight && (
                 <>
                   <div

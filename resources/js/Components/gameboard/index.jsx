@@ -151,6 +151,7 @@ export default function GameBoard() {
         setHasDrawnCard(false);
         setHands(data.hands);
         setCurrentPlayer(data.currentPlayer);
+        setDirection(data.direction);
         if (data.unoCallRequired) {
           startUnoCallTimer();
           setUnoCallRequired(true);
@@ -171,7 +172,7 @@ export default function GameBoard() {
     }
   }
 
-  // Ruft die API auf, um den Zug zu beenden und aktualisiert den Zustand des Spiels
+  // Ruft die API auf, um den Zug zu beenden, den Zustand des Spiels aktualisiert
   // und wechselt zum nächsten Spieler.
   async function advanceTurn() {
     setIsLoading(true);
@@ -215,8 +216,8 @@ export default function GameBoard() {
     }
   }
 
-  // Sendet einen Uno-Ruf an die API, um zu überprüfen, ob der aktuelle Spieler
-  // tatsächlich nur noch eine Karte hat, und aktualisiert den Zustand des Spiels.
+  // Sendet einen Uno Ruf an die API, um zu überprüfen, ob der aktuelle Spieler
+  // tatsächlich nur noch eine Karte hat und aktualisiert den Zustand des Spiels.
   async function callUno() {
     if (unoCallTimer) {
       clearTimeout(unoCallTimer);
@@ -256,6 +257,7 @@ export default function GameBoard() {
     }
   }
 
+  // Timer um den Uno Ruf zu überprüfen
   async function startUnoCallTimer() {
     const timer = setTimeout(async () => {
       setUnoCallRequired(false);
@@ -266,6 +268,8 @@ export default function GameBoard() {
     setUnoCallTimer(timer);
   }
 
+  // Funktion für die Farbauswahl. Wird aufgerufen, wenn der Spieler eine Farbe auswählt
+  // und die ausgewählte Farbe wird an die API gesendet.
   async function chooseColor(colorId) {
     setPopupColor(colorId);
     setIsLoading(true);
@@ -301,6 +305,7 @@ export default function GameBoard() {
     }, 2000);
   }
 
+  // Aktueller Spieler definieren
   const activePlayer =
     players.length > 0
       ? {
@@ -310,14 +315,15 @@ export default function GameBoard() {
         }
       : { id: 0, name: '', cards: [] };
 
+  // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
   const positionsByCount = {
     2: ['top'],
     3: ['left', 'right'],
     4: ['left', 'top', 'right'],
   };
-
   const usedPositions = positionsByCount[players.length] || [];
 
+  // Andere Spieler definieren
   const otherPlayers = players.slice(1).map((player, index) => ({
     id: player?.id || 0,
     name: player?.name || '',
@@ -325,6 +331,7 @@ export default function GameBoard() {
     position: usedPositions[index],
   }));
 
+  // Funktion für die Farbauswahl
   function popupColorName(colorId) {
     const colorMap = {
       1: 'blue',
@@ -365,7 +372,7 @@ export default function GameBoard() {
           <PlayerBadge name={player.name} position={player.position} />
         </div>
       ))}
-      {/* Unterer Spieler */}
+      {/* Aktiver Spieler */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
         <ActivePlayer
           cards={activePlayer.cards}
@@ -391,6 +398,7 @@ export default function GameBoard() {
         <Arrows direction={direction} />
       </div>
 
+      {/* Button um den Zug zu beenden */}
       <ActionButton
         className="absolute bottom-[120px] right-[290px]"
         disabled={isLoading}
@@ -404,6 +412,7 @@ export default function GameBoard() {
         />
       </ActionButton>
 
+      {/* Button um Uno zu rufen */}
       {unoCallRequired && (
         <ActionButton
           className="absolute bottom-[100px] right-[270px]"
@@ -417,6 +426,7 @@ export default function GameBoard() {
           />
         </ActionButton>
       )}
+      {/* Farbwahl-Popup */}
       {colorChoice && (
         <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-6">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-7">
@@ -426,6 +436,7 @@ export default function GameBoard() {
               className="scale-[0.9]"
             />
           </div>{' '}
+          {/* Vier Buttons für die vier Farben die ausgewählt werden können */}
           <ActionButton
             className=" absolute left-[37.2%] top-[42.5%] w-[180px] h-[87px]"
             onClick={() => chooseColor(2)}
@@ -444,6 +455,7 @@ export default function GameBoard() {
           ></ActionButton>
         </div>
       )}
+      {/* Farbwahl-Popup */}
       {popupColor && (
         <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-8">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-9">
