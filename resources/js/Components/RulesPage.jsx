@@ -18,7 +18,6 @@ export default function HouseRules() {
   }, []);
 
   const handleSearch = (e) => {
-    console.log('Search term:', e.target.value);
     setSearchTerm(e.target.value);
     // setSearchResults(prevResults => prevResults + (parts.length - 1) / 2);
     // handleSearchResults();
@@ -88,9 +87,7 @@ export default function HouseRules() {
           {rules.length > 0 ? (
             rules.map((rule) => {
               const result1 = highlightSearch(rule.name_de, searchTerm);
-              console.log(result1.length);
               const result2 = highlightSearch(rule.description_de, searchTerm);
-
               return (
                 <div className="rule-grid" key={rule.id}>
                   <div className="card">
@@ -118,7 +115,18 @@ export default function HouseRules() {
               <h1 className="house-rules-title">House Rules</h1>
               <ul>
                   {filteredRules.length > 0 ? (
-                      filteredRules.map((rule) => <div className="rule-grid" key={rule.id}><div className="card"><p className="rule-name">{highlightSearch(rule.name_de, searchTerm)}</p></div><p className="rule-description" key={rule.id}>{highlightSearch(rule.description_de, searchTerm)}</p></div>)
+                    filteredRules.map((rule) => (
+                      <div className="rule-grid" key={rule.id}>
+                        <div className="card">
+                          <p className="rule-name">
+                            {highlightSearch(rule.name_de, searchTerm)}
+                          </p>
+                        </div>
+                        <p className="rule-description" key={rule.id}>
+                          {highlightSearch(rule.description_de, searchTerm)}
+                        </p>
+                      </div>
+                    ))
                   ) : (
                       <h2 className="no-results">No rules found.</h2>
                   )}
