@@ -1,114 +1,241 @@
-import { useState, useRef } from 'react';
+// Komponente, die die Karten des aktiven Spielers anzeigt
+import { useState, useEffect } from 'react';
 import ActionButton from './ActionButton';
-export default function ActivePlayer({
-  name,
-  cards,
-  playCard,
-  isCurrentPlayer,
-}) {
+
+export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
+  // Zustand für die Startposition des Fensters
   const [windowStart, setWindowStart] = useState(0);
+  // Zustand für den Hover-Zustand der Karten
   const [hovered, setHovered] = useState(null);
-  const hoverTimer = useRef(null);
 
-  const maxVisible = 10;
+  // Maximale Anzahl sichtbarer Karten
+  const maxVisible = 7;
 
-  const total = cards.length;
-  const visibleCount = Math.ceil(total / 2);
-  const windowEnd = windowStart + visibleCount - 1;
-  const openSpacing = 90;
-  const closedSpacing = 115;
+  // Kartendimensionen abhängig davon, ob der Spieler der aktuelle Spieler ist oder nicht
+  const dims = isCurrentPlayer
+    ? { w: 137.5, h: 214.5, midOverlap: 66, sideOverlap: 130, edgePeek: 6 }
+    : { w: 125, h: 195, midOverlap: 60, sideOverlap: 119, edgePeek: 6 };
+  const { w: midW, h: midH, midOverlap, sideOverlap, edgePeek } = dims;
+
+  // Kartenfächerung
   const fanRange = isCurrentPlayer ? 45 : 0;
-  const step = visibleCount > 1 ? fanRange / (visibleCount - 1) : 0;
+  const sideStep = Math.max(1, midW - sideOverlap);
 
-  const handleMouseEnter = (index) => {
-    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+  // Karten sortieren
+  const sorted = cards.toSorted((a, b) => a.id - b.id);
+  const total = sorted.length;
 
-    if (total > maxVisible) {
-      if (index > windowEnd) {
-        hoverTimer.current = setTimeout(() => {
-          setWindowStart(Math.max(0, total - visibleCount));
-        }, 1000);
-      } else if (index < windowStart) {
-        hoverTimer.current = setTimeout(() => {
-          setWindowStart(0);
-        }, 1000);
-      }
-    }
-  };
+  // Fensterstart anpassen, um zu verhindern, dass es über die maximale Anzahl der Karten hinausgeht
+  useEffect(() => {
+    const maxStart = Math.max(0, total - maxVisible);
+    if (windowStart > maxStart) setWindowStart(maxStart);
+  }, [total]);
 
-  const handleMouseLeave = () => {
-    if (hoverTimer.current) {
-      clearTimeout(hoverTimer.current);
-      hoverTimer.current = null;
-    }
-  };
+  // Berechnungen für Fenster Logik
+  const maxStart = Math.max(0, total - maxVisible);
+  const start = Math.min(windowStart, maxStart);
+
+  // Karten in drei Teile aufteilen
+  const middle = sorted.slice(start, start + maxVisible);
+  const leftStack = sorted.slice(0, start);
+  const rightStack = sorted.slice(start + maxVisible);
+
+  const canLeft = leftStack.length > 0;
+  const canRight = rightStack.length > 0;
+
+  // Funktionen für das Verschieben der Karten
+  const pageLeft = () =>
+    canLeft && setWindowStart(Math.max(0, windowStart - maxVisible));
+  const pageRight = () =>
+    canRight && setWindowStart(Math.min(maxStart, windowStart + maxVisible));
+
+  // Berechnungen für das Fächern der Karten
+  const step = middle.length > 1 ? fanRange / (middle.length - 1) : 0;
+  const middleWidth =
+    middle.length > 0 ? midW + (middle.length - 1) * (midW - midOverlap) : 0;
+
+  // Drehung der mittleren Karten
+  const lastX = (middle.length - 1) * (midW - midOverlap);
+  const leftEdgeRotate = middle.length ? -fanRange / 2 : 0;
+  const rightEdgeRotate = middle.length
+    ? -fanRange / 2 + step * (middle.length - 1)
+    : 0;
+
+  // Links und Rechts maximal drei Karten anzeigen um Platz zu sparen
+  const leftFull = leftStack.slice(-3);
+  const rightFull = rightStack.slice(0, 3);
+  const leftWidth = leftFull.length
+    ? midW + (leftFull.length - 1) * sideStep
+    : 0;
+  const rightWidth = rightFull.length
+    ? midW + (rightFull.length - 1) * sideStep
+    : 0;
 
   return (
-    <div className="relative w-[30%] h-[25%] min-w-[300px] min-h-[200px] ">
-      {/* Karten */}
-      <div className="absolute -bottom-11 left-1/2 -translate-x-1/2 flex flex-row items-end justify-center">
-        {cards
-          .toSorted((a, b) => a.id - b.id)
-          .map((card, index) => {
-            const inWindow = index >= windowStart && index - 1 <= windowEnd;
-            const isHoveredOpen = inWindow && hovered === index;
-            const localIndex = Math.min(
-              Math.max(index - windowStart, 0),
-              visibleCount - 1
-            );
-            const angleBias = windowStart > 0 ? fanRange / 6 : 0;
-
-            const rotate = inWindow
-              ? -fanRange / 2 + step * localIndex + angleBias
-              : isCurrentPlayer
-              ? index < windowStart
-                ? -fanRange / 2
-                : fanRange / 2
-              : 0;
-            const extraLift = isHoveredOpen ? -20 : 0;
-            const baseCenter = (visibleCount - 1) / 2;
-            const centerBias = windowStart > 0 ? -1 : 0;
-            const centerIndex = baseCenter + centerBias;
-            const distanceFromCenter = localIndex - centerIndex;
-            const maxLift = 30;
-            const translateY = isCurrentPlayer
-              ? localIndex > centerIndex
-                ? -maxLift + distanceFromCenter * 15
-                : -maxLift - distanceFromCenter * 15
-              : 0;
-
-            const scale = isCurrentPlayer ? 1.25 : 1;
-
-            const marginLeft = inWindow ? openSpacing : closedSpacing;
-            return (
-              <ActionButton
-                key={`${card.id}-${index}`}
-                className={`relative w-[125px] h-[195px]`}
-                style={{
-                  marginLeft: `${-marginLeft}px`,
-                  transform: `rotate(${rotate}deg) scale(${scale}) translateY(${
-                    translateY + extraLift
-                  }px)`,
-                  zIndex: index,
-                }}
-                onMouseEnter={() => {
-                  setHovered(index);
-                  handleMouseEnter(index);
-                }}
-                onMouseLeave={() => {
-                  setHovered(null);
-                  handleMouseLeave();
-                }}
-                onClick={() => playCard(card.id)}
-              >
-                <img
-                  src={card.image_url}
-                  alt={`Card ${card.id}`}
-                  className="w-full h-full object-cover rounded-lg"
-                />
-              </ActionButton>
-            );
-          })}
+    <div className="relative w-full h-[25%] min-h-[200px] ">
+      {/* Kartenbereich */}
+      <div
+        className="absolute -bottom-11 left-1/2 -translate-x-1/2 "
+        style={{ height: midH }}
+      >
+        <div className="relative" style={{ width: middleWidth, height: midH }}>
+          {/* Linke Karten */}
+          {leftFull.length > 0 && (
+            <div
+              className="absolute bottom-0"
+              style={{
+                left: -(leftWidth - midW) - edgePeek,
+                width: leftWidth,
+                height: midH,
+              }}
+            >
+              {/* linke Karten rendern */}
+              {leftFull.map((card, i) => {
+                const x = i * sideStep;
+                const z = i;
+                return (
+                  <img
+                    key={`L-${card.id}-${i}`}
+                    src={card.image_url}
+                    alt={`Card ${card.id}`}
+                    className="absolute bottom-0 rounded-lg shadow"
+                    style={{
+                      left: x,
+                      width: midW,
+                      height: midH,
+                      transform: `rotate(${leftEdgeRotate}deg)`,
+                      zIndex: z - 20,
+                    }}
+                  />
+                );
+              })}
+              {/* Zähler und Button für zusätzliche Karten */}
+              {canLeft && (
+                <>
+                  <div
+                    className="absolute -top-12 left-[10px] translate-x-1/2 text-black text-2xl font-semibold"
+                    style={{
+                      transform: isCurrentPlayer
+                        ? `rotate(${leftEdgeRotate}deg)`
+                        : {},
+                    }}
+                  >
+                    +{leftStack.length}
+                  </div>
+                  <button
+                    onClick={pageLeft}
+                    className="absolute -top-3 -ml-4 w-full h-full object-cover rotate-[-50deg] scale-[0.5] scale-x-[-0.5]"
+                    style={{ left: -130 }}
+                  >
+                    <img
+                      src="/images/icons/direction_arrow.svg"
+                      alt="Show left cards"
+                    />
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+          <div
+            className="relative"
+            style={{ width: middleWidth, height: midH }}
+          >
+            {middle.map((card, i) => {
+              const rotate = -fanRange / 2 + step * i;
+              const x = i * (midW - midOverlap);
+              const centerIndex = (middle.length - 1) / 2;
+              const lift = isCurrentPlayer
+                ? -10 - (centerIndex - Math.abs(i - centerIndex)) * 15
+                : 0;
+              const hoverLift = hovered === i ? -20 : 0;
+              return (
+                <ActionButton
+                  key={`M-${card.id}-${i}`}
+                  className="absolute bottom-0 rounded-lg shadow"
+                  style={{
+                    left: x,
+                    width: `${midW}px`,
+                    height: `${midH}px`,
+                    transform: `rotate(${rotate}deg) translateY(${
+                      lift + hoverLift
+                    }px)`,
+                    zIndex: i + 50,
+                  }}
+                  onClick={() => playCard(card.id)}
+                  onMouseEnter={() => {
+                    setHovered(i);
+                  }}
+                  onMouseLeave={() => {
+                    setHovered(null);
+                  }}
+                >
+                  <img
+                    src={card.image_url}
+                    alt={`Card ${card.id}`}
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                </ActionButton>
+              );
+            })}
+          </div>
+          {/* Rechte Karten */}
+          {rightFull.length > 0 && (
+            <div
+              className="absolute bottom-0"
+              style={{
+                left: lastX + edgePeek,
+                width: rightWidth,
+                height: midH,
+              }}
+            >
+              {/* rechte Karten rendern */}
+              {rightFull.map((card, i) => {
+                const x = i * sideStep;
+                const z = i;
+                return (
+                  <img
+                    key={`R-${card.id}-${i}`}
+                    src={card.image_url}
+                    alt={`Card ${card.id}`}
+                    className="absolute bottom-0 rounded-lg shadow"
+                    style={{
+                      left: x,
+                      width: midW,
+                      height: midH,
+                      transform: `rotate(${rightEdgeRotate}deg)`,
+                      zIndex: -z,
+                    }}
+                  />
+                );
+              })}
+              {/* Zähler für zusätzliche Karten */}
+              {canRight && (
+                <>
+                  <div
+                    className="absolute -top-12 right-[20px] translate-x-1/2 text-black text-2xl font-semibold"
+                    style={{
+                      transform: isCurrentPlayer
+                        ? `rotate(${rightEdgeRotate}deg)`
+                        : {},
+                    }}
+                  >
+                    +{rightStack.length}
+                  </div>
+                  <button
+                    onClick={pageRight}
+                    className="absolute -top-3 w-full h-full object-cover rotate-[40deg] scale-[0.5]"
+                    style={{ left: rightWidth + 8 }}
+                  >
+                    <img
+                      src="/images/icons/direction_arrow.svg"
+                      alt="Show right cards"
+                    />
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

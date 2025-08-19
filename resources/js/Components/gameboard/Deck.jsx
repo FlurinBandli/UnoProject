@@ -1,8 +1,9 @@
 import ActionButton from './ActionButton';
+// Komponente, die die oberste Karte und den Kartenstapel anzeigt
 export default function Deck({ topCard, topCardStack, drawCard }) {
   return (
     <div className="relative w-[12.5vw] h-[17.6vh] min-w-[125px] min-h-[190px]">
-      {/* Top Karte */}
+      {/* Top Karte, zeigt die aktuelle Karte an*/}
       {topCard?.image_url && (
         <img
           src={topCard.image_url}
@@ -10,6 +11,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
           className="absolute left-1/2 top-0 -translate-x-1/2 w-[125px] h-[195px] z-10"
         />
       )}
+      {/* Vorherige Karten */}
       {topCardStack.slice(0, 2).map((card, index) => {
         let cardLayer = '';
         if (index === 1) {
@@ -25,7 +27,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
         );
       })}
 
-      {/* Kartenstapel */}
+      {/* Kartenstapel, zeigt immer drei Karten an */}
       <ActionButton
         onClick={drawCard}
         disabled={!drawCard}
