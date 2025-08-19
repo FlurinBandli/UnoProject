@@ -89,6 +89,7 @@ class GameService
             'waitingForUno' => $this->state->waitingForUno,
             'unoTimer' => $this->state->unoTimer,
             'storedEffects' => $this->state->storedEffects ?? [],
+            'houseRules' => $this->state->houseRules,
         ];
     }
 
@@ -159,6 +160,7 @@ class GameService
         $this->state->waitingForUno = $state['waitingForUno'] ?? false;
         $this->state->unoTimer = $state['unoTimer'] ?? null;
         $this->state->storedEffects = $state['storedEffects'] ?? [];
+        $this->state->houseRules = $state['houseRules'] ?? [];
     }
 
     // Der nächste Spieler wird bestimmt und der aktuelle Zug wird erhöht
@@ -260,18 +262,26 @@ class GameService
     // Validiert, ob eine Karte gespielt werden kann und ob der Spieler am Zug ist
     public function validatePlay(int $playerId, int $cardId)
     {
-        if ($playerId != $this->state->currentPlayer->id) {
-            return ['error' => 'Du bist nicht am Zug'];
-        }
-
         $hand = $this->state->hands[$playerId] ?? [];
         $played = collect($hand)->firstWhere('id', $cardId);
 
-        if (!$played || !$this->isCardPlayable($played)) {
-            return ['error' => 'Ungültiger Zug'];
+        if ($playerId === $this->state->currentPlayer->id) {
+            if (!$played || !$this->isCardPlayable($played)) {
+                return ['error' => 'Ungültiger Zug'];
+            }
+            return $played;
         }
 
-        return $played;
+        if ($this->state->houseRules[1] === true) {
+            $cardActions = $played->action->pluck('action_name')->toArray();
+            $topCardActions = $this->state->topCard->action->pluck('action_name')->toArray();
+            $sameColor =  $played->color_id === $this->state->topCard->color_id;
+            $sameActions = $cardActions === $topCardActions;
+            if ($sameColor && $sameActions) {
+                return $played;
+            }
+        }
+        return ['error' => 'Du bist nicht am Zug'];
     }
 
     // Entfernt eine Karte aus der Hand des Spielers

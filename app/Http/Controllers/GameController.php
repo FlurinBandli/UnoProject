@@ -7,6 +7,7 @@ use App\Models\GameSession;
 use App\Models\Game;
 use Illuminate\Http\Request;
 use App\Http\Services\GameService;
+use App\Models\HouseRule;
 
 /**
  * GameController
@@ -42,6 +43,14 @@ class GameController extends Controller
         $this->game->drawStartingHand();
         $this->game->state->currentPlayer = $this->game->state->players->random();
 
+        // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
+        $this->game->createActionService();
+
+        $rules = HouseRule::query()->get(['id', 'enabled'])
+            ->pluck('enabled', 'id')->map(fn($enabled) => (bool)$enabled)->toArray();
+
+        $this->game->state->houseRules = $rules;
+
         $session = GameSession::create([
             'game_id' => $game->id,
             'current_player_id' => $this->game->state->currentPlayer->id,
@@ -49,9 +58,6 @@ class GameController extends Controller
             'current_turn' => $this->game->state->currentTurn,
             'state' => $this->game->generateGameState(),
         ]);
-
-        // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
-        $this->game->createActionService();
 
         return response()->json([
             'message' => 'Neues Spiel gestartet',
@@ -62,6 +68,7 @@ class GameController extends Controller
             'topCard' => $this->game->formatCard($this->game->state->topCard),
             'hands' => $this->game->getFormattedHands(),
             'currentTurn' => $this->game->state->currentTurn,
+            'houseRules' => $this->game->state->houseRules,
         ]);
     }
 
