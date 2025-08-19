@@ -5,8 +5,7 @@ export default function HouseRules() {
   const [rules, setRules] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [markedSearch, setMarkedSearch] = useState(false);
-  const [searchResultsText, setSearchResultsText] = useState('test');
-  const [searchResults, setSearchResults] = useState(0);
+  const noRulesFound = 'No rules found.';
 
   useEffect(() => {
     async function fetchHouseRules() {
@@ -19,8 +18,6 @@ export default function HouseRules() {
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
-    // setSearchResults(prevResults => prevResults + (parts.length - 1) / 2);
-    // handleSearchResults();
   };
 
   const handleFilter = () => {
@@ -31,16 +28,11 @@ export default function HouseRules() {
     setMarkedSearch(false);
   };
 
-  // const handleSearchResults = () => {
-  //     setSearchResultsText(searchResults);
-  // };
-
   function highlightSearch(text, searchTerm) {
     if (!searchTerm || searchTerm.trim() === '') return text;
 
     const regex = new RegExp(`(${searchTerm})`, 'gi');
     const parts = text.split(regex);
-    // console.log(searchResults);
 
     const highlightedParts = parts.map((part, i) =>
       part.toLowerCase() === searchTerm.toLowerCase() ? (
@@ -86,21 +78,19 @@ export default function HouseRules() {
         <ul>
           {rules.length > 0 ? (
             rules.map((rule) => {
-              const result1 = highlightSearch(rule.name_de, searchTerm);
-              const result2 = highlightSearch(rule.description_de, searchTerm);
               return (
                 <div className="rule-grid" key={rule.id}>
                   <div className="card">
-                    <p className="rule-name">{result1}</p>
+                    <p className="rule-name">{highlightSearch(rule.name_de, searchTerm)}</p>
                   </div>
                   <p className="rule-description" key={rule.id}>
-                    {result2}
+                    {highlightSearch(rule.description_de, searchTerm)}
                   </p>
                 </div>
               );
             })
           ) : (
-            <h2 className="no-results">No rules found.</h2>
+            <h2 className="no-results">{noRulesFound}</h2>
           )}
         </ul>
       </div>
@@ -128,7 +118,7 @@ export default function HouseRules() {
                       </div>
                     ))
                   ) : (
-                      <h2 className="no-results">No rules found.</h2>
+                      <h2 className="no-results">{noRulesFound}</h2>
                   )}
               </ul>
           </div>
