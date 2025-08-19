@@ -74,6 +74,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::view('/action-simulator', 'action_simulator');
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');
+Route::view('/house-rules', 'house-rules');
+
 
 Route::post('/loadingscreen', function (Request $request) {
     return Inertia::render('LoadingScreen', [
