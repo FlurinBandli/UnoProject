@@ -135,7 +135,7 @@ CTRL+SHIFT+P Developer: Reload Window
 
 1. Environment Variablen (nur initial notwendig!)
 
-Kopiere die Detei `.env.testing` nach `.env` und setzen folgende Werte:
+Kopiere die Datei `.env.testing` nach `.env` und setzen folgende Werte:
 
 ```bash
 # .env
@@ -191,3 +191,5 @@ docker compose -f compose.dev.yaml exec workspace php artisan migrate
 ```bash
 docker compose -f compose.dev.yaml down
 ```
+
+## Troubleshouting

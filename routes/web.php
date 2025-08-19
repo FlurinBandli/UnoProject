@@ -42,7 +42,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/image', [ProfileController::class, 'createImage'])->name('profile.createImage');
+    Route::post('/profile/image/delete', [ProfileController::class, 'deleteImage'])->name('profile.deleteImage');
+    Route::post('/profile/image', [ProfileController::class, 'index'])->name('profile.image');
+
+
 });
+
+
+
+
+
+
 //Lobby routes
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
