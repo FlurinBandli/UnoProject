@@ -1,6 +1,6 @@
 import { set } from 'lodash';
 import { useState, useEffect } from 'react';
-
+//HouseRules
 export default function HouseRules() {
   const [rules, setRules] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
