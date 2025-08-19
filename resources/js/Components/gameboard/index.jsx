@@ -415,7 +415,7 @@ export default function GameBoard() {
       {/* Button um Uno zu rufen */}
       {unoCallRequired && (
         <ActionButton
-          className="absolute bottom-[100px] right-[270px]"
+          className="absolute bottom-[200px] right-[270px]"
           onClick={callUno}
           disabled={isLoading}
         >

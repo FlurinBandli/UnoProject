@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Card;
-// use App\Http\Controllers\ActionController;
+use App\Http\Services\GameService;
 use App\Models\HouseRule;
 use Illuminate\Http\Request;
 use Illuminate\Http\jsonResponse;
@@ -11,12 +11,11 @@ use Illuminate\Http\jsonResponse;
 class HouseRulesController extends Controller
 {
 
-    // private $actionController;
-
-    // public function __construct(ActionController $actionController)
-    // {
-    //     $this->actionController = $actionController;
-    // }
+    private GameService $game;
+    public function __construct()
+    {
+        $this->game = new GameService();
+    }
 
     // Helferfunktion zum Überprüfen, ob eine Hausregel aktiviert ist
     public function isRuleEnabled(string $identifier): bool
@@ -38,7 +37,7 @@ class HouseRulesController extends Controller
     }
 
     // Hausregel aktivieren/deaktivieren
-    public function toggle($id) :JsonResponse
+    public function toggle($id): JsonResponse
     {
         $houseRule = HouseRule::find($id);
 
@@ -110,7 +109,7 @@ class HouseRulesController extends Controller
     {
         // Eingabe validieren
         $validated = $request->validate([
-            'identifier' => 'required|string|max:255|unique:house_rules,identifier,' .$id,
+            'identifier' => 'required|string|max:255|unique:house_rules,identifier,' . $id,
             'name_en' => 'required|string|',
             'name_de' => 'required|string|',
             'description_en' => 'required|string|max:255',
@@ -152,7 +151,7 @@ class HouseRulesController extends Controller
     // Hausregeln für das Spiel
 
     // Spieler kann eine Karte werfen, die zur obersten Karte passt, ohne am Zug zu sein
-    public function throwIn(Request $request) : JsonResponse
+    public function throwIn(Request $request): JsonResponse
     {
         // $validated = $this->validateRule($request);
 
@@ -198,13 +197,13 @@ class HouseRulesController extends Controller
         // $this->actionController->storePlayerCards();
 
         // // Nachricht, nach erfolgreichem Ausführen der Funktion
-         return response()->json([
-           'success' => true,
+        return response()->json([
+            'success' => true,
             'message' => 'Karte erfolgreich gespielt.',
-         ]);
+        ]);
     }
 
-    public function drawUntilPlayable(Request $request) :JsonResponse
+    public function drawUntilPlayable(Request $request): JsonResponse
     {
         $foundPlayableCard = false;
         /*$validated = $this->validateRule($request);
@@ -246,7 +245,7 @@ class HouseRulesController extends Controller
         ]);
     }
 
-    public function stackPlusTwo(Request $request) :JsonResponse
+    public function stackPlusTwo(Request $request): JsonResponse
     {
         $validated = $this->validateRule($request);
 
@@ -260,7 +259,7 @@ class HouseRulesController extends Controller
 
         $playerId = $validated['player_id'];
         $cardId = $validated['card_id'];
-        $topCard=null;
+        $topCard = null;
         /*$topCard = $this->actionController->topCard;
         $topCardActions = $topCard->action->pluck('action_name')->toArray();
 
@@ -290,7 +289,7 @@ class HouseRulesController extends Controller
         ]);
     }
 
-    public function stackPlusFour(Request $request) :JsonResponse
+    public function stackPlusFour(Request $request): JsonResponse
     {
         $validated = $this->validateRule($request);
 
@@ -306,7 +305,7 @@ class HouseRulesController extends Controller
         $cardId = $validated['card_id'];
 
         $topCard = null;
-       /* $topCardActions = $topCard->action->pluck('action_name')->toArray();
+        /* $topCardActions = $topCard->action->pluck('action_name')->toArray();
 
         // Überprüfen, ob sowohl die oberste Karte als auch die gespielte Karte eine +4 Karte ist
         if(!in_array('+4', $topCardActions)) {
@@ -333,7 +332,7 @@ class HouseRulesController extends Controller
         ]);
     }
 
-    public function stackTwoOnFourSameColor(Request $request) :JsonResponse
+    public function stackTwoOnFourSameColor(Request $request): JsonResponse
     {
         $validated = $this->validateRule($request);
 
@@ -347,8 +346,8 @@ class HouseRulesController extends Controller
 
         $playerId = $validated['player_id'];
         $cardId = $validated['card_id'];
-        $topCard =null;
-       /* $topCard = $this->actionController->topCard;
+        $topCard = null;
+        /* $topCard = $this->actionController->topCard;
         $topCardActions = $topCard->action->pluck('action_name')->toArray();
 
         // Überprüfen, ob die oberste Karte eine +4 Karte ist
