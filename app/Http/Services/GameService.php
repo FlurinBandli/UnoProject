@@ -272,7 +272,9 @@ class GameService
             return $played;
         }
 
-        if ($this->state->houseRules[1] === true) {
+        // Überprüfen, ob die Hausregel "Reinwerfen" aktiviert ist
+        // Wenn ja, überprüfen ob die Karte die gleichen Aktionen und gleiche Farbe hat, dann ist sie spielbar
+        if (($this->state->houseRules[1] ?? false) === true) {
             $cardActions = $played->action->pluck('action_name')->toArray();
             $topCardActions = $this->state->topCard->action->pluck('action_name')->toArray();
             $sameColor =  $played->color_id === $this->state->topCard->color_id;

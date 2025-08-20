@@ -218,8 +218,8 @@ class DatabaseSeeder extends Seeder
                 'identifier' => 'drawUntilPlayable',
                 'name_en' => 'Draw until you can play',
                 'name_de' => 'Karten ziehen bis man spielen kann',
-                'description_en' => 'If there are only two players, you have to draw until you can play a card.',
-                'description_de' => 'Bei nur zwei Spielern musst man ziehen, bis eine Karte gespielt werden kann.',
+                'description_en' => 'You have to draw until you can play a card.',
+                'description_de' => 'Man muss Karten ziehen, bis eine Karte gespielt werden kann.',
             ],
             [
                 'identifier' => 'stackPlusTwo',

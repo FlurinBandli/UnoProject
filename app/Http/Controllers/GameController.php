@@ -85,10 +85,15 @@ class GameController extends Controller
         if ($this->game->state->hasDrawnCard) {
             return response()->json(['error' => 'Du hast bereits gezogen']);
         }
+        $card = $this->game->drawCardForPlayer($playerId);
+        // Hausregel Ziehen bis spielbar
+        if (($this->game->state->houseRules[2] ?? false) === true) {
+            $this->game->state->hasDrawnCard = false;
+        } else {
+            $this->game->state->hasDrawnCard = true;
+        }
 
         // Karte wird der Hand des Spielers hinzugefügt und abgelegt
-        $card = $this->game->drawCardForPlayer($playerId);
-        $this->game->state->hasDrawnCard = true;
         $this->game->saveGameState($request->input('game_session_id'));
 
         return response()->json([
