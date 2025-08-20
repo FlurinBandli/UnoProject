@@ -70,7 +70,7 @@ export default function Lobby({ game, auth }) {
                 <img
                     src="/images/BG_dark.png"
                     alt="Background"
-                    className="absolute inset-0 w-full h-full object-cover z-0"
+                    className="absolute inset-0 z-0 object-cover w-full h-full"
                 />
 
                 {/* Lobby Code */}
@@ -91,7 +91,7 @@ export default function Lobby({ game, auth }) {
                 </div>
 
                 {/* Spielerliste */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col gap-6 items-start z-30">
+                <div className="absolute z-30 flex flex-col items-start gap-6 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
                     {[0, 1, 2, 3].map((i) => {
                         const player = players[i];
                         return (
@@ -100,7 +100,7 @@ export default function Lobby({ game, auth }) {
                                     <img
                                         src={player?.avatar || "/images/avatar.png"}
                                         alt={player?.name || "Spieler"}
-                                        className="w-full h-full object-cover"
+                                        className="object-cover w-full h-full"
                                     />
                                 </div>
                                 <span className="text-[20px] font-bold text-white">
@@ -119,12 +119,12 @@ export default function Lobby({ game, auth }) {
                     players.length < 2 ? (
                         <div className="absolute bottom-6 right-6 text-[14px] text-white z-30 flex items-center gap-2">
                             <span>Du benötigst mindestens zwei Spieler</span>
-                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            <div className="w-4 h-4 border-2 border-white rounded-full border-t-transparent animate-spin" />
                         </div>
                     ) : (
                         <button
                             onClick={handleContinue}
-                            className="absolute bottom-6 right-6 mr-7 z-30 hover:scale-105 transition-transform"
+                            className="absolute z-30 transition-transform bottom-6 right-6 mr-7 hover:scale-105"
                         >
                             <img
                                 src="/images/continue-button.png"
@@ -140,7 +140,7 @@ export default function Lobby({ game, auth }) {
                     <div className="absolute top-[550px] right-6 z-30">
                         <button
                             onClick={toggleTestPlayer}
-                            className="px-3 py-1 bg-white text-black text-xs rounded"
+                            className="px-3 py-1 text-xs text-black bg-white rounded"
                         >
                             {testPlayerAdded ? "Testspieler entfernen" : "Testspieler hinzufügen"}
                         </button>
