@@ -1,7 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
-function RotatingLayer({ images = [], style = {}, intervalMs = 180, className = "" }) {
+function RotatingLayer({ images = [], style = {}, intervalMs = 200, className = "" }) {
   const imgs = images.slice(0, 3);
   while (imgs.length < 3) imgs.push(imgs[imgs.length - 1] || imgs[0]);
   const dur = intervalMs * 3;
@@ -45,8 +45,8 @@ export default function Home({ auth }) {
   useEffect(() => {
     if (!bgSize.ready) return;
     const calc = () => {
-        const k = Math.max(window.innerWidth / bgSize.w, window.innerHeight / bgSize.h);
-        setScale(k);
+        const fitBg = Math.max(window.innerWidth / bgSize.w, window.innerHeight / bgSize.h);
+        setScale(fitBg);
     };
     calc();
     window.addEventListener('resize', calc);
@@ -63,11 +63,11 @@ export default function Home({ auth }) {
   });
 
   // Overlays
-  const Scribbles = placePct(-15, 3, 50, 42);
-  const Stars = placePct(18, 5, 15, 19);
-  const Lines = placePct(75, -5, 40, 46);
-  const Heart = placePct(-18, 47, 50, 58);
-  const Cross = placePct(70, 45, 50, 58);
+  const scribbles = placePct(-15, 3, 50, 42);
+  const stars = placePct(18, 5, 15, 19);
+  const lines = placePct(75, -5, 40, 46);
+  const heart = placePct(-18, 47, 50, 58);
+  const cross = placePct(70, 45, 50, 58);
 
   return (
     <>
@@ -109,19 +109,19 @@ export default function Home({ auth }) {
 
           {/* ===== Overlays ===== */}
           {/* Cross */}
-          <RotatingLayer images={['/images/landing/cross_1.png','/images/landing/cross_2.png','/images/landing/cross_3.png']} style={Cross} />
-
+          <RotatingLayer images={['/images/landing/cross_1.png','/images/landing/cross_2.png','/images/landing/cross_3.png']} style={cross} />
+        
           {/* Heart */}
-          <RotatingLayer images={['/images/landing/heart_1.png','/images/landing/heart_2.png','/images/landing/heart_3.png']} style={Heart} />
+          <RotatingLayer images={['/images/landing/heart_1.png','/images/landing/heart_2.png','/images/landing/heart_3.png']} style={heart} />
 
           {/* Lines */}
-          <RotatingLayer images={['/images/landing/lines_1.png','/images/landing/lines_2.png','/images/landing/lines_3.png']} style={Lines} />
+          <RotatingLayer images={['/images/landing/lines_1.png','/images/landing/lines_2.png','/images/landing/lines_3.png']} style={lines} />
 
           {/* Scribble */}
-          <RotatingLayer images={['/images/landing/scribble_1.png','/images/landing/scribble_2.png','/images/landing/scribble_3.png']} style={Scribbles} />
+          <RotatingLayer images={['/images/landing/scribble_1.png','/images/landing/scribble_2.png','/images/landing/scribble_3.png']} style={scribbles} />
 
           {/* Star */}
-          <RotatingLayer images={['/images/landing/star_1.png','/images/landing/star_2.png','/images/landing/star_1.png']} style={Stars} />
+          <RotatingLayer images={['/images/landing/star_1.png','/images/landing/star_2.png','/images/landing/star_1.png']} style={stars} />
 
           {/* ===== Card-Stack Center ===== */}
           <div className='absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[20%] aspect-[250/390] pointer-events-none z-30'>
