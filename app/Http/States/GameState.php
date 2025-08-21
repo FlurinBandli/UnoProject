@@ -17,6 +17,7 @@ use App\Models\User;
 class GameState
 {
     public array $houseRules = [];
+    public int $penaltyCount = 0;
     public array $hands = [];
     public array $storedEffects = [];
     public ?Card $topCard = null;

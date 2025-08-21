@@ -44,6 +44,11 @@ class GameService
         return array_map(fn($cards) => array_map(fn($card) => $this->formatCard($card), $cards), $this->state->hands);
     }
 
+    public function hasPlusTwo(Card $card): bool
+    {
+        return $card->action->pluck('id')->contains(13);
+    }
+
     // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
     public function createActionService()
     {
@@ -71,11 +76,13 @@ class GameService
     }
 
     // Mehrere Karten werden für einen Spieler gezogen
-    public function drawMultipleCards(int $playerId, int $count): void
+    public function drawMultipleCards(int $playerId, int $count): array
     {
+        $drawn = [];
         for ($i = 0; $i < $count; $i++) {
-            $this->drawCardForPlayer($playerId);
+            $drawn[] = $this->drawCardForPlayer($playerId);
         }
+        return $drawn;
     }
 
     // Das Spiel wird initialisiert, indem die Spieler und ihre Hände gesetzt werden
@@ -90,12 +97,17 @@ class GameService
             'unoTimer' => $this->state->unoTimer,
             'storedEffects' => $this->state->storedEffects ?? [],
             'houseRules' => $this->state->houseRules,
+            'penaltyCount' => $this->state->penaltyCount,
         ];
     }
 
     // Überprüft, ob eine Karte gespielt werden kann
     public function isCardPlayable(Card $card): bool
     {
+        if (($this->state->houseRules[3] === true) && $this->state->penaltyCount > 0) {
+            return $this->hasPlusTwo($card);
+        }
+
         $cardActions = $card->action->pluck('action_name')->toArray();
         $topCardActions = $this->state->topCard->action->pluck('action_name')->toArray();
 
@@ -301,7 +313,12 @@ class GameService
         if ($effects['reverse']) {
             $this->state->direction = !$this->state->direction;
         }
-        if ($effects['draw']) {
+
+        $isPlusTwo = $this->hasPlusTwo($this->state->topCard);
+
+        if ($effects['draw'] && $this->state->houseRules[3] === true && $isPlusTwo) {
+            $this->state->penaltyCount += $effects['draw'];
+        } elseif ($effects['draw']) {
             $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
             $this->drawMultipleCards($targetId, $effects['draw']);
         }

@@ -49,7 +49,14 @@ class GameController extends Controller
         $rules = HouseRule::query()->get(['id', 'enabled'])
             ->pluck('enabled', 'id')->map(fn($enabled) => (bool)$enabled)->toArray();
 
-        $this->game->state->houseRules = $rules;
+        // TODO switch back to = $rules after testing
+        $this->game->state->houseRules = [
+            1 => true,
+            2 => false,
+            3 => false,
+            4 => false,
+            5 => false,
+        ];
 
         $session = GameSession::create([
             'game_id' => $game->id,
@@ -82,6 +89,23 @@ class GameController extends Controller
             return response()->json(['error' => 'Du bist nicht am Zug']);
         }
 
+        if ($this->game->state->houseRules[3] ?? false === true && $this->game->state->penaltyCount > 0) {
+            $count = $this->game->state->penaltyCount;
+
+            $drawn = $this->game->drawMultipleCards($playerId, $count);
+            $this->game->state->penaltyCount = 0;
+            $this->game->state->hasDrawnCard = true;
+            $this->game->saveGameState($request->input('game_session_id'));
+
+            return response()->json([
+                'success' => true,
+                'drawnCard' => $this->game->formatCard($drawn),
+                'currentPlayer' => $this->game->state->currentPlayer,
+                'hands' => $this->game->getFormattedHands(),
+                'hasDrawnCard' => $this->game->state->hasDrawnCard,
+                'penaltyCount' => $this->game->state->penaltyCount,
+            ]);
+        }
         if ($this->game->state->hasDrawnCard) {
             return response()->json(['error' => 'Du hast bereits gezogen']);
         }
@@ -102,6 +126,7 @@ class GameController extends Controller
             'currentPlayer' => $this->game->state->currentPlayer,
             'hands' => $this->game->getFormattedHands(),
             'hasDrawnCard' => $this->game->state->hasDrawnCard,
+            'penaltyCount' => $this->game->state->penaltyCount,
         ]);
     }
 
