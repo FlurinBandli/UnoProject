@@ -41,7 +41,8 @@ class GameController extends Controller
         // Die Startkarten werden an die Spieler verteilt und der aktuelle Spieler wird festgelegt
         $this->game->state->players = User::limit(4)->get();
         $this->game->drawStartingHand();
-        $this->game->state->currentPlayer = $this->game->state->players->random();
+        // TODO change to random after testing
+        $this->game->state->currentPlayer = $this->game->state->players->first();
 
         // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
         $this->game->createActionService();
@@ -51,7 +52,7 @@ class GameController extends Controller
 
         // TODO switch back to = $rules after testing
         $this->game->state->houseRules = [
-            1 => true,
+            1 => false,
             2 => false,
             3 => false,
             4 => false,
@@ -89,23 +90,6 @@ class GameController extends Controller
             return response()->json(['error' => 'Du bist nicht am Zug']);
         }
 
-        if ($this->game->state->houseRules[3] ?? false === true && $this->game->state->penaltyCount > 0) {
-            $count = $this->game->state->penaltyCount;
-
-            $drawn = $this->game->drawMultipleCards($playerId, $count);
-            $this->game->state->penaltyCount = 0;
-            $this->game->state->hasDrawnCard = true;
-            $this->game->saveGameState($request->input('game_session_id'));
-
-            return response()->json([
-                'success' => true,
-                'drawnCard' => $this->game->formatCard($drawn),
-                'currentPlayer' => $this->game->state->currentPlayer,
-                'hands' => $this->game->getFormattedHands(),
-                'hasDrawnCard' => $this->game->state->hasDrawnCard,
-                'penaltyCount' => $this->game->state->penaltyCount,
-            ]);
-        }
         if ($this->game->state->hasDrawnCard) {
             return response()->json(['error' => 'Du hast bereits gezogen']);
         }

@@ -23,6 +23,7 @@ export default function GameBoard() {
   const [colorChoice, setColorChoice] = useState(null);
   const [popupColor, setPopupColor] = useState(null);
   const [ranking, setRanking] = useState([]);
+  const [houseRules, setHouseRules] = useState([]);
 
   useEffect(() => {
     startGame();
@@ -47,6 +48,7 @@ export default function GameBoard() {
       setDirection(data.direction);
       setTopCard(data.topCard);
       setPlayers(data.players);
+      setHouseRules(data.houseRules);
       setUpdateMessage('Spiel gestartet');
       console.log(data);
     } catch (error) {
@@ -399,19 +401,20 @@ export default function GameBoard() {
       </div>
 
       {/* Button um den Zug zu beenden */}
-      <ActionButton
-        className="absolute bottom-[120px] right-[290px]"
-        disabled={isLoading}
-        onClick={advanceTurn}
-        opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
-      >
-        <img
-          src="/images/icons/end_turn.svg"
-          alt="End Turn"
-          className=" scale-75"
-        />
-      </ActionButton>
-
+      {!houseRules[2] && (
+        <ActionButton
+          className="absolute bottom-[120px] right-[290px]"
+          disabled={isLoading}
+          onClick={advanceTurn}
+          opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
+        >
+          <img
+            src="/images/icons/end_turn.svg"
+            alt="End Turn"
+            className=" scale-75"
+          />
+        </ActionButton>
+      )}
       {/* Button um Uno zu rufen */}
       {unoCallRequired && (
         <ActionButton

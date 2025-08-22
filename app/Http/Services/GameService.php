@@ -44,11 +44,6 @@ class GameService
         return array_map(fn($cards) => array_map(fn($card) => $this->formatCard($card), $cards), $this->state->hands);
     }
 
-    public function hasPlusTwo(Card $card): bool
-    {
-        return $card->action->pluck('id')->contains(13);
-    }
-
     // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
     public function createActionService()
     {
@@ -76,13 +71,11 @@ class GameService
     }
 
     // Mehrere Karten werden für einen Spieler gezogen
-    public function drawMultipleCards(int $playerId, int $count): array
+    public function drawMultipleCards(int $playerId, int $count): void
     {
-        $drawn = [];
         for ($i = 0; $i < $count; $i++) {
-            $drawn[] = $this->drawCardForPlayer($playerId);
+            $this->drawCardForPlayer($playerId);
         }
-        return $drawn;
     }
 
     // Das Spiel wird initialisiert, indem die Spieler und ihre Hände gesetzt werden
@@ -104,9 +97,6 @@ class GameService
     // Überprüft, ob eine Karte gespielt werden kann
     public function isCardPlayable(Card $card): bool
     {
-        if (($this->state->houseRules[3] === true) && $this->state->penaltyCount > 0) {
-            return $this->hasPlusTwo($card);
-        }
 
         $cardActions = $card->action->pluck('action_name')->toArray();
         $topCardActions = $this->state->topCard->action->pluck('action_name')->toArray();
@@ -186,12 +176,24 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
+        //TODO enable again after testing and change to 7
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 15 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 15)->all();
         }
+        /*
+        //TODO remove after testing
+        // giving every Player same Cards as topCard to test throwIn
+        $this->state->topCard = Card::with(['action', 'image'])->find(3);
+
+        foreach ($this->state->players as $player) {
+            $this->state->hands[$player->id] = Card::with(['action', 'image'])
+                ->whereIn('id', [3, 18, 33, 48])
+                ->get()
+                ->all();
+        }*/
     }
 
     // Überprüft, ob ein Spieler einen Uno-Ruf vergessen hat und zieht gegebenenfalls Karten
@@ -314,11 +316,8 @@ class GameService
             $this->state->direction = !$this->state->direction;
         }
 
-        $isPlusTwo = $this->hasPlusTwo($this->state->topCard);
 
-        if ($effects['draw'] && $this->state->houseRules[3] === true && $isPlusTwo) {
-            $this->state->penaltyCount += $effects['draw'];
-        } elseif ($effects['draw']) {
+        if ($effects['draw']) {
             $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
             $this->drawMultipleCards($targetId, $effects['draw']);
         }
