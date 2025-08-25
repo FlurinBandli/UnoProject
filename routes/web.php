@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ProfileAvatarController;
 use App\Http\Controllers\LobbyController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -53,13 +52,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-
-// Avatar routes
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/profile/avatar', [AvatarController::class, 'show'])->name('profile.avatar.show');
-    Route::post('/profile/avatar', [AvatarController::class, 'store'])->name('profile.avatar.store');
-});
-
 //Lobby routes
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
