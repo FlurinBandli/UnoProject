@@ -60,43 +60,4 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
-
-    /**
-     * Show the user's avatar selection.
-     */
-    public function avatar(Request $request)
-    {
-        $avatars = [
-            ['id' => 'red-panda', 'src' => 'images/avatars/Red-Panda.png', 'label' => 'Roter Panda'],
-            ['id' => 'gorilla', 'src' => 'images/avatars/Gorilla.png', 'label' => 'Gorilla'],
-            ['id' => 'panda', 'src' => 'images/avatars/Panda.png', 'label' => 'Panda'],
-            ['id' => 'lynx', 'src' => 'images/avatars/Lynx.png', 'label' => 'Luchs'],
-            ['id' => 'manatee', 'src' => 'images/avatars/manatee.png', 'label' => 'Seekuh'],
-            ['id' => 'turtle', 'src' => 'images/avatars/Turtle.png', 'label' => 'Schildkröte'],
-            ['id' => 'frog', 'src' => 'images/avatars/Frog.png', 'label' => 'Frosch'],
-            ['id' => 'owl', 'src' => 'images/avatars/Owl.png', 'label' => 'Eule'],
-        ];
-
-        return Inertia::render('Profile/Avatar', [
-            'avatars' => $avatars,
-            'selected' => $request->user()->avatar ?? null,
-        ]);
-    }
-
-    /**
-     * Save the user's avatar selection.
-     */
-    public function store(Request $request)
-    {
-        $data = $request->validate([
-            'avatar' => ['required','string','in:red-panda,gorilla,panda,lynx,manatee,turtle,frog,owl'],
-        ]);
-
-        $user = $request->user();
-        $user->avatar = $data['avatar'];
-        $user->avatar_selected_at = now();
-        $user->save();
-
-        return redirect()->route('welcome');
-    }
 }
