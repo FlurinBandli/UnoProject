@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ProfileAvatarController;
+use App\Http\Controllers\Profile\AvatarController;
 use App\Http\Controllers\LobbyController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -30,15 +30,19 @@ Route::get('/', function () {
         'phpVersion' => PHP_VERSION,
     ]);
 });
-
 Route::get('/welcome', function () {
+    $user = Auth::user();
+
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'user' => $user?->only(['id','name','avatar_id']),
+        'avatar' => $user?->avatarImage?->only(['id','name','path']),
     ]);
-})->name('welcome');
+})->middleware(['auth'])->name('welcome');
+
 
 Route::get('/gameboard', function () {
     return Inertia::render('Gameboard');
@@ -47,6 +51,7 @@ Route::get('/gameboard', function () {
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
 //Profil routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -55,9 +60,9 @@ Route::middleware('auth')->group(function () {
 });
 
 // Avatar routes
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/profile/avatar', [AvatarController::class, 'show'])->name('profile.avatar.show');
-    Route::post('/profile/avatar', [AvatarController::class, 'store'])->name('profile.avatar.store');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile/avatar/index', [AvatarController::class, 'index'])->name('profile.avatar.index');
+    Route::post('/profile/avatar/choose', [AvatarController::class, 'choose'])->name('profile.avatar.choose');
 });
 
 //Lobby routes

@@ -45,3 +45,4 @@ Route::post('/house-rules/stack-two-on-four-same-color', [HouseRulesController::
 Route::post('/house-rules/{id}/toggle', [HouseRulesController::class, 'toggle']);
 
 Route::apiResource('house-rules', HouseRulesController::class);
+

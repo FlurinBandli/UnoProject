@@ -22,7 +22,7 @@ class EnsureAvatarSelected
             && !$request->routeIs('logout')
         ) {
 
-            return redirect()->route('profile.avatar.show');
+            return redirect()->route('profile.avatar.index');
         }
         return $next($request);
     }

@@ -4,41 +4,39 @@ namespace App\Http\Controllers\Profile;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\Image;
 use App\Http\Controllers\Controller;
 
 class AvatarController extends Controller
 {
-    public function show(Request $request)
+    public function index()
     {
-        // Static list
-        $avatars = [
-            ['id' => 'red-panda', 'src' => '/images/avatar_icons/Red-Panda.svg', 'label' => 'Roter Panda'],
-            ['id' => 'gorilla', 'src' => '/images/avatar_icons/Gorilla.svg', 'label' => 'Gorilla'],
-            ['id' => 'panda', 'src' => '/images/avatar_icons/Panda.svg', 'label' => 'Panda'],
-            ['id' => 'lynx', 'src' => '/images/avatar_icons/Lynx.svg', 'label' => 'Luchs'],
-            ['id' => 'manatee', 'src' => '/images/avatar_icons/Manatee.svg', 'label' => 'Seekuh'],
-            ['id' => 'turtle', 'src' => '/images/avatar_icons/Turtle.svg', 'label' => 'Schildkröte'],
-            ['id' => 'frog', 'src' => '/images/avatar_icons/Frog.svg', 'label' => 'Frosch'],
-            ['id' => 'owl', 'src' => '/images/avatar_icons/Owl.svg', 'label' => 'Eule'],
-        ];
+        $avatars = Image::where('type','avatar')
+            ->orderBy('sort_order')
+            ->get()
+            ->map(fn($img) => [
+                'id' => $img->id,
+                'src' => asset($img->path),
+                'label' => $img->name,
+            ]);
 
         return Inertia::render('Profile/Avatar', [
             'avatars' => $avatars,
-            'selected' => $request->user()->avatar ?? null,
+            'current' => auth()->user()->avatar_id,
         ]);
     }
 
-    public function store(Request $request)
+    public function choose(Request $request)
     {
         $data = $request->validate([
-            'avatar' => ['required', 'string', 'in:red-panda,gorilla,panda,lynx,manatee,turtle,frog,owl'],
+            'avatar_id' => ['required','exists:images,id'],
         ]);
-
+        
         $user = $request->user();
-        $user->avatar = $data['avatar'];
-        $user->avatar_selected_at = now();
+        $user->avatar_id = $data['avatar_id'];
         $user->save();
 
-        return redirect()->intended('/welcome');
-    }
+
+        return redirect('/welcome')->with('success', 'Lobby closed.');
+        }
 }
