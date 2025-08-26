@@ -89,12 +89,15 @@ class GameService
             'waitingForUno' => $this->state->waitingForUno,
             'unoTimer' => $this->state->unoTimer,
             'storedEffects' => $this->state->storedEffects ?? [],
+            'houseRules' => $this->state->houseRules,
+            'penaltyCount' => $this->state->penaltyCount,
         ];
     }
 
     // Überprüft, ob eine Karte gespielt werden kann
     public function isCardPlayable(Card $card): bool
     {
+
         $cardActions = $card->action->pluck('action_name')->toArray();
         $topCardActions = $this->state->topCard->action->pluck('action_name')->toArray();
 
@@ -159,6 +162,7 @@ class GameService
         $this->state->waitingForUno = $state['waitingForUno'] ?? false;
         $this->state->unoTimer = $state['unoTimer'] ?? null;
         $this->state->storedEffects = $state['storedEffects'] ?? [];
+        $this->state->houseRules = $state['houseRules'] ?? [];
     }
 
     // Der nächste Spieler wird bestimmt und der aktuelle Zug wird erhöht
@@ -172,12 +176,24 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
+        //TODO enable again after testing and change to 7
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 15 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 15)->all();
         }
+        /*
+        //TODO remove after testing
+        // giving every Player same Cards as topCard to test throwIn
+        $this->state->topCard = Card::with(['action', 'image'])->find(3);
+
+        foreach ($this->state->players as $player) {
+            $this->state->hands[$player->id] = Card::with(['action', 'image'])
+                ->whereIn('id', [3, 18, 33, 48])
+                ->get()
+                ->all();
+        }*/
     }
 
     // Überprüft, ob ein Spieler einen Uno-Ruf vergessen hat und zieht gegebenenfalls Karten
@@ -260,18 +276,28 @@ class GameService
     // Validiert, ob eine Karte gespielt werden kann und ob der Spieler am Zug ist
     public function validatePlay(int $playerId, int $cardId)
     {
-        if ($playerId != $this->state->currentPlayer->id) {
-            return ['error' => 'Du bist nicht am Zug'];
-        }
-
         $hand = $this->state->hands[$playerId] ?? [];
         $played = collect($hand)->firstWhere('id', $cardId);
 
-        if (!$played || !$this->isCardPlayable($played)) {
-            return ['error' => 'Ungültiger Zug'];
+        if ($playerId === $this->state->currentPlayer->id) {
+            if (!$played || !$this->isCardPlayable($played)) {
+                return ['error' => 'Ungültiger Zug'];
+            }
+            return $played;
         }
 
-        return $played;
+        // Überprüfen, ob die Hausregel "Reinwerfen" aktiviert ist
+        // Wenn ja, überprüfen ob die Karte die gleichen Aktionen und gleiche Farbe hat, dann ist sie spielbar
+        if (($this->state->houseRules[1] ?? false) === true) {
+            $cardActions = $played->action->pluck('action_name')->toArray();
+            $topCardActions = $this->state->topCard->action->pluck('action_name')->toArray();
+            $sameColor =  $played->color_id === $this->state->topCard->color_id;
+            $sameActions = $cardActions === $topCardActions;
+            if ($sameColor && $sameActions) {
+                return $played;
+            }
+        }
+        return ['error' => 'Du bist nicht am Zug'];
     }
 
     // Entfernt eine Karte aus der Hand des Spielers
@@ -289,6 +315,8 @@ class GameService
         if ($effects['reverse']) {
             $this->state->direction = !$this->state->direction;
         }
+
+
         if ($effects['draw']) {
             $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
             $this->drawMultipleCards($targetId, $effects['draw']);

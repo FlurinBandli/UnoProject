@@ -7,6 +7,7 @@ use App\Models\GameSession;
 use App\Models\Game;
 use Illuminate\Http\Request;
 use App\Http\Services\GameService;
+use App\Models\HouseRule;
 
 /**
  * GameController
@@ -40,7 +41,23 @@ class GameController extends Controller
         // Die Startkarten werden an die Spieler verteilt und der aktuelle Spieler wird festgelegt
         $this->game->state->players = User::limit(4)->get();
         $this->game->drawStartingHand();
-        $this->game->state->currentPlayer = $this->game->state->players->random();
+        // TODO change to random after testing
+        $this->game->state->currentPlayer = $this->game->state->players->first();
+
+        // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
+        $this->game->createActionService();
+
+        $rules = HouseRule::query()->get(['id', 'enabled'])
+            ->pluck('enabled', 'id')->map(fn($enabled) => (bool)$enabled)->toArray();
+
+        // TODO switch back to = $rules after testing
+        $this->game->state->houseRules = [
+            1 => false,
+            2 => false,
+            3 => false,
+            4 => false,
+            5 => false,
+        ];
 
         $session = GameSession::create([
             'game_id' => $game->id,
@@ -49,9 +66,6 @@ class GameController extends Controller
             'current_turn' => $this->game->state->currentTurn,
             'state' => $this->game->generateGameState(),
         ]);
-
-        // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
-        $this->game->createActionService();
 
         return response()->json([
             'message' => 'Neues Spiel gestartet',
@@ -62,6 +76,7 @@ class GameController extends Controller
             'topCard' => $this->game->formatCard($this->game->state->topCard),
             'hands' => $this->game->getFormattedHands(),
             'currentTurn' => $this->game->state->currentTurn,
+            'houseRules' => $this->game->state->houseRules,
         ]);
     }
 
@@ -78,10 +93,15 @@ class GameController extends Controller
         if ($this->game->state->hasDrawnCard) {
             return response()->json(['error' => 'Du hast bereits gezogen']);
         }
+        $card = $this->game->drawCardForPlayer($playerId);
+        // Hausregel Ziehen bis spielbar
+        if (($this->game->state->houseRules[2] ?? false) === true) {
+            $this->game->state->hasDrawnCard = false;
+        } else {
+            $this->game->state->hasDrawnCard = true;
+        }
 
         // Karte wird der Hand des Spielers hinzugefügt und abgelegt
-        $card = $this->game->drawCardForPlayer($playerId);
-        $this->game->state->hasDrawnCard = true;
         $this->game->saveGameState($request->input('game_session_id'));
 
         return response()->json([
@@ -90,6 +110,7 @@ class GameController extends Controller
             'currentPlayer' => $this->game->state->currentPlayer,
             'hands' => $this->game->getFormattedHands(),
             'hasDrawnCard' => $this->game->state->hasDrawnCard,
+            'penaltyCount' => $this->game->state->penaltyCount,
         ]);
     }
 

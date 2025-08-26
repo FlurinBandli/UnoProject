@@ -4,7 +4,7 @@ export default function Arrows({ direction }) {
     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] pointer-events-none">
       {direction === true ? (
         <>
-          {/* Pfeile für die Uhrzeigerrichtung */}
+          {/* Pfeile für den Uhrzeigersinn */}
           <img
             src="/images/icons/direction_arrow.svg"
             alt="Arrow Top"
@@ -18,7 +18,7 @@ export default function Arrows({ direction }) {
         </>
       ) : (
         <>
-          {/* Pfeile für die Gegen den Uhrzeigersinnrichtung */}
+          {/* Pfeile für den Gegenuhrzeigersinn */}
           <img
             src="/images/icons/direction_arrow.svg"
             alt="Arrow Top"
