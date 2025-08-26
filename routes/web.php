@@ -1,4 +1,5 @@
 <?php
+use App\Models\Game;
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LobbyController;
@@ -6,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -30,8 +32,11 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/gameboard', function () {
-    return Inertia::render('Gameboard');
+
+Route::get('/gameboard', function (Request $request) {
+    return Inertia::render('Gameboard', [
+        'gameCode' => $request->query('gameCode'), // 👈 kommt aus der URL
+    ]);
 })->name('gameboard');
 
 Route::get('/dashboard', function () {
@@ -133,8 +138,6 @@ Route::get('/lobbys', [LobbyController::class, 'index'])
 
 
 
-//Gameboard routes
-//Route::view('/gameboard', 'gameboard');
 
 
 

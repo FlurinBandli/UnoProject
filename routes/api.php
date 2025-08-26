@@ -6,6 +6,8 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\HouseRulesController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\LobbyController;
+use App\Models\Game;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -45,3 +47,6 @@ Route::post('/house-rules/stack-two-on-four-same-color', [HouseRulesController::
 Route::post('/house-rules/{id}/toggle', [HouseRulesController::class, 'toggle']);
 
 Route::apiResource('house-rules', HouseRulesController::class);
+
+Route::get('/lobby/{game:game_code}/players', [LobbyController::class, 'players'])
+    ->name('api.lobby.players');

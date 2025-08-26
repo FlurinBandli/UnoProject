@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
 import Navbar from "@/Components/Navbar";
+import LobbyShow from "./Lobby/Lobby_show"; // Events-only Component
 
 export default function Lobby({ game, auth }) {
     const isHost = auth.user?.id === game.host_id;
@@ -8,11 +9,42 @@ export default function Lobby({ game, auth }) {
     const [testPlayerAdded, setTestPlayerAdded] = useState(false);
     const maxPlayers = 4;
 
+    // Polling alle 3 Sekunden (Fallback, falls WS ausfällt)
     useEffect(() => {
         const interval = setInterval(() => {
-            router.reload({ only: ['lobby'], preserveScroll: true });
+            router.reload({ only: ["lobby"], preserveScroll: true });
         }, 3000);
         return () => clearInterval(interval);
+    }, []);
+
+    // Automatisch Updaten nach der Liste
+    useEffect(() => {
+        const onJoin = (e) => {
+            const user = e.detail?.user;
+            if (!user) return;
+            // eigenen Join ignorieren
+            if (auth?.user && user.id === auth.user.id) return;
+
+            setPlayers(prev =>
+                prev.find(p => p?.id === user.id)
+                    ? prev
+                    : [...prev, { id: user.id, name: user.name, avatar: '/images/avatar.png' }]
+            );
+        };
+
+        const onLeave = (e) => {
+            const user = e.detail?.user;
+            if (!user) return;
+            setPlayers(prev => prev.filter(p => p?.id !== user.id));
+        };
+
+        window.addEventListener('lobby:new-join', onJoin);
+        window.addEventListener('lobby:user-leave', onLeave);
+
+        return () => {
+            window.removeEventListener('lobby:new-join', onJoin);
+            window.removeEventListener('lobby:user-leave', onLeave);
+        };
     }, []);
 
     const handleLeave = () => {
@@ -21,16 +53,16 @@ export default function Lobby({ game, auth }) {
         });
     };
 
-   const handleContinue = () => {
+    const handleContinue = () => {
     router.post(route('loadingscreen'), {
-        players,
-        rules: [],
-        isHost,
-        hostId: auth.user?.id,
+            players,
+            rules: [],
+            isHost,
+            hostId: auth.user?.id,
         currentPlayerId:auth.user?.id,
-        gameCode: game.game_code,
-    });
-};
+            gameCode: game.game_code,
+        });
+    };
 
     const handleRules = () => {
         router.visit("/rules")
@@ -50,11 +82,11 @@ export default function Lobby({ game, auth }) {
 
     const toggleTestPlayer = () => {
         if (testPlayerAdded) {
-            setPlayers(game.users);
+            setPlayers(prev => prev.filter(p => p?.id !== 999));
             setTestPlayerAdded(false);
         } else {
-            setPlayers([
-                ...game.users,
+            setPlayers(prev => [
+                ...prev,
                 { id: 999, name: "Testspieler", avatar: "/images/avatar.png" }
             ]);
             setTestPlayerAdded(true);
@@ -63,6 +95,9 @@ export default function Lobby({ game, auth }) {
 
     return (
         <>
+            {/* Mount: kümmert sich NUR um WebSocket-Events, rendert nichts */}
+            <LobbyShow auth={auth} game={game} />
+
             <Navbar title="Lobby" isHost={isHost} variant="default" />
 
             <div className="relative w-screen h-screen font-[Object Sans] text-white overflow-hidden">

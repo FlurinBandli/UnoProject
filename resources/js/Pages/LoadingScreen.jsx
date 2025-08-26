@@ -15,9 +15,12 @@ export default function LoadingScreen({
     // Host und Testuser immer Ready
     const [readyPlayers, setReadyPlayers] = useState(() =>
         players.map(p => {
-            if (p.id === hostId || p.id === 999) {
+
+            // alle spieler für Testzwecke als Ready definieren
+            //TODO anpssen nach dem Testen
+            //if (p.id === hostId || p.id === 999) {
                 return { ...p, isReady: true };
-            }
+            //}
             return p;
         })
     );
@@ -34,12 +37,12 @@ export default function LoadingScreen({
     }, []);
 
 
-    const handleStart = () => {
-        if (allReady && isHost) {
-            // Weiter zu Spiel
-             router.visit(route('gameboard'))
-        }
-    };
+  const handleStart = () => {
+  if (allReady && isHost) {
+    if (!gameCode) { console.error('gameCode fehlt'); return; }
+    router.visit(route('gameboard', { gameCode })); // Gibt gamecode weiter
+  }
+};
 
     const toggleReady = () => {
         setReadyPlayers(prev =>
@@ -106,7 +109,7 @@ export default function LoadingScreen({
                                         />
                                     ) : (
                                         <>
-                                            <div classNamey="w-[22px] h-[22px] border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                            <div className="w-[22px] h-[22px] border-2 border-white border-t-transparent rounded-full animate-spin" />
                                             <img
                                                 src="/images/not-ready.png"
                                                 alt="Nicht bereit"
