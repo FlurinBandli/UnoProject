@@ -22,12 +22,13 @@ class AvatarController extends Controller
 
         return Inertia::render('Profile/Avatar', [
             'avatars' => $avatars,
-            'current' => auth()->user()->avatar_id,
+            'selected' => auth()->user()->avatar_id,
         ]);
     }
 
     public function choose(Request $request)
     {
+
         $data = $request->validate([
             'avatar_id' => ['required','exists:images,id'],
         ]);
@@ -37,6 +38,6 @@ class AvatarController extends Controller
         $user->save();
 
 
-        return redirect('/welcome')->with('success', 'Lobby closed.');
+        return redirect('/welcome');
         }
 }
