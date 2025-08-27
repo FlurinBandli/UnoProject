@@ -41,8 +41,7 @@ class GameController extends Controller
         // Die Startkarten werden an die Spieler verteilt und der aktuelle Spieler wird festgelegt
         $this->game->state->players = User::limit(4)->get();
         $this->game->drawStartingHand();
-        // TODO change to random after testing
-        $this->game->state->currentPlayer = $this->game->state->players->first();
+        $this->game->state->currentPlayer = $this->game->state->players->random();
 
         // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
         $this->game->createActionService();
@@ -50,14 +49,7 @@ class GameController extends Controller
         $rules = HouseRule::query()->get(['id', 'enabled'])
             ->pluck('enabled', 'id')->map(fn($enabled) => (bool)$enabled)->toArray();
 
-        // TODO switch back to = $rules after testing
-        $this->game->state->houseRules = [
-            1 => false,
-            2 => false,
-            3 => false,
-            4 => false,
-            5 => false,
-        ];
+        $this->game->state->houseRules = $rules;
 
         $session = GameSession::create([
             'game_id' => $game->id,

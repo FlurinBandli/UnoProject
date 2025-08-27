@@ -97,7 +97,6 @@ class GameService
     // Überprüft, ob eine Karte gespielt werden kann
     public function isCardPlayable(Card $card): bool
     {
-
         $cardActions = $card->action->pluck('action_name')->toArray();
         $topCardActions = $this->state->topCard->action->pluck('action_name')->toArray();
 
@@ -176,24 +175,13 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-        //TODO enable again after testing and change to 7
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 15 + 1)->get();
+
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 15)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
         }
-        /*
-        //TODO remove after testing
-        // giving every Player same Cards as topCard to test throwIn
-        $this->state->topCard = Card::with(['action', 'image'])->find(3);
-
-        foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = Card::with(['action', 'image'])
-                ->whereIn('id', [3, 18, 33, 48])
-                ->get()
-                ->all();
-        }*/
     }
 
     // Überprüft, ob ein Spieler einen Uno-Ruf vergessen hat und zieht gegebenenfalls Karten
@@ -315,7 +303,6 @@ class GameService
         if ($effects['reverse']) {
             $this->state->direction = !$this->state->direction;
         }
-
 
         if ($effects['draw']) {
             $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
