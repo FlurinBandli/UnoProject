@@ -85,6 +85,13 @@ class GameController extends Controller
         if ($this->game->state->hasDrawnCard) {
             return response()->json(['error' => 'Du hast bereits gezogen']);
         }
+
+        // Hausregel für stacken
+        if ($this->game->state->houseRules[3] ?? false === true && $this->game->state->penaltyCount > 0) {
+            for ($i = 1; $i < $this->game->state->penaltyCount; $i++) {
+                $this->game->drawCardForPlayer($playerId);
+            }
+        }
         $card = $this->game->drawCardForPlayer($playerId);
         // Hausregel Ziehen bis spielbar
         if (($this->game->state->houseRules[2] ?? false) === true) {

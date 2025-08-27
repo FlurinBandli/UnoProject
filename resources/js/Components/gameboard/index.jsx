@@ -26,18 +26,17 @@ export default function GameBoard({ gameCode }) {
   const [ranking, setRanking] = useState([]);
   const [houseRules, setHouseRules] = useState([]);
 
-/****
- *
- *
- * Beide Funktionen einfügen
- *  um die aktuellen Spieler welche eingeloggt sind zu laden
- *
- */
+  /****
+   *
+   *
+   * Beide Funktionen einfügen
+   *  um die aktuellen Spieler welche eingeloggt sind zu laden
+   *
+   */
 
-
-/* CSRF ist ein Sicherheitsmechanismus um sicherzustellen
+  /* CSRF ist ein Sicherheitsmechanismus um sicherzustellen
 das die Webseite nicht gefälscht wurde*/
-/*  useEffect(() => {
+  /*  useEffect(() => {
     (async () => {
       try {
         await ensureCsrf();
