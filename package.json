@@ -27,6 +27,7 @@
         "motion": "^12.5.0",
         "pusher-js": "^8.4.0",
         "react": "^19.0.0",
-        "react-dom": "^19.0.0"
+        "react-dom": "^19.0.0",
+        "react-photo-editor": "^3.0.0"
     }
 }

@@ -11,17 +11,17 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('users', function (Blueprint $table) {
+       /* Schema::table('users', function (Blueprint $table) {
             $table->string('games_played')->nullable()->change();
             $table->string('games_won')->nullable()->change();
-        });
+        });*/
     }
 
     public function down()
     {
-        Schema::table('users', function (Blueprint $table) {
+        /*Schema::table('users', function (Blueprint $table) {
             $table->string('games_won')->nullable(false)->change();
             $table->string('games_won')->nullable(false)->change();
-        });
+        });*/
     }
 };

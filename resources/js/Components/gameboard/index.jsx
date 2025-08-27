@@ -5,8 +5,9 @@ import Arrows from './Arrows';
 import PlayerBadge from './PlayerBadge';
 import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
+import { ensureCsrf, fetchJson } from '@/utils/api';
 
-export default function GameBoard() {
+export default function GameBoard({ gameCode }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentPlayer, setCurrentPlayer] = useState(null);
@@ -25,6 +26,70 @@ export default function GameBoard() {
   const [ranking, setRanking] = useState([]);
   const [houseRules, setHouseRules] = useState([]);
 
+/****
+ *
+ *
+ * Beide Funktionen einfügen
+ *  um die aktuellen Spieler welche eingeloggt sind zu laden
+ *
+ */
+
+
+/* CSRF ist ein Sicherheitsmechanismus um sicherzustellen
+das die Webseite nicht gefälscht wurde*/
+/*  useEffect(() => {
+    (async () => {
+      try {
+        await ensureCsrf();
+      } catch (e) {
+        console.error("Fehler beim Laden", e);
+      }
+    })();
+  }, []);
+
+
+
+
+  // zuerst einmal Spieler laden
+  useEffect(() => {
+    if (!gameCode) return;
+    (async () => {
+      try {
+        const data = await fetchJson(`/api/lobby/${encodeURIComponent(gameCode)}/players`);
+        setPlayers(data.players ?? []);
+      } catch (err) {
+        console.error('Spieler laden fehlgeschlagen:', err);
+      }
+    })();
+  }, [gameCode]);
+
+  //  Immer weider aktualiseren der Spieller
+  useEffect(() => {
+    if (!gameCode || !window.Echo) return;
+    const name = `lobby.${gameCode}`;
+    const ch = window.Echo.join(name)
+      .here(users => {
+        setPlayers(users.map(user => ({
+          id: user.id,
+          name: user.name,
+          avatar: user.avatar || '/images/avatar.png',
+        })));
+      })
+      .joining(user => {
+        setPlayers(prev =>
+          prev.find(p => p.id === user.id)
+            ? prev
+            : [...prev, { id: user.id, name: user.name, avatar: user.avatar || '/images/avatar.png' }]
+        );
+      })
+      .leaving(user => {
+        setPlayers(prev => prev.filter(p => p.id !== user.id));
+      })
+      .error(e => console.error('[presence error]', e));
+
+    return () => { try { window.Echo.leave(name); } catch {} };
+  }, [gameCode]);
+*/
   useEffect(() => {
     startGame();
   }, []);

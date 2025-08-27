@@ -1,4 +1,5 @@
 <?php
+use App\Models\Game;
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LobbyController;
@@ -6,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -22,7 +24,7 @@ Route::get('/lobby/create', [LobbyController::class,'create'])->name('lobby.crea
 Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
 
 Route::get('/', function () {
-    return Inertia::render('Welcome', [
+    return Inertia::render('Home', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
@@ -30,8 +32,19 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/gameboard', function () {
-    return Inertia::render('Gameboard');
+Route::get('/welcome', function () {
+    return Inertia::render('Welcome', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'laravelVersion' => Application::VERSION,
+        'phpVersion' => PHP_VERSION,
+    ]);
+})->name('welcome');
+
+Route::get('/gameboard', function (Request $request) {
+    return Inertia::render('Gameboard',[
+        'gameCode' => $request->query('gameCode'), //  kommt aus der URL
+    ]);
 })->name('gameboard');
 
 Route::get('/dashboard', function () {
@@ -42,7 +55,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/image', [ProfileController::class, 'createImage'])->name('profile.createImage');
+    Route::post('/profile/image/delete', [ProfileController::class, 'deleteImage'])->name('profile.deleteImage');
+    Route::post('/profile/image', [ProfileController::class, 'index'])->name('profile.image');
+
+
 });
+
+
+
+
+
+
 //Lobby routes
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
@@ -63,6 +87,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::view('/action-simulator', 'action_simulator');
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');
+Route::view('/house-rules', 'house-rules');
+
 
 Route::post('/loadingscreen', function (Request $request) {
     return Inertia::render('LoadingScreen', [
@@ -120,8 +146,6 @@ Route::get('/lobbys', [LobbyController::class, 'index'])
 
 
 
-//Gameboard routes
-//Route::view('/gameboard', 'gameboard');
 
 
 

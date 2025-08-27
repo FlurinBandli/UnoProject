@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\HouseRulesController;
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\LobbyController;
+use App\Models\Game;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes

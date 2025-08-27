@@ -15,12 +15,16 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Lobby;
+use Illuminate\Http\JsonResponse;
+
 
 class LobbyController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        //$this->middleware('auth');
+            $this->middleware('auth')->except(['players']);
+
     }
     /**
      * Zeigt eine Liste aller verfügbaren Lobbys an.
@@ -212,7 +216,7 @@ class LobbyController extends Controller
         $user = Auth::user();
 
         if (!$game->users->contains($user->id)) {
-            return redirect()->route('home')->with('error', 'You are not in this lobby.');
+            return redirect()->route('welcome')->with('error', 'You are not in this lobby.');
         }
 
         $game->users()->detach($user->id);
@@ -220,13 +224,13 @@ class LobbyController extends Controller
         // Wenn Host verlässt: Lobby schließen
         if ($user->id === $game->host_id) {
             $game->delete();
-            return redirect('/')->with('success', 'Lobby closed.');
+            return redirect('/welcome')->with('success', 'Lobby closed.');
         }
 
         $game->load('users', 'host');
         event(new UserLeftLobby($game, $user));
 
-        return redirect('/')->with('success', 'Lobby closed.');
+        return redirect('/welcome')->with('success', 'Lobby closed.');
     }
 
    /**
@@ -271,5 +275,22 @@ class LobbyController extends Controller
         event(new UserKickedFromLobby($game, $userToKick));
 
         return back()->with('success', $userToKick->name . ' has been kicked from the lobby.');
+    }
+    public function players(Game $game): JsonResponse
+    {
+
+        // Nutzer der Lobby als {id, name} liefern
+        $game->loadMissing(['users:id,name']);
+
+        return response()->json([
+            //Hole die Spieler Werte
+            'players'  => $game->users->map(fn ($user) => [
+                'id'   => $user->id,
+                'name' => $user->name,
+            ])->values(),
+            'hostId'   => $game->host_id, //Hole den Host
+            'gameCode' => $game->game_code, // Hole den Game Code
+
+        ]);
     }
 }
