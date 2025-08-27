@@ -32,7 +32,6 @@ Route::get('/', function () {
 });
 Route::get('/welcome', function () {
     $user = Auth::user();
-dd("Welcome");
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),

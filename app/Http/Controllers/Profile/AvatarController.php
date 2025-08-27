@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Image;
 use App\Http\Controllers\Controller;
+use Illuminate\Validation\Rule;
 
 class AvatarController extends Controller
 {
@@ -28,16 +29,16 @@ class AvatarController extends Controller
 
     public function choose(Request $request)
     {
-
-        $data = $request->validate([
-            'avatar_id' => ['required','exists:images,id'],
+        $validated = $request->validate([
+            'avatar_id' => [
+                'required',
+                'integer',
+                Rule::exists('images', 'id')->where('type', 'avatar'),
+            ],
         ]);
-        
-        $user = $request->user();
-        $user->avatar_id = $data['avatar_id'];
-        $user->save();
 
+        $request->user()->update(['avatar_id' => $validated['avatar_id']]);
 
-        return redirect('/welcome');
-        }
+        return redirect()->route('welcome', [], 303);
+    }
 }

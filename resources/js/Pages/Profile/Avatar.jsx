@@ -3,27 +3,17 @@ import { Head, router } from '@inertiajs/react';
 import Navbar from '@/Components/Navbar';
 
 export default function Avatar({ avatars = [], selected = null }) {
-    const [value, setValue] = useState(selected ?? (avatars[0]?.id ?? null));
     const [index, setIndex] = useState(selected ? Math.max(0, avatars.findIndex(avatar => avatar.id === selected)) : 0);
 
+    const value = avatars[index]?.id ?? null;
+
     const submit = () => {
-        if (!value) return;
+      const avatar_id = value;
+      if (!value) return;
         
-        let url = (typeof route === 'function')
-            ? route('profile.avatar.choose', {}, false)
-            : '/profile/avatar/choose';
-
-        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-        router.post(
-            url,
-            { avatar_id: value },
-            {
-                headers: token ? { 'X-CSRF-TOKEN': token } : {},
-                onSuccess: () =>
-                    router.visit((typeof route === 'function') ? route('welcome', {}, false) : '/welcome'),
-            }
-        );
+        router.post(route('profile.avatar.choose'), { avatar_id }, {
+          onSuccess: () => router.visit(route('welcome')),
+        });
     };
 
     const prev = () => setIndex(i => (avatars.length ? (i > 0 ? i - 1 : avatars.length - 1) : 0));
