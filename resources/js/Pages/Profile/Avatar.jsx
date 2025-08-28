@@ -9,11 +9,24 @@ export default function Avatar({ avatars = [], selected = null }) {
 
     const submit = () => {
       const avatar_id = value;
-      if (!value) return;
+      if (!avatar_id) return;
+
+      const hasRoute = typeof route === 'function';
+      const chooseUrl = hasRoute ? route('profile.avatar.choose') : '/profile/avatar/choose';
+      const welcomeUrl = hasRoute ? route('welcome') : '/welcome';
         
-        router.post(route('profile.avatar.choose'), { avatar_id }, {
-          onSuccess: () => router.visit(route('welcome')),
-        });
+      router.post(
+        chooseUrl,
+        { avatar_id },
+        {
+          onSuccess: () => router.visit(welcomeUrl),
+          onFinish: () => {
+            if (window.location.pathname.includes('/profile/avatar')) {
+              window.location.assign(welcomeUrl);
+            }
+          },
+        }
+      );
     };
 
     const prev = () => setIndex(i => (avatars.length ? (i > 0 ? i - 1 : avatars.length - 1) : 0));
