@@ -61,11 +61,11 @@ export default function LoadingScreen({
                 <img
                     src="/images/BG_dark.png"
                     alt="Hintergrund"
-                    className="absolute inset-0 w-full h-full object-cover z-0"
+                    className="absolute inset-0 z-0 object-cover w-full h-full"
                 />
 
                 {/* Content */}
-                <div className="absolute inset-0 px-10 pt-[100px] flex">
+                <div className="absolute inset-0 px-10 pt-[100px] flex mt-[8%]">
                     {/* Rules and tips */}
                     <div className="w-1/2 pr-10">
                     <h3 className="text-2xl font-bold text-[#FBE122] border-b border-[#FBE122] mb-4">Aktive Regeln</h3>
@@ -76,12 +76,12 @@ export default function LoadingScreen({
                         </div>
                     ))}
 
-                    <h3 className="text-lg font-bold mt-6 mb-2">Spieletipps</h3>
+                    <h3 className="mt-6 mb-2 text-lg font-bold">Spieletipps</h3>
                     <p className="text-sm whitespace-pre-line">{tips}</p>
                     </div>
 
                     {/* Spielerstatus */}
-                    <div className="w-1/2 pl-10 flex flex-col gap-4">
+                    <div className="flex flex-col w-1/2 gap-4 pl-10">
                         {readyPlayers.map((player, index) => (
                             <div
                                 key={index}
@@ -123,7 +123,7 @@ export default function LoadingScreen({
                     </div>
 
                     {/* Status + Buttons */}
-                    <div className="fixed bottom-8 right-8 flex flex-col items-end gap-2 z-40">
+                    <div className="fixed z-40 flex flex-col items-end gap-2 bottom-8 right-8">
                         <div className="flex items-center gap-2 text-sm">
                             <span className="text-white">
                                 {allReady
@@ -148,7 +148,7 @@ export default function LoadingScreen({
                                 <img
                                     src="/images/start-game-button.png"
                                     alt="Spiel starten"
-                                    className="w-full h-full object-contain"
+                                    className="object-contain w-full h-full"
                                 />
                             </button>
                         ) : (
@@ -159,24 +159,10 @@ export default function LoadingScreen({
                                 <img
                                     src="/images/ready-button.png"
                                     alt="Bereit"
-                                    className="w-full h-full object-contain"
+                                    className="object-contain w-full h-full"
                                 />
                             </button>
                         )}
-                        <button
-                            onClick={() =>
-                                router.post(
-                                    route("lobby.leave", { game: gameCode })
-                                )
-                            }
-                            className="w-[150px] h-[45px] bg-transparent border-none"
-                        >
-                            <img
-                                src="/images/leave-button.png"
-                                alt="Lobby verlassen"
-                                className="w-full h-full object-contain"
-                            />
-                        </button>
                         {isHost && (
                             <button
                                 onClick={() =>
@@ -190,9 +176,9 @@ export default function LoadingScreen({
                                 className="w-[150px] h-[45px] bg-transparent border-none"
                             >
                                 <img
-                                    src="/images/kick-button.png"
+                                    src="/images/kick-player-button.png"
                                     alt="Spieler kicken"
-                                    className="w-full h-full object-contain"
+                                    className="object-contain w-full h-full"
                                 />
                             </button>
                         )}

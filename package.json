@@ -23,7 +23,7 @@
         "vite": "^4.5.11"
     },
     "dependencies": {
-        "laravel-echo": "^2.1.6",
+        "laravel-echo": "^2.2.0",
         "motion": "^12.5.0",
         "pusher-js": "^8.4.0",
         "react": "^19.0.0",

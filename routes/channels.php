@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Broadcast;
 use App\Models\Game;
-use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,20 +14,16 @@ use App\Models\User;
 |
 */
 
-Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
-});
-
-Broadcast::channel('lobby.{gameCode}', function (User $user, $gameCode) {
+Broadcast::channel('lobby.{gameCode}', function ($user, $gameCode) {
     $game = Game::where('game_code', $gameCode)->first();
 
     // Check if user is logged in
-    if (!$game || !$user) {
+    if (!$game) {
         return false;
     }
 
     if ($game->users->contains($user->id)) {
-        return ['id' => $user->id, 'name' => $user->name];
+        return ['id' => $user->id, 'name' => $user->name, 'avatar' => $user->avatar ?? null];
     }
 
     return false;

@@ -12,24 +12,42 @@ export default function Lobby({ game, auth }) {
     // Polling alle 3 Sekunden (Fallback, falls WS ausfällt)
     useEffect(() => {
         const interval = setInterval(() => {
-            router.reload({ only: ["lobby"], preserveScroll: true });
+            router.reload({ only: ["game"], preserveScroll: true });
         }, 3000);
         return () => clearInterval(interval);
     }, []);
 
-    // Automatisch Updaten nach der Liste
     useEffect(() => {
+        if (Array.isArray(game?.users)) {
+            setPlayers((prev) => {
+                const keep = prev.filter(p => p?.id === 999);
+                const byId = {};
+                [...game.users, ...keep].forEach(u => { if (u?.id != null) byId[u.id] = u; });
+                return Object.values(byId);
+            });
+        }
+    }, [game?.users?.length]);
+
+    useEffect(() => {
+        const dedupePush = (list, u) => {
+            if (!u?.id) return list;
+            return list.some(p => p?.id === u.id) ? list : [...list, u]; 
+        };
+
+        const onHydrate = (e) => {
+            const members = e.detail?.members || [];
+            setPlayers((prev) => {
+                const byId = {};
+                [...members, ...prev].forEach(u => { if (u?.id != null) byId[u.id] = u; });
+                return Object.values(byId);
+            });
+        };
+
         const onJoin = (e) => {
             const user = e.detail?.user;
             if (!user) return;
-            // eigenen Join ignorieren
             if (auth?.user && user.id === auth.user.id) return;
-
-            setPlayers(prev =>
-                prev.find(p => p?.id === user.id)
-                    ? prev
-                    : [...prev, { id: user.id, name: user.name, avatar: '/images/avatar.png' }]
-            );
+            setPlayers(prev => dedupePush(prev, user));
         };
 
         const onLeave = (e) => {
@@ -38,20 +56,27 @@ export default function Lobby({ game, auth }) {
             setPlayers(prev => prev.filter(p => p?.id !== user.id));
         };
 
+        const onGameSync = (e) => {
+            const users = e.detail?.users || [];
+            setPlayers((prev) => {
+                const byId = {};
+                [...users, ...prev].forEach(u => { if (u?.id != null) byId[u.id] = u; });
+                return Object.values(byId);
+            });
+        };
+
+        window.addEventListener('lobby:members-hydrate', onHydrate);
         window.addEventListener('lobby:new-join', onJoin);
         window.addEventListener('lobby:user-leave', onLeave);
+        window.addEventListener('lobby:game-sync', onGameSync);
 
         return () => {
+            window.removeEventListener('lobby:members-hydrate', onHydrate);
             window.removeEventListener('lobby:new-join', onJoin);
             window.removeEventListener('lobby:user-leave', onLeave);
-        };
-    }, []);
-
-    const handleLeave = () => {
-        router.post(route('lobby.leave', { game: game.id }), {}, {
-            onSuccess: () => router.visit('/Welcome')
-        });
-    };
+            window.removeEventListener('lobby:game-sync', onGameSync);
+        }
+    }, [auth?.user?.id]);
 
     const handleContinue = () => {
     router.post(route('loadingscreen'), {
@@ -105,7 +130,7 @@ export default function Lobby({ game, auth }) {
                 <img
                     src="/images/BG_dark.png"
                     alt="Background"
-                    className="absolute inset-0 w-full h-full object-cover z-0"
+                    className="absolute inset-0 z-0 object-cover w-full h-full"
                 />
 
                 {/* Lobby Code */}
@@ -126,7 +151,7 @@ export default function Lobby({ game, auth }) {
                 </div>
 
                 {/* Spielerliste */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col gap-6 items-start z-30">
+                <div className="absolute z-30 flex flex-col items-start gap-6 -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
                     {[0, 1, 2, 3].map((i) => {
                         const player = players[i];
                         return (
@@ -135,7 +160,7 @@ export default function Lobby({ game, auth }) {
                                     <img
                                         src={player?.avatar || "/images/avatar.png"}
                                         alt={player?.name || "Spieler"}
-                                        className="w-full h-full object-cover"
+                                        className="object-cover w-full h-full"
                                     />
                                 </div>
                                 <span className="text-[20px] font-bold text-white">
@@ -154,12 +179,12 @@ export default function Lobby({ game, auth }) {
                     players.length < 2 ? (
                         <div className="absolute bottom-6 right-6 text-[14px] text-white z-30 flex items-center gap-2">
                             <span>Du benötigst mindestens zwei Spieler</span>
-                            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                            <div className="w-4 h-4 border-2 border-white rounded-full border-t-transparent animate-spin" />
                         </div>
                     ) : (
                         <button
                             onClick={handleContinue}
-                            className="absolute bottom-6 right-6 mr-7 z-30 hover:scale-105 transition-transform"
+                            className="absolute z-30 transition-transform bottom-6 right-6 mr-7 hover:scale-105"
                         >
                             <img
                                 src="/images/continue-button.png"
@@ -175,7 +200,7 @@ export default function Lobby({ game, auth }) {
                     <div className="absolute top-[550px] right-6 z-30">
                         <button
                             onClick={toggleTestPlayer}
-                            className="px-3 py-1 bg-white text-black text-xs rounded"
+                            className="px-3 py-1 text-xs text-black bg-white rounded"
                         >
                             {testPlayerAdded ? "Testspieler entfernen" : "Testspieler hinzufügen"}
                         </button>

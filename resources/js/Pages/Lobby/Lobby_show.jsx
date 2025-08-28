@@ -11,17 +11,42 @@ export default function LobbyShow({ auth, game: initialGame }) {
       return;
     }
 
+    const norm = (member) => ({
+      id: member?.id ?? member?.user_id ?? member?.info?.id,
+      name: member?.name ?? member?.info?.name ?? `User ${member?.id ?? ''}`,
+      avatar: member?.avatar ?? member?.info?.avatar ?? '/images/avatar.png',
+    });
+
     const channelName = `lobby.${initialGame.game_code}`;
     const channel = echo.join(channelName)
       .subscribed(() => console.log('[Lobby_show] subscribed', channelName))
       .error((e) => console.error('[Lobby_show] channel error', e))
-      .here(() => { /* no-op: nur neue anzeigen */ })
-      .joining((user) => {
-        if (!user || (auth?.user && user.id === auth.user.id)) return;
+
+      // Send initial Memberlist
+      .here((members) => {
+        const normalized = (members ||  []).map(norm).filter(user => user.id != null);
+        window.dispatchEvent(new CustomEvent('lobby:members-hydrate', { detail: { members: normalized } }));
+      })
+
+      // New User
+      .joining((member) => {
+        const user = norm(member);
+        if (!user?.id) return;
+        if (auth?.user && user.id === auth.user.id) return;
         window.dispatchEvent(new CustomEvent('lobby:new-join', { detail: { user } }));
       })
-      .leaving((user) => {
+
+      // User leaves
+      .leaving((member) => {
+        const user = norm(member);
+        if (!user?.id) return;
         window.dispatchEvent(new CustomEvent('lobby:user-leave', { detail: { user } }));
+      })
+
+      // Fill DB-list
+      .listen('.user-joined', (e) => {
+        const users = (e?.game?.users || []).map(norm);
+        window.dispatchEvent(new CustomEvent('lobby:game-sync', { detail: { users } }));
       });
 
     return () => { try { echo.leave(channelName); } catch {} };
