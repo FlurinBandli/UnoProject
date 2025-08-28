@@ -95,10 +95,17 @@ class GameService
     }
 
     // Überprüft, ob eine Karte gespielt werden kann
-    public function isCardPlayable(Card $card): bool
+    public function isCardPlayable(Card $card)
     {
         $cardActions = $card->action->pluck('action_name')->toArray();
         $topCardActions = $this->state->topCard->action->pluck('action_name')->toArray();
+
+        // Wenn Hausregel +2 stacken aktiv ist, können nur +2 Karten gespielt werden
+        if ($this->state->houseRules[3] === true && $this->state->penaltyCount > 0) {
+            if ($topCardActions == '+2') {
+                return array_intersect($cardActions, $topCardActions);
+            }
+        }
 
         return $card->color_id === $this->state->topCard->color_id ||
             array_intersect($cardActions, $topCardActions) ||
@@ -305,15 +312,24 @@ class GameService
         }
 
         if ($effects['draw']) {
+
             $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
-            $this->drawMultipleCards($targetId, $effects['draw']);
+
+            // Wenn Hausregel +2 stacken aktiv ist, den penaltyCount erhöhen und keine Karten ziehen
+            if ($this->state->houseRules[3] === true) {
+                $this->state->penaltyCount += 2;
+            } else {
+                $this->drawMultipleCards($targetId, $effects['draw']);
+            }
         }
+
         if ($effects['wild']) {
             return [
                 'message' => 'Farbe auswählen',
                 'availableColors' => Color::where('color', '!=', 'black')->get(),
             ];
         }
+
         if ($effects['skip']) {
             $this->nextPlayer();
             $this->nextPlayer();

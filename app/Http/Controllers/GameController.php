@@ -49,6 +49,7 @@ class GameController extends Controller
         $rules = HouseRule::query()->get(['id', 'enabled'])
             ->pluck('enabled', 'id')->map(fn($enabled) => (bool)$enabled)->toArray();
 
+
         $this->game->state->houseRules = $rules;
 
         $session = GameSession::create([
@@ -86,15 +87,16 @@ class GameController extends Controller
             return response()->json(['error' => 'Du hast bereits gezogen']);
         }
 
-        // Hausregel für stacken
+        // Hausregel für stacken von +2 Karten
         if ($this->game->state->houseRules[3] ?? false === true && $this->game->state->penaltyCount > 0) {
             for ($i = 1; $i < $this->game->state->penaltyCount; $i++) {
                 $this->game->drawCardForPlayer($playerId);
             }
+            $this->game->state->penaltyCount = 0;
         }
         $card = $this->game->drawCardForPlayer($playerId);
         // Hausregel Ziehen bis spielbar
-        if (($this->game->state->houseRules[2] ?? false) === true) {
+        if ($this->game->state->houseRules[2] ?? false === true) {
             $this->game->state->hasDrawnCard = false;
         } else {
             $this->game->state->hasDrawnCard = true;
