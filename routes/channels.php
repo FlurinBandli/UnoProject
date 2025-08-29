@@ -14,17 +14,17 @@ use App\Models\Game;
 |
 */
 
-Broadcast::channel('lobby.{gameCode}', function ($user, $gameCode) {
-    $game = Game::where('game_code', $gameCode)->first();
+Broadcast::channel('lobby.{code}', function ($user, $code) {
+    $game = Game::where('game_code', $code)->first();
 
     // Check if user is logged in
     if (!$game) {
         return false;
     }
 
-    if ($game->users->contains($user->id)) {
-        return ['id' => $user->id, 'name' => $user->name, 'avatar' => $user->avatar ?? null];
-    }
-
-    return false;
+    return [
+        'id' => $user->id,
+        'name' => $user->name,
+        'profile_image' => method_exists($user, 'getProfilePhotoUrlAttribute') ? $user->profile_photo_url : '/images/avatar.png',
+    ];
 });

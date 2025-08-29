@@ -15,13 +15,7 @@ export default function LoadingScreen({
     // Host und Testuser immer Ready
     const [readyPlayers, setReadyPlayers] = useState(() =>
         players.map(p => {
-
-            // alle spieler für Testzwecke als Ready definieren
-            //TODO anpssen nach dem Testen
-            //if (p.id === hostId || p.id === 999) {
-                return { ...p, isReady: true };
-            //}
-            return p;
+            return { ...p, isReady: true }; // TODO: real logic
         })
     );
 
@@ -90,7 +84,7 @@ export default function LoadingScreen({
                                 {/* Avatar + Name */}
                                 <div className="flex items-center gap-4">
                                     <img
-                                        src={player.avatar}
+                                        src={player.profile_image || '/images/avatar.png'}
                                         alt="Avatar"
                                         className="w-[64px] h-[64px] rounded-full object-cover border-[2px] border-white"
                                     />

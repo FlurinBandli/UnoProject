@@ -9,6 +9,12 @@ export default function Lobby({ game, auth }) {
     const [testPlayerAdded, setTestPlayerAdded] = useState(false);
     const maxPlayers = 4;
 
+    useEffect(() => {
+        if (game?.status === 'loading') {
+            router.visit(route('loadingscreen.show', { code: game.game_code }));
+        }
+    }, [game?.status]);
+
     // Polling alle 3 Sekunden (Fallback, falls WS ausfällt)
     useEffect(() => {
         const interval = setInterval(() => {
@@ -79,13 +85,9 @@ export default function Lobby({ game, auth }) {
     }, [auth?.user?.id]);
 
     const handleContinue = () => {
-    router.post(route('loadingscreen'), {
-            players,
-            rules: [],
-            isHost,
-            hostId: auth.user?.id,
-        currentPlayerId:auth.user?.id,
-            gameCode: game.game_code,
+        router.post(route('loadingscreen'), { gameCode: game.game_code }, {
+            preserveScroll: true,
+            onError: (err) => console.error('Start failed', err),
         });
     };
 
@@ -105,7 +107,7 @@ export default function Lobby({ game, auth }) {
         navigator.clipboard.writeText(game.game_code);
     };
 
-    const toggleTestPlayer = () => {
+/*     const toggleTestPlayer = () => {
         if (testPlayerAdded) {
             setPlayers(prev => prev.filter(p => p?.id !== 999));
             setTestPlayerAdded(false);
@@ -117,7 +119,7 @@ export default function Lobby({ game, auth }) {
             setTestPlayerAdded(true);
         }
     };
-
+ */
     return (
         <>
             {/* Mount: kümmert sich NUR um WebSocket-Events, rendert nichts */}
@@ -196,7 +198,7 @@ export default function Lobby({ game, auth }) {
                 )}
 
                 {/* Testspieler-Button für Host */}
-                {isHost && (
+                {/* {isHost && (
                     <div className="absolute top-[550px] right-6 z-30">
                         <button
                             onClick={toggleTestPlayer}
@@ -205,7 +207,7 @@ export default function Lobby({ game, auth }) {
                             {testPlayerAdded ? "Testspieler entfernen" : "Testspieler hinzufügen"}
                         </button>
                     </div>
-                )}
+                )} */}
             </div>
         </>
     );

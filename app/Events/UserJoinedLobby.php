@@ -45,10 +45,10 @@ class UserJoinedLobby implements ShouldBroadcastNow
     public function broadcastWith(): array
     {
         // Eager load necessary relationships for the game object
-        $this->game->load('users:id,name,avatar', 'host:id,name,avatar');
+        $this->game->load('users:id,name,profile_image', 'host:id,name,profile_image');
         return [
             'game' => $this->game->toArray(),
-            'user' => $this->user->only(['id','name','avatar'])
+            'user' => $this->user->only(['id','name','profile_image'])
         ];
     }
 }

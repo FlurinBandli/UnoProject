@@ -1,28 +1,23 @@
 // resources/js/Pages/Lobby/Lobby_show.jsx
 import { useEffect } from 'react';
+import { router } from '@inertiajs/react';
 
 export default function LobbyShow({ auth, game: initialGame }) {
   useEffect(() => {
     if (!initialGame?.game_code) return;
-
     const echo = window.Echo;
-    if (!echo) {
-      console.error('Echo nicht initialisiert – prüfe resources/js/bootstrap.js & app.jsx-Import');
-      return;
-    }
+    if (!echo) return;
 
     const norm = (member) => ({
       id: member?.id ?? member?.user_id ?? member?.info?.id,
       name: member?.name ?? member?.info?.name ?? `User ${member?.id ?? ''}`,
-      avatar: member?.avatar ?? member?.info?.avatar ?? '/images/avatar.png',
+      avatar: member?.profile_image ?? member?.info?.profile_image ?? '/images/avatar.png',
     });
 
     const channelName = `lobby.${initialGame.game_code}`;
     const channel = echo.join(channelName)
       .subscribed(() => console.log('[Lobby_show] subscribed', channelName))
-      .error((e) => console.error('[Lobby_show] channel error', e))
-
-      // Send initial Memberlist
+      .error((err) => console.error('[Lobby_show] channel error', err))
       .here((members) => {
         const normalized = (members ||  []).map(norm).filter(user => user.id != null);
         window.dispatchEvent(new CustomEvent('lobby:members-hydrate', { detail: { members: normalized } }));
@@ -47,6 +42,20 @@ export default function LobbyShow({ auth, game: initialGame }) {
       .listen('.user-joined', (e) => {
         const users = (e?.game?.users || []).map(norm);
         window.dispatchEvent(new CustomEvent('lobby:game-sync', { detail: { users } }));
+      })
+
+      // Move to Loadingscreen
+      .listen('.game-started', (e) => {
+        console.log('[lobby_show] game-started received', e);
+        if (e?.url) {
+          router.visit(e.url, {
+            onError: (err) => {
+              console.warn('[lobby_show] visit failed, fallback to hard nav', err);
+              window.location.assign(e.url);
+            },
+            onCancelToken: () => window.location.assign(e.url)
+          });
+        }
       });
 
     return () => { try { echo.leave(channelName); } catch {} };

@@ -3,6 +3,7 @@ use App\Models\Game;
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LobbyController;
+use App\Http\Controllers\LoadingScreenController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -62,18 +63,13 @@ Route::middleware('auth')->group(function () {
 
 });
 
-
-
-
-
-
 //Lobby routes
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
     Route::get('/lobby/{game:game_code}', [LobbyController::class, 'show'])->name('lobby.show');
     Route::post('/lobby/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
     Route::delete('/lobby/{lobby}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
-    Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
+    Route::post('/lobby/{game}/start', [LobbyController::class, 'start'])->name('lobby.start');
     //Route::post('/lobby', [LobbyController::class, 'start'])->name('lobby.index');
 
     Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
@@ -82,8 +78,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/lobby/{game:game_code}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
 
     Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
-
 });
+
+// Loadingscreen
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/loading/{code}', [LoadingScreenController::class, 'store'])->name('loadingscreen');
+    Route::get('/loading/{code}', [LoadingScreenController::class, 'show'])->name('loadingscreen.show');
+});
+
 Route::view('/action-simulator', 'action_simulator');
 
 Route::view('/house-rules-simulator', 'house_rules_simulator');

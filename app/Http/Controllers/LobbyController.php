@@ -293,4 +293,15 @@ class LobbyController extends Controller
 
         ]);
     }
+
+    public function start(Request $request, Game $game)
+    {
+        abort_unless($game->host_id === $request->user()->id, 403);
+        $count = $game->users()->count();
+        if ($count < 2) {
+            return back()->with('error', 'Du benötigst mindestens zwei Spieler.');
+        }
+
+        return redirect()->route('loadingscreen.show', ['code' => $game->game_code]);
+    }
 }
