@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Events\UserJoinedLobby;
 use App\Events\UserKickedFromLobby;
 use App\Events\UserLeftLobby;
+use App\Events\MoveToLoadingScreen;
 use App\Models\Game;
 use App\Models\User;
 use Exception;
@@ -297,11 +298,18 @@ class LobbyController extends Controller
     public function start(Request $request, Game $game)
     {
         abort_unless($game->host_id === $request->user()->id, 403);
-        $count = $game->users()->count();
-        if ($count < 2) {
+
+        if ($game->users()->count() < 2) {
             return back()->with('error', 'Du benötigst mindestens zwei Spieler.');
         }
 
-        return redirect()->route('loadingscreen.show', ['code' => $game->game_code]);
+        $game->status = 'loading';
+        $game->save();
+
+        $url = route('loadingscreen.show', ['code' => $game->game_code], false);
+
+        broadcast(new MoveToLoadingScreen($game->game_code, $url))->toOthers();
+
+        return response()->json(['url' => $url], 200);
     }
 }

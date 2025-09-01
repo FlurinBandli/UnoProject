@@ -85,8 +85,11 @@ export default function Lobby({ game, auth }) {
     }, [auth?.user?.id]);
 
     const handleContinue = () => {
-        router.post(route('loadingscreen'), { gameCode: game.game_code }, {
-            preserveScroll: true,
+        router.post(route('lobby.start', { game: game.game_code }), {}, {
+            onSuccess: (page) => {
+                const url = page?.props?.url || route('loadingscreen.show', { code: game.game_code });
+                router.visit(url);
+            },
             onError: (err) => console.error('Start failed', err),
         });
     };

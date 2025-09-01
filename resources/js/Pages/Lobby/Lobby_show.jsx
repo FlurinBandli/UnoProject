@@ -46,14 +46,10 @@ export default function LobbyShow({ auth, game: initialGame }) {
 
       // Move to Loadingscreen
       .listen('.game-started', (e) => {
-        console.log('[lobby_show] game-started received', e);
         if (e?.url) {
           router.visit(e.url, {
-            onError: (err) => {
-              console.warn('[lobby_show] visit failed, fallback to hard nav', err);
-              window.location.assign(e.url);
-            },
-            onCancelToken: () => window.location.assign(e.url)
+            onError: () => window.location.assign(e.url),
+            onCancelToken: () => window.location.assign(e.url),
           });
         }
       });
