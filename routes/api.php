@@ -43,4 +43,3 @@ Route::post('/house-rules/{id}/toggle', [HouseRulesController::class, 'toggle'])
 
 Route::get('/lobby/{game:game_code}/players', [LobbyController::class, 'players'])
     ->name('api.lobby.players');
-

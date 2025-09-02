@@ -49,9 +49,4 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Lobby::class);
     }
-
-    public function avatarImage()
-    {
-        return $this->belongsTo(Image::class, 'avatar_id');
-    }
 }

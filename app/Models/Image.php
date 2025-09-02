@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Image extends Model
 {
-    protected $fillable = ['avatar_id', 'name', 'path', 'type', 'sort_order'];
+    use HasFactory;
 
-    protected $appends = ['url'];
-
-    public function getUrlAttribute(): string
+    protected $fillable = ['bild_value'];
+    public $timestamps = false;
+    public function cards()
     {
-        return asset($this->path);
+        return $this->hasMany(Card::class);
     }
 }

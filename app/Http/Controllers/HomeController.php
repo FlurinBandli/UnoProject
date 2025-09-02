@@ -18,6 +18,6 @@ class HomeController extends Controller
         $user = Auth::user();
 
         // Pass the user data to the view
-        return view('welcome', compact('user'));
+        return view('home', compact('user'));
     }
 }
