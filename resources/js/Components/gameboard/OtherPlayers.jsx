@@ -6,21 +6,24 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
   // Positionierung der Karten je nach Spielerplatz
   const positionStyles = {
     left: {
-      stackPos: 'top-1/2 -left-6 -translate-y-1/2',
+      stackPos: 'top-1/2 -left-8 -translate-y-1/2',
     },
     top: {
-      stackPos: 'left-1/2 -translate-x-1/2 -top-[60px]',
+      stackPos: 'left-1/2 -translate-x-1/2 -top-[70px]',
     },
     right: {
-      stackPos: 'top-1/2 -right-[85px] -translate-y-1/2',
+      stackPos: 'top-1/2 -right-[105px] -translate-y-1/2',
     },
   };
 
   // Definiert das Layout der Karten
   const total = cards.length;
   const maxVisible = 7;
-  const stackedCards = Math.max(0, total - maxVisible);
+  const stackedCount = Math.max(0, total - maxVisible);
   const visibleCount = Math.min(total, maxVisible);
+  const stackLimit = 3;
+  const stackedCards = Math.min(stackedCount, stackLimit);
+
   const openSpacing = 60;
   const closedSpacing = position === 'left' ? 5 : -5;
   const fanRange = isCurrentPlayer ? 45 : 0;
@@ -36,6 +39,12 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
       : position === 'right'
       ? -90
       : 0;
+
+  const visibleCards = cards.slice(0, visibleCount);
+  const stackedCardsShown = cards.slice(
+    visibleCount,
+    visibleCount + stackedCards
+  );
 
   // Positionierung des Zählers der gestapelten Karten
   const stackCounter =
@@ -58,48 +67,34 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
           {' '}
           <div className="relative w-full h-full">
             {/* Zähler für zusätzliche Karten */}
-            {stackedCards > 0 && (
+            {stackedCount > 0 && (
               <div
                 className={`${stackCounter} text-black text-2xl font-semibold z-[500]`}
               >
-                +{stackedCards}
+                +{stackedCount}
               </div>
             )}
             {/* Karten rendern */}
-            {cards.map((card, index) => {
-              const isStacked = total > maxVisible && index >= maxVisible;
-              const rotate =
-                isStacked && isCurrentPlayer
-                  ? 22.5
-                  : isStacked && !isCurrentPlayer
-                  ? 0
-                  : flipped
-                  ? fanRange / 2 - step * index
-                  : -fanRange / 2 + step * index;
+            {visibleCards.map((card, index) => {
+              const rotate = flipped
+                ? fanRange / 2 - step * index
+                : -fanRange / 2 + step * index;
 
               // Positionierung im Fächer
               const centerIndex = (visibleCount - 1) / 2;
               const distanceFromCenter = index - centerIndex;
               const maxLift = 30;
-              const translateY =
-                isStacked && isCurrentPlayer
-                  ? 12
-                  : isCurrentPlayer && !isStacked
-                  ? index > centerIndex
-                    ? -maxLift + distanceFromCenter * 15
-                    : -maxLift - distanceFromCenter * 15
-                  : 0;
+              const translateY = isCurrentPlayer
+                ? index > centerIndex
+                  ? -maxLift + distanceFromCenter * 15
+                  : -maxLift - distanceFromCenter * 15
+                : 0;
 
               // Karten skalieren
               const scale = isCurrentPlayer ? 1.1 : 1;
 
               // Basisposition der Karten je nach Position
-              const base = isStacked
-                ? position === 'top' || position === 'right'
-                  ? (index - maxVisible + 1) * closedSpacing
-                  : (visibleCount - 1) * openSpacing +
-                    (index - maxVisible + 1) * closedSpacing
-                : index * openSpacing;
+              const base = index * openSpacing;
 
               return (
                 <img
@@ -109,13 +104,46 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
                   className={`w-[125px] h-[195px] absolute`}
                   style={{
                     [offsetAxis]: `${base}px`,
-                    zIndex:
-                      position === 'left'
-                        ? cards.length - index
-                        : isStacked &&
-                          (position === 'top' || position === 'right')
-                        ? visibleCount - index - 1
-                        : index,
+                    zIndex: position === 'left' ? -index : index,
+                    transform: `rotate(${
+                      positionRotation + rotate
+                    }deg) scale(${scale}) translateY(${translateY}px)`,
+                  }}
+                />
+              );
+            })}
+
+            {stackedCardsShown.map((card, index) => {
+              const rotate = isCurrentPlayer
+                ? 22.5
+                : !isCurrentPlayer
+                ? 0
+                : flipped
+                ? fanRange / 2 - step * index
+                : -fanRange / 2 + step * index;
+
+              // Positionierung im Fächer
+              const translateY = isCurrentPlayer ? 12 : 0;
+
+              // Karten skalieren
+              const scale = isCurrentPlayer ? 1.1 : 1;
+
+              // Basisposition der Karten je nach Position
+              const base =
+                position === 'top' || position === 'right'
+                  ? index * closedSpacing
+                  : visibleCount * openSpacing +
+                    (index - maxVisible + 1) * closedSpacing;
+
+              return (
+                <img
+                  key={`${card}-${index}`}
+                  src="/images/cards/backside.svg"
+                  alt="Card Backside"
+                  className={`w-[125px] h-[195px] absolute`}
+                  style={{
+                    [offsetAxis]: `${base}px`,
+                    zIndex: index - 10,
                     transform: `rotate(${
                       positionRotation + rotate
                     }deg) scale(${scale}) translateY(${translateY}px)`,

@@ -91,6 +91,7 @@ class GameService
             'storedEffects' => $this->state->storedEffects ?? [],
             'houseRules' => $this->state->houseRules,
             'penaltyCount' => $this->state->penaltyCount,
+            'direction' => $this->state->direction,
         ];
     }
 
@@ -182,7 +183,6 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-
         $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
         $this->state->topCard = $cards->pop();
 
@@ -238,6 +238,7 @@ class GameService
                 'hands' => $this->getFormattedHands(),
                 'topCard' => $this->formatCard($this->state->topCard),
                 'currentPlayer' => $this->state->currentPlayer,
+                'direction' => $this->state->direction,
             ];
         }
 
@@ -253,6 +254,7 @@ class GameService
                 'playedCard' => $this->formatCard($played),
                 'hands' => $this->getFormattedHands(),
                 'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
+                'direction' => $this->state->direction,
             ];
         }
 
@@ -265,6 +267,7 @@ class GameService
             'currentPlayer' => $this->state->currentPlayer,
             'hands' => $this->getFormattedHands(),
             'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
+            'direction' => $this->state->direction,
         ];
     }
 

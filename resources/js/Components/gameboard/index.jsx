@@ -46,9 +46,6 @@ das die Webseite nicht gefälscht wurde*/
     })();
   }, []);
 
-
-
-
   // zuerst einmal Spieler laden
   useEffect(() => {
     if (!gameCode) return;
