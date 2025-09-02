@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\DB;
 use App\Models\Game;
 
 /*
@@ -14,17 +15,20 @@ use App\Models\Game;
 |
 */
 
-Broadcast::channel('lobby.{code}', function ($user, $code) {
-    $game = Game::where('game_code', $code)->first();
+Broadcast::routes([
+    'middleware' => ['web', 'auth'],
+]);
 
-    // Check if user is logged in
-    if (!$game) {
+Broadcast::channel('lobby.{code}', function ($user, $code) {
+    $inGame = Game::where('game_code', $code)->value('id');
+    if (!$gameId) {
         return false;
     }
-
-    return [
-        'id' => $user->id,
-        'name' => $user->name,
-        'profile_image' => method_exists($user, 'getProfilePhotoUrlAttribute') ? $user->profile_photo_url : '/images/avatar.png',
-    ];
+    
+    $inGame = DB::table('game_user')
+        ->where('game_id', $gameId)
+        ->where('user_id', $user->id)
+        ->exists();
+    
+    return $inGame ? ['id' => $user->id, 'name' => $user->name] : false;
 });

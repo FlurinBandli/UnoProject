@@ -12,23 +12,38 @@ import Pusher from 'pusher-js';
 import axios from 'axios';
 
 window.Pusher = Pusher;
-window.Pusher.logToConsole = true;
+
+const token = document.head.querySelector('meta[name="csrf-token"]');
+if (token) {
+    axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
+}
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+axios.defaults.withCredentials = true;
+
+window.axios = axios;
 
 window.Echo = new Echo({
     broadcaster: 'reverb',
     key: import.meta.env.VITE_REVERB_APP_KEY,
-    wsHost: import.meta.env.VITE_REVERB_HOST,
-    wsPort: Number(import.meta.env.VITE_REVERB_PORT ?? 80),
-    wssPort: Number(import.meta.env.VITE_REVERB_PORT ?? 443),
-    forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
+    wsHost: import.meta.env.VITE_REVERB_HOST ?? window.location.hostname,
+    wsPort: Number(import.meta.env.VITE_REVERB_PORT ?? 6001),
+    wssPort: Number(import.meta.env.VITE_REVERB_PORT ?? 6001),
+    forceTLS: false,
     enabledTransports: ['ws', 'wss'],
-});
 
-axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
-axios.interceptors.request.use(config => {
-    const sid = window?.Echo?.socketId();
-    if (sid) config.headers['X-Socket-Id'] = sid;
-    return config;
+    authorizer: (channel) => ({
+        authorize: (socketId, callback) => {
+            window.axios.post('/broadcasting/auth', {
+                socket_Id: socketId,
+                channel_name: channel.name,
+            }).then(res => {
+                callback(false, res.data);
+            }).catch(err => {
+                console.error('[broadcast auth] failed', err?.response?.status, err?.response?.data);
+                callback(true, err);
+            });
+        },
+    }),
 });
 
 /**

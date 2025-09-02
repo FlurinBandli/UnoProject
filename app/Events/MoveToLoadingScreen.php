@@ -26,12 +26,12 @@ class MoveToLoadingScreen implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return new PresenceChannel('lobby.'.$this->gameCode);
+        return [new PresenceChannel('loading.'.$this->gameCode)];
     }
 
     public function broadcastAs()
     {
-        return 'game-started';
+        return 'move.to.loading';
     }
 
     public function broadcastWith()

@@ -58,6 +58,7 @@ class LobbyController extends Controller
 
     public function create()
     {
+        dd('hallo');
         return view('lobby.create');
     }
 
@@ -68,7 +69,8 @@ class LobbyController extends Controller
      * @return \Illuminate\Http\RedirectResponse
      */
     public function store(Request $request): RedirectResponse
-    {
+{
+
         $request->validate([
             'lobbyName'  => ['required', 'string', 'max:255'],
             'maxPlayers' => ['required', 'integer', 'min:2', 'max:16'],
@@ -80,7 +82,6 @@ class LobbyController extends Controller
         } while (Game::where('game_code', $code)->exists());
 
         $hostId = Auth::id();
-
         try{
              $game = Game::create([
             'game_code'   => $code,
@@ -303,13 +304,10 @@ class LobbyController extends Controller
             return back()->with('error', 'Du benötigst mindestens zwei Spieler.');
         }
 
-        $game->status = 'loading';
-        $game->save();
-
-        $url = route('loadingscreen.show', ['code' => $game->game_code], false);
+        $url = route('loadingscreen.show', ['code' => $game->game_code]);
 
         broadcast(new MoveToLoadingScreen($game->game_code, $url))->toOthers();
 
-        return response()->json(['url' => $url], 200);
+        return redirect()->to($url);
     }
 }

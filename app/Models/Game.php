@@ -11,24 +11,20 @@ class Game extends Model
 
     protected $fillable = [
         'game_code',
-        'host_id',
         'name',
         'max_players',
+        'host_id',
     ];
     public $timestamps = false;
-
-    public function host()
-    {
-        return $this->belongsTo(User::class, 'host_id');
-    }
 
     public function users()
     {
         return $this->belongsToMany(User::class, 'game_user', 'game_id', 'user_id');
     }
 
-    public function getRouteKeyName()
+    public function host()
     {
-        return 'game_code';
-    }
+        return $this->belongsTo(User::class, 'host_id');
+    }    
+    
 }
