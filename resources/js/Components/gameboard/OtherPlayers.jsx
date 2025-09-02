@@ -6,13 +6,13 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
   // Positionierung der Karten je nach Spielerplatz
   const positionStyles = {
     left: {
-      stackPos: 'top-0 -left-6 -translate-y-1/4',
+      stackPos: 'top-1/2 -left-6 -translate-y-1/2',
     },
     top: {
       stackPos: 'left-1/2 -translate-x-1/2 -top-[60px]',
     },
     right: {
-      stackPos: 'top-0 -right-[85px] -translate-y-1/4',
+      stackPos: 'top-1/2 -right-[85px] -translate-y-1/2',
     },
   };
 
@@ -23,7 +23,7 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
   const visibleCount = Math.min(total, maxVisible);
   const openSpacing = 60;
   const closedSpacing = position === 'left' ? 5 : -5;
-  const fanRange = isCurrentPlayer ? 90 : 0;
+  const fanRange = isCurrentPlayer ? 45 : 0;
   const flipped = position === 'top' || position === 'right';
   const step = visibleCount > 1 ? fanRange / (visibleCount - 1) : 0;
 
@@ -70,7 +70,7 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
               const isStacked = total > maxVisible && index >= maxVisible;
               const rotate =
                 isStacked && isCurrentPlayer
-                  ? 45
+                  ? 22.5
                   : isStacked && !isCurrentPlayer
                   ? 0
                   : flipped

@@ -41,8 +41,7 @@ class GameController extends Controller
         // Die Startkarten werden an die Spieler verteilt und der aktuelle Spieler wird festgelegt
         $this->game->state->players = User::limit(4)->get();
         $this->game->drawStartingHand();
-        // TODO change to random after testing
-        $this->game->state->currentPlayer = $this->game->state->players->first();
+        $this->game->state->currentPlayer = $this->game->state->players->random();
 
         // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
         $this->game->createActionService();
@@ -50,14 +49,8 @@ class GameController extends Controller
         $rules = HouseRule::query()->get(['id', 'enabled'])
             ->pluck('enabled', 'id')->map(fn($enabled) => (bool)$enabled)->toArray();
 
-        // TODO switch back to = $rules after testing
-        $this->game->state->houseRules = [
-            1 => false,
-            2 => false,
-            3 => false,
-            4 => false,
-            5 => false,
-        ];
+
+        $this->game->state->houseRules = $rules;
 
         $session = GameSession::create([
             'game_id' => $game->id,
@@ -93,9 +86,17 @@ class GameController extends Controller
         if ($this->game->state->hasDrawnCard) {
             return response()->json(['error' => 'Du hast bereits gezogen']);
         }
+
+        // Hausregel für stacken von +2 Karten
+        if ($this->game->state->houseRules[3] ?? false === true && $this->game->state->penaltyCount > 0) {
+            for ($i = 1; $i < $this->game->state->penaltyCount; $i++) {
+                $this->game->drawCardForPlayer($playerId);
+            }
+            $this->game->state->penaltyCount = 0;
+        }
         $card = $this->game->drawCardForPlayer($playerId);
         // Hausregel Ziehen bis spielbar
-        if (($this->game->state->houseRules[2] ?? false) === true) {
+        if ($this->game->state->houseRules[2] ?? false === true) {
             $this->game->state->hasDrawnCard = false;
         } else {
             $this->game->state->hasDrawnCard = true;

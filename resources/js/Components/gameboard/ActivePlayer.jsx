@@ -151,7 +151,9 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
               return (
                 <ActionButton
                   key={`M-${card.id}-${i}`}
-                  className="absolute bottom-0 rounded-lg shadow"
+                  className={`absolute bottom-0 rounded-lg shadow ${
+                    isCurrentPlayer ? 'cursor-pointer' : 'cursor-not-allowed'
+                  }`}
                   style={{
                     left: x,
                     width: `${midW}px`,
@@ -161,7 +163,9 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                     }px)`,
                     zIndex: i + 50,
                   }}
-                  onClick={() => playCard(card.id)}
+                  onClick={
+                    isCurrentPlayer ? () => playCard(card.id) : undefined
+                  }
                   onMouseEnter={() => {
                     setHovered(i);
                   }}

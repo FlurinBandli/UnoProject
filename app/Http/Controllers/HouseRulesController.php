@@ -8,11 +8,9 @@ use Illuminate\Http\JsonResponse;
 
 class HouseRulesController extends Controller
 {
-
     // Helferfunktion zum Überprüfen, ob eine Hausregel aktiviert ist
     public function isRuleEnabled(string $identifier): bool
     {
-        // Überprüfen, ob die Hausregel existiert und aktiviert ist
         return HouseRule::where('identifier', $identifier)
             ->where('enabled', true)
             ->exists();
@@ -22,6 +20,16 @@ class HouseRulesController extends Controller
     public function index()
     {
         return response()->json(HouseRule::all());
+    }
+    // Eine spezifische Hausregel abrufen
+    public function show($id)
+    {
+        $houseRule = HouseRule::find($id);
+        if ($houseRule) {
+            return response()->json($houseRule);
+        } else {
+            return response()->json(['message' => 'Hausregel nicht gefunden'], 404);
+        }
     }
 
     // Hausregel aktivieren/deaktivieren
@@ -47,17 +55,6 @@ class HouseRulesController extends Controller
             'message' => $houseRule->enabled ? 'Hausregel aktiviert' : 'Hausregel deaktiviert',
             'house_rule' => $houseRule,
         ], 200);
-    }
-
-    // Eine spezifische Hausregel abrufen
-    public function show($id)
-    {
-        $houseRule = HouseRule::find($id);
-        if ($houseRule) {
-            return response()->json($houseRule);
-        } else {
-            return response()->json(['message' => 'Hausregel nicht gefunden'], 404);
-        }
     }
 
     // Neue Hausregel erstellen
