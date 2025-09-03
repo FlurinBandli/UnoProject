@@ -96,7 +96,7 @@ Das Projekt ist in folgende Phasen unterteilt:
 
 ## Websockets
 Für die Websockets reverb installieren und folgende lines in .env einfügen.
-Anschliessend php artisan reverb:restart in der console eingeben.
+Anschliessend php artisan reverb:start in der console eingeben.
 
 -BROADCAST_DRIVER=reverb
 -BROADCAST_CONNECTION=reverb

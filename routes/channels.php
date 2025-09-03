@@ -20,15 +20,24 @@ Broadcast::routes([
 ]);
 
 Broadcast::channel('lobby.{code}', function ($user, $code) {
-    $inGame = Game::where('game_code', $code)->value('id');
-    if (!$gameId) {
+
+    $game = Game::where('game_code', $code)->first();
+
+    if (!$game) {
         return false;
     }
     
-    $inGame = DB::table('game_user')
-        ->where('game_id', $gameId)
+    $isMember = DB::table('game_user')
+        ->where('game_id', $game->id)
         ->where('user_id', $user->id)
         ->exists();
+
+    if (!$isMember) {
+        return false;
+    }
     
-    return $inGame ? ['id' => $user->id, 'name' => $user->name] : false;
+    return [
+        'id' => $user->id,
+        'name' => $user->name ?? ('User#'.$user->id),
+    ];
 });

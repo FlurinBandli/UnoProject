@@ -3,14 +3,13 @@ import Navbar from "@/Components/Navbar";
 import { router } from "@inertiajs/react";
 
 export default function LoadingScreen({
+    game,
     players,
     rules,
     tips,
     isHost,
-    hostId,
     currentPlayerId,
-    gameCode,
-    props
+    gameCode: gameCodeProp,
 }) {
     // Host und Testuser immer Ready
     const [readyPlayers, setReadyPlayers] = useState(() =>
@@ -23,19 +22,24 @@ export default function LoadingScreen({
     const allReady = readyPlayers.every(p => p.isReady);
 
     useEffect(() => {
-        // Simuliere Lade-Status
-        const interval = setInterval(() => {
-            // TODO: DB connection
-        }, 3000);
-        return () => clearInterval(interval);
-    }, []);
+        if (!gameCode) return;
+        const channelName = window.Echo.join(`lobby.${gameCode}`)
+            .listen('.start-game', (e) => {
+                router.visit(e.url);
+            });
+        return () => {
+            try {
+                window.Echo.leave(channelName);
+            } catch {}
+        };
+    }, [gameCode])
 
 
   const handleStart = () => {
   if (allReady && isHost) {
     if (!gameCode) { console.error('gameCode fehlt'); return; }
-    router.visit(route('gameboard', { gameCode })); // Gibt gamecode weiter
-  }
+    router.post(route('loadingscreen.start', { code: gameCode }));
+  };
 };
 
     const toggleReady = () => {

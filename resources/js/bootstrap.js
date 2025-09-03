@@ -34,7 +34,7 @@ window.Echo = new Echo({
     authorizer: (channel) => ({
         authorize: (socketId, callback) => {
             window.axios.post('/broadcasting/auth', {
-                socket_Id: socketId,
+                socket_id: socketId,
                 channel_name: channel.name,
             }).then(res => {
                 callback(false, res.data);

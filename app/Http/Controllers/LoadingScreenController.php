@@ -2,23 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\GameStarted;
+use App\Events\StartGame;
 use App\Models\Game;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Illuminate\Support\Facades\Log;
 
 class LoadingScreenController extends Controller
 {
     // Host "Weiter"
-    public function store(Request $request)
+    public function store(Request $request, string $code)
     {
-        $data = $request->validate([
-            'gameCode' => 'required|string|size:6|alpha_num',
-        ]);
-
         $game = Game::with(['users:id,name,email', 'host:id,name,email'])
-            ->where('game_code', strtoupper($data['gameCode']))
+            ->where('game_code', strtoupper($code))
             ->firstOrFail();
 
         // Host only + at least 2 players
@@ -30,15 +25,8 @@ class LoadingScreenController extends Controller
         // URL
         $url = route('loadingscreen.show', ['code' => $game->game_code]);
 
-        // Testing
-        $game->update(['status' => 'loading']);
-        broadcast(new GameStarted($game, $url));
-
-        // Broadcast to rest of lobby
-        broadcast(new GameStarted($game, $url))->toOthers();
-
         // Host Redirect to loadingscreen
-        return redirect()->route('loadingscreen.show', ['code' => $game->game_code]);
+        return redirect()->to($url, 303);
     }
 
     // Get-Loadingscreen (all)
@@ -54,11 +42,31 @@ class LoadingScreenController extends Controller
                 'game_code' => $game->game_code,
                 'host_id' => $game->host_id,
             ],
+            'gameCode' => $game->game_code,
             'players' => $game->users,
             'currentPlayerId' => auth()->id(),
             'isHost' => auth()->id() === $game->host_id,
             'rules' => [],
             'tips' => '',
         ]);
+    }
+
+    // Redirect to Gameboard
+    public function start(Request $request, string $code)
+    {
+        // Find Lobby
+        $game = Game::where('game_code', strtoupper($code))->firstOrFail();
+
+        // Only Host can start + at least 2 players
+        abort_unless($game->host_id === $request->user()->id, 403);
+        if ($game->users()->count() < 2) {
+            return back()->with('error', 'Du benötigst mindestens zwei Spieler.');
+        }
+
+        $url = route('gameboard', ['gameCode' => $game->game_code]);
+
+        broadcast(new StartGame($game, $url));
+
+        return response()->noContent();
     }
 }

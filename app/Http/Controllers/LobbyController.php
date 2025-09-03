@@ -301,13 +301,19 @@ class LobbyController extends Controller
         abort_unless($game->host_id === $request->user()->id, 403);
 
         if ($game->users()->count() < 2) {
-            return back()->with('error', 'Du benötigst mindestens zwei Spieler.');
+            return $request->expectsJson()
+                ? response()->json(['error' => 'Du benötigst mindestens zwei Spieler.'], 409)
+                : back()->with('error', 'Du benötigst mindestens zwei Spieler.');
         }
 
         $url = route('loadingscreen.show', ['code' => $game->game_code]);
 
-        broadcast(new MoveToLoadingScreen($game->game_code, $url))->toOthers();
+        broadcast(new MoveToLoadingScreen($game->game_code, $url));
 
-        return redirect()->to($url);
+        if ($request->expectsJson()) {
+            return Inertia::location($url);
+        }
+
+        return response()->noContent();
     }
 }

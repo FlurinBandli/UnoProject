@@ -4,10 +4,10 @@ namespace App\Events;
 
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Queue\SerializesModels;
 
-class MoveToLoadingScreen implements ShouldBroadcast
+class MoveToLoadingScreen implements ShouldBroadcastNow
 {
     use InteractsWithSockets, SerializesModels;
 
@@ -26,7 +26,7 @@ class MoveToLoadingScreen implements ShouldBroadcast
      */
     public function broadcastOn()
     {
-        return [new PresenceChannel('loading.'.$this->gameCode)];
+        return [new PresenceChannel('lobby.'.$this->gameCode)];
     }
 
     public function broadcastAs()

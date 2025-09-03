@@ -17,7 +17,6 @@ export default function LobbyShow({ auth, game: initialGame }) {
     const channelName = `lobby.${initialGame.game_code}`;
     const channel = echo
       .join(channelName)
-      .subscribed(() => console.log('[Lobby_show] subscribed', channelName))
       .error((err) => console.error('[Lobby_show] channel error', err))
       .here((members) => {
         const normalized = (members || [])
@@ -69,7 +68,7 @@ export default function LobbyShow({ auth, game: initialGame }) {
 
     return () => {
       try {
-        window.Echo.leave(`presence-${channelName}`);
+        window.Echo.leave(channelName);
       } catch {}
     };
   }, [auth?.user?.id, initialGame?.game_code]);

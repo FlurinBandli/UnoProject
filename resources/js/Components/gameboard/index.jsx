@@ -91,21 +91,26 @@ das die Webseite nicht gefälscht wurde*/
   }, [gameCode]);
 */
   useEffect(() => {
+    if (!gameCode) return;
     startGame();
-  }, []);
-  // Funktion zum Starten des Spiels
-  // Muss später durch Lobby-Host aufgerufen werden
+  }, [gameCode]);
+
   async function startGame() {
     setIsLoading(true);
     setErrorMessage('');
     try {
       const response = await fetch('/api/game/start-game', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
         credentials: 'include',
+        body: JSON.stringify({ game_code: gameCode }),
       });
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      const data = await response.json();
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error || 'HTTP ${res.status}');
 
       setGameSessionId(data.gameSessionId);
       setCurrentPlayer(data.currentPlayer);
@@ -115,9 +120,8 @@ das die Webseite nicht gefälscht wurde*/
       setPlayers(data.players);
       setHouseRules(data.houseRules);
       setUpdateMessage('Spiel gestartet');
-      console.log(data);
     } catch (error) {
-      console.error('Error fetching game state: ', error);
+      console.error(error);
       setErrorMessage('Fehler beim Abrufen des Spielstands: ' + error.message);
     } finally {
       setIsLoading(false);
@@ -410,11 +414,11 @@ das die Webseite nicht gefälscht wurde*/
   }
 
   return (
-    <div className="w-screen h-screen overflow-hidden relative">
+    <div className="relative w-screen h-screen overflow-hidden">
       <img
         src="/images/backgrounds/BG_light.png"
         alt="Background"
-        className="w-full h-full object-cover"
+        className="object-cover w-full h-full"
       />
       {/* Andere Spieler */}
       {otherPlayers.map((player) => (
@@ -440,7 +444,7 @@ das die Webseite nicht gefälscht wurde*/
         </div>
       ))}
       {/* Aktiver Spieler */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
+      <div className="absolute bottom-0 -translate-x-1/2 left-1/2">
         <ActivePlayer
           cards={activePlayer.cards}
           playCard={playCard}
@@ -449,7 +453,7 @@ das die Webseite nicht gefälscht wurde*/
         <PlayerBadge name={activePlayer.name} position="bottom" />
       </div>
       {/* Kartenstapel */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+      <div className="absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
         <Deck
           topCardStack={topCardStack}
           topCard={topCard}
@@ -476,7 +480,7 @@ das die Webseite nicht gefälscht wurde*/
           <img
             src="/images/icons/end_turn.svg"
             alt="End Turn"
-            className=" scale-75"
+            className="scale-75 "
           />
         </ActionButton>
       )}
@@ -497,7 +501,7 @@ das die Webseite nicht gefälscht wurde*/
       {/* Farbwahl-Popup */}
       {colorChoice && (
         <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-6">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-7">
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 z-7">
             <img
               src="/images/color_selection/color_selection.svg"
               alt="Color Selection"
@@ -526,7 +530,7 @@ das die Webseite nicht gefälscht wurde*/
       {/* Farbwahl-Popup */}
       {popupColor && (
         <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-8">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-9">
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 z-9">
             <img
               src={`/images/color_selection/color_selection_${popupColorName(
                 popupColor

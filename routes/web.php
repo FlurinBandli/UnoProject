@@ -5,6 +5,7 @@ use App\Models\Game;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LobbyController;
 use App\Http\Controllers\LoadingScreenController;
+use App\Http\Controllers\GameController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -71,6 +72,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/loading/{code}', [LoadingScreenController::class, 'store'])->name('loadingscreen');
     Route::get('/loading/{code}', [LoadingScreenController::class, 'show'])->name('loadingscreen.show');
+    Route::post('/loading/{code}/start', [LoadingScreenController::class, 'start'])->name('loadingscreen.start');
 });
 
 Route::view('/action-simulator', 'action_simulator');
