@@ -460,11 +460,10 @@ das die Webseite nicht gefälscht wurde*/
       <div>
         <Arrows direction={direction} />
       </div>
-
       {/* Button um den Zug zu beenden */}
       {!houseRules[2] && (
         <ActionButton
-          className="absolute bottom-[120px] right-[290px]"
+          className="absolute bottom-[10px] right-[700px]"
           disabled={isLoading}
           onClick={advanceTurn}
           opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
@@ -479,14 +478,14 @@ das die Webseite nicht gefälscht wurde*/
       {/* Button um Uno zu rufen */}
       {unoCallRequired && (
         <ActionButton
-          className="absolute bottom-[200px] right-[270px]"
+          className="absolute bottom-[400px] right-[400px]"
           onClick={callUno}
           disabled={isLoading}
         >
           <img
             src="/images/icons/call_uno.svg"
             alt="Call Uno"
-            className="scale-[0.6]"
+            className="scale-[0.8]"
           />
         </ActionButton>
       )}

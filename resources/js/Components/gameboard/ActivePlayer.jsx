@@ -100,7 +100,8 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                     alt={`Card ${card.id}`}
                     className="absolute bottom-0 rounded-lg shadow"
                     style={{
-                      left: x,
+                      bottom: isCurrentPlayer ? 60 : 0,
+                      left: isCurrentPlayer ? x - 25 : x,
                       width: midW,
                       height: midH,
                       transform: `rotate(${leftEdgeRotate}deg)`,
@@ -116,7 +117,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                     className="absolute -top-12 left-[10px] translate-x-1/2 text-black text-2xl font-semibold"
                     style={{
                       transform: isCurrentPlayer
-                        ? `rotate(${leftEdgeRotate}deg)`
+                        ? `rotate(${leftEdgeRotate}deg) translateY(-60px)`
                         : {},
                     }}
                   >
@@ -145,7 +146,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
               const x = i * (midW - midOverlap);
               const centerIndex = (middle.length - 1) / 2;
               const lift = isCurrentPlayer
-                ? -10 - (centerIndex - Math.abs(i - centerIndex)) * 15
+                ? -70 - (centerIndex - Math.abs(i - centerIndex)) * 15
                 : 0;
               const hoverLift = hovered === i ? -20 : 0;
               return (
@@ -203,7 +204,8 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                     alt={`Card ${card.id}`}
                     className="absolute bottom-0 rounded-lg shadow"
                     style={{
-                      left: x,
+                      bottom: isCurrentPlayer ? 60 : 0,
+                      left: isCurrentPlayer ? x + 25 : x,
                       width: midW,
                       height: midH,
                       transform: `rotate(${rightEdgeRotate}deg)`,
@@ -219,7 +221,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                     className="absolute -top-12 right-[20px] translate-x-1/2 text-black text-2xl font-semibold"
                     style={{
                       transform: isCurrentPlayer
-                        ? `rotate(${rightEdgeRotate}deg)`
+                        ? `rotate(${rightEdgeRotate}deg) translateY(-60px)`
                         : {},
                     }}
                   >

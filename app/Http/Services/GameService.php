@@ -183,11 +183,12 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
+        // TODO change back to 7 after testing
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 15 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 15)->all();
         }
     }
 

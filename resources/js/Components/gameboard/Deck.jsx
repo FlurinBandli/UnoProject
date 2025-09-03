@@ -31,7 +31,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
       <ActionButton
         onClick={drawCard}
         disabled={!drawCard}
-        className="absolute left-[calc(50%-20rem)] -top-20"
+        className="absolute left-[calc(50%-15rem)] -top-20"
       >
         <div className="relative w-[125px] h-[195px]">
           <img

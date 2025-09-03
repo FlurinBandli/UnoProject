@@ -8,12 +8,12 @@ export default function Arrows({ direction }) {
           <img
             src="/images/icons/direction_arrow.svg"
             alt="Arrow Top"
-            className="absolute -top-20 left-[100%] w-full h-full rotate-[130deg] object-cover scale-[0.6]"
+            className="absolute -top-[20%] left-[130%] w-full h-full rotate-[130deg] object-cover scale-[0.6]"
           />
           <img
             src="/images/icons/direction_arrow.svg"
             alt="Arrow Bottom"
-            className="absolute bottom-20 right-[150%] w-full h-full rotate-[-50deg] object-cover scale-[0.6]"
+            className="absolute bottom-[20%] right-[150%] w-full h-full rotate-[-50deg] object-cover scale-[0.6]"
           />
         </>
       ) : (
@@ -22,12 +22,12 @@ export default function Arrows({ direction }) {
           <img
             src="/images/icons/direction_arrow.svg"
             alt="Arrow Top"
-            className="absolute -top-20 right-[150%]  w-full h-full rotate-[-140deg] object-cover scale-[0.6] scale-x-[-0.6]"
+            className="absolute -top-[20%] right-[150%]  w-full h-full rotate-[-140deg] object-cover scale-[0.6] scale-x-[-0.6]"
           />
           <img
             src="/images/icons/direction_arrow.svg"
             alt="Arrow Bottom"
-            className="absolute bottom-20 left-[100%]  w-full h-full rotate-[40deg] object-cover scale-[0.6] scale-x-[-0.6]"
+            className="absolute bottom-[20%] left-[130%]  w-full h-full rotate-[40deg] object-cover scale-[0.6] scale-x-[-0.6]"
           />
         </>
       )}

@@ -49,10 +49,10 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
   // Positionierung des Zählers der gestapelten Karten
   const stackCounter =
     position === 'top'
-      ? 'absolute top-[13rem] left-1/8 -translate-x-1/2'
+      ? 'absolute top-[13rem] left-[8%] -translate-x-1/2'
       : position === 'left'
-      ? 'absolute left-[11rem] bottom-[3rem] -translate-y-1/2'
-      : 'absolute right-[16rem] top-[3rem] -translate-y-1/2';
+      ? 'absolute left-[11rem] bottom-[14%] -translate-y-1/2'
+      : 'absolute right-[16rem] top-[12%] -translate-y-1/2';
   return (
     <div className="relative w-52 h-60">
       <div className="relative w-full h-full">
@@ -60,7 +60,7 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
         <div
           className={`absolute ${positionStyles[position].stackPos} flex items-center justify-center`}
           style={{
-            width: position === 'top' ? '600px' : '200px',
+            width: position === 'top' ? '500px' : '200px',
             height: position === 'top' ? '200px' : '600px',
           }}
         >
@@ -132,8 +132,7 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
               const base =
                 position === 'top' || position === 'right'
                   ? index * closedSpacing
-                  : visibleCount * openSpacing +
-                    (index - maxVisible + 1) * closedSpacing;
+                  : visibleCount * openSpacing + (index - maxVisible + 1) * 13;
 
               return (
                 <img
