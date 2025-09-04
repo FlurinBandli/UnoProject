@@ -24,12 +24,14 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 //Game Routes
-Route::get('/game/start-game', [GameController::class, 'startGame']);
-Route::post('/game/draw-card', [GameController::class, 'drawCard']);
-Route::post('/game/play-card', [GameController::class, 'playCard']);
-Route::post('/game/advance-turn', [GameController::class, 'advanceTurn']);
-Route::post('/game/call-uno', [GameController::class, 'callUno']);
-Route::post('/game/choose-color', [GameController::class, 'chooseColor']);
+Route::prefix('game')->group( function () {
+    Route::post('start-game', [GameController::class, 'startGame'])->name('api.game.start');
+    Route::post('draw-card', [GameController::class, 'drawCard']);
+    Route::post('play-card', [GameController::class, 'playCard']);
+    Route::post('advance-turn', [GameController::class, 'advanceTurn']);
+    Route::post('call-uno', [GameController::class, 'callUno']);
+    Route::post('choose-color', [GameController::class, 'chooseColor']);
+});
 
 //Image Routes
 Route::post('/image/create', [ImageController::class, 'createImage']);

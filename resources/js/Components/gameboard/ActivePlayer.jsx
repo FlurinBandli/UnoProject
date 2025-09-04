@@ -75,7 +75,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
     <div className="relative w-full h-[25%] min-h-[200px] ">
       {/* Kartenbereich */}
       <div
-        className="absolute -bottom-11 left-1/2 -translate-x-1/2 "
+        className="absolute -translate-x-1/2 -bottom-11 left-1/2 "
         style={{ height: midH }}
       >
         <div className="relative" style={{ width: middleWidth, height: midH }}>
@@ -177,7 +177,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                   <img
                     src={card.image_url}
                     alt={`Card ${card.id}`}
-                    className="w-full h-full object-cover rounded-lg"
+                    className="object-cover w-full h-full rounded-lg"
                   />
                 </ActionButton>
               );

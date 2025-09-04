@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\DB;
 use App\Models\Game;
-use App\Models\User;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,21 +15,29 @@ use App\Models\User;
 |
 */
 
-Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
-});
+Broadcast::routes([
+    'middleware' => ['web', 'auth'],
+]);
 
-Broadcast::channel('lobby.{gameCode}', function (User $user, $gameCode) {
-    $game = Game::where('game_code', $gameCode)->first();
+Broadcast::channel('lobby.{code}', function ($user, $code) {
 
-    // Check if user is logged in
-    if (!$game || !$user) {
+    $game = Game::where('game_code', $code)->first();
+
+    if (!$game) {
         return false;
     }
+    
+    $isMember = DB::table('game_user')
+        ->where('game_id', $game->id)
+        ->where('user_id', $user->id)
+        ->exists();
 
-    if ($game->users->contains($user->id)) {
-        return ['id' => $user->id, 'name' => $user->name];
+    if (!$isMember) {
+        return false;
     }
-
-    return false;
+    
+    return [
+        'id' => $user->id,
+        'name' => $user->name ?? ('User#'.$user->id),
+    ];
 });
