@@ -3,9 +3,9 @@ export default function PlayerBadge({ name, position }) {
   // Definiert die Positionen der vier Spieler
   const badgePositions = {
     bottom: 'bottom-[2rem] left-[-33rem] -translate-x-1/2',
-    right: 'bottom-[-17rem] right-[6rem] translate-x-1/2',
+    right: 'bottom-[-14rem] right-[13rem] translate-x-1/2',
     top: 'top-[1rem] right-[-23rem] -translate-x-1/2',
-    left: 'top-[-17rem] left-[2rem] translate-x-1/2',
+    left: 'top-[-14rem] left-[4rem] translate-x-1/2',
   };
   return (
     <div className={`absolute text-center ${badgePositions[position]}`}>

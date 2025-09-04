@@ -463,7 +463,7 @@ das die Webseite nicht gefälscht wurde*/
       {/* Button um den Zug zu beenden */}
       {!houseRules[2] && (
         <ActionButton
-          className="absolute bottom-[10px] right-[700px]"
+          className="absolute bottom-[10px] right-[45%]"
           disabled={isLoading}
           onClick={advanceTurn}
           opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
@@ -478,7 +478,7 @@ das die Webseite nicht gefälscht wurde*/
       {/* Button um Uno zu rufen */}
       {unoCallRequired && (
         <ActionButton
-          className="absolute bottom-[400px] right-[400px]"
+          className="absolute bottom-[30%] right-[10%]"
           onClick={callUno}
           disabled={isLoading}
         >
