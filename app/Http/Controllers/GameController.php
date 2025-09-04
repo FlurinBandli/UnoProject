@@ -64,6 +64,7 @@ class GameController extends Controller
 
         $this->game->state->players = $game->users;
         $this->game->drawStartingHand();
+        // TODO change back to random() after testing
         $this->game->state->currentPlayer = $this->game->state->players->first();
         $this->game->createActionService();
 

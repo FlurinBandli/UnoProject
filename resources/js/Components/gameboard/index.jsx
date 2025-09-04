@@ -466,9 +466,9 @@ das die Webseite nicht gefälscht wurde*/
         <Arrows direction={direction} />
       </div>
       {/* Button um den Zug zu beenden */}
-      {!houseRules[2] && (
+      {!houseRules[2] && activePlayer?.id === currentPlayer?.id && (
         <ActionButton
-          className="absolute bottom-[10px] right-[45%]"
+          className="absolute bottom-[1.5%] right-[45%]"
           disabled={isLoading}
           onClick={advanceTurn}
           opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
@@ -505,22 +505,34 @@ das die Webseite nicht gefälscht wurde*/
             />
           </div>{' '}
           {/* Vier Buttons für die vier Farben die ausgewählt werden können */}
+          <div className="flex">
+            <ActionButton
+              className=" absolute left-[37.2%] top-[42.5%] scale-[0.9]"
+              onClick={() => chooseColor(2)}
+            >
+              <img src="/images/color_selection/red_button.svg" />
+            </ActionButton>
+            <ActionButton
+              className=" absolute left-[50.5%] top-[42.5%] scale-[0.9]"
+              onClick={() => chooseColor(4)}
+            >
+              {' '}
+              <img src="/images/color_selection/green_button.svg" />
+            </ActionButton>
+          </div>
           <ActionButton
-            className=" absolute left-[37.2%] top-[42.5%] w-[180px] h-[87px]"
-            onClick={() => chooseColor(2)}
-          ></ActionButton>
-          <ActionButton
-            className=" absolute left-[50.5%] top-[42.5%] w-[180px] h-[87px]"
-            onClick={() => chooseColor(4)}
-          ></ActionButton>
-          <ActionButton
-            className=" absolute left-[37.2%] top-[56.5%] w-[180px] h-[87px]"
+            className=" absolute left-[37.2%] top-[56.5%] scale-[0.9]"
             onClick={() => chooseColor(1)}
-          ></ActionButton>
+          >
+            <img src="/images/color_selection/blue_button.svg" />
+          </ActionButton>
           <ActionButton
-            className=" absolute left-[50.5%] top-[56.5%] w-[180px] h-[87px]"
+            className=" absolute left-[50.5%] top-[56.5%] scale-[0.9]"
             onClick={() => chooseColor(3)}
-          ></ActionButton>
+          >
+            {' '}
+            <img src="/images/color_selection/yellow_button.svg" />
+          </ActionButton>
         </div>
       )}
       {/* Farbwahl-Popup */}
