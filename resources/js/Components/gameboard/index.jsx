@@ -110,7 +110,7 @@ das die Webseite nicht gefälscht wurde*/
       });
 
       const data = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(data?.error || 'HTTP ${res.status}');
+      if (!response.ok) throw new Error(data?.error || `HTTP ${response.status}`);
 
       setGameSessionId(data.gameSessionId);
       setCurrentPlayer(data.currentPlayer);

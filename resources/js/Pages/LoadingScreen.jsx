@@ -35,11 +35,17 @@ export default function LoadingScreen({
     }, [gameCode])
 
 
-  const handleStart = () => {
-  if (allReady && isHost) {
-    if (!gameCode) { console.error('gameCode fehlt'); return; }
-    router.post(route('loadingscreen.start', { code: gameCode }));
-  };
+  async function handleStart() {
+    try {
+        await fetch(`/loadingscreen/${encodeURIComponent(gameCode)}/start`, {
+            method: 'POST',
+            headers: { 'X-Request-With': 'XMLHttpRequest', 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({}),
+        });
+    } catch (err) {
+        console.error(err);
+    }
 };
 
     const toggleReady = () => {

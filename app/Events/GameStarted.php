@@ -12,7 +12,10 @@ class GameStarted implements ShouldBroadcastNow
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(public Game $game, public string $url) {}
+    public function __construct(
+        public Game $game,
+        public string $url
+    ) {}
 
     public function broadcastOn(): array
     {

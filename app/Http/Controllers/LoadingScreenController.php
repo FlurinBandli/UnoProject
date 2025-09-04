@@ -55,7 +55,9 @@ class LoadingScreenController extends Controller
     public function start(Request $request, string $code)
     {
         // Find Lobby
-        $game = Game::where('game_code', strtoupper($code))->firstOrFail();
+        $game = Game::withCount('users')
+            ->where('game_code', strtoupper($code))
+            ->firstOrFail();
 
         // Only Host can start + at least 2 players
         abort_unless($game->host_id === $request->user()->id, 403);
@@ -65,8 +67,8 @@ class LoadingScreenController extends Controller
 
         $url = route('gameboard', ['gameCode' => $game->game_code]);
 
-        broadcast(new StartGame($game, $url));
+        broadcast(new GameStarted($game, $url));
 
-        return response()->noContent();
+        return response()->to($url, 303);
     }
 }
