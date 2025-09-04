@@ -382,7 +382,7 @@ das die Webseite nicht gefälscht wurde*/
       ? {
           id: players[0].id,
           name: players[0].name,
-          cards: hands[1],
+          cards: hands[players[0].id],
         }
       : { id: 0, name: '', cards: [] };
 
