@@ -8,7 +8,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
         <img
           src={topCard.image_url}
           alt={`Card ${topCard.id}`}
-          className="absolute left-1/2 -top-20 -translate-x-1/2 w-[125px] h-[195px] z-10"
+          className="absolute left-1/2 top-[-4rem] -translate-x-1/2 w-[125px] h-[195px] z-10"
         />
       )}
       {/* Vorherige Karten */}
@@ -31,7 +31,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
       <ActionButton
         onClick={drawCard}
         disabled={!drawCard}
-        className="absolute left-[calc(50%-15rem)] -top-20"
+        className="absolute left-[calc(50%-15rem)] top-[-4rem]"
       >
         <div className="relative w-[125px] h-[195px]">
           <img

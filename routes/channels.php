@@ -20,10 +20,12 @@ Broadcast::routes([
 ]);
 
 Broadcast::channel('lobby.{code}', function ($user, $code) {
+    $normCode = strtoupper(trim($code));
 
-    $game = Game::where('game_code', $code)->first();
+    $game = Game::where('game_code', $normCode)->first();
 
     if (!$game) {
+        Log::warning('Broadcast auth: game not found', ['input' => $code, 'norm' => $normCode]);
         return false;
     }
     
@@ -33,6 +35,7 @@ Broadcast::channel('lobby.{code}', function ($user, $code) {
         ->exists();
 
     if (!$isMember) {
+        Log::warning('Broadcast auth: not member', ['user_id' => $user->id, 'game_id' => $game->id]);
         return false;
     }
     

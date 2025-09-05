@@ -11,6 +11,7 @@ use App\Models\HouseRule;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,7 +22,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        User::factory(10)->create();
+        User::factory()
+            ->count(10)
+            ->sequence(fn ($sequence) => [
+                'name' => 'player'.($sequence->index + 1),
+                'email' => 'player'.($sequence->index + 1).'@gmail.com',
+                'password' => Hash::make('password'.($sequence->index + 1)),
+            ])
+            ->create();
 
         $actionNames = [
             '0',
