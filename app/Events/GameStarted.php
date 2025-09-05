@@ -11,7 +11,7 @@ use Illuminate\Queue\SerializesModels;
 
 class GameStarted implements ShouldBroadcastNow
 {
-    use Dispatchable, InteractWithSockets, SerializesModels;
+    use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public function __construct(
         public Game $game,
@@ -20,7 +20,7 @@ class GameStarted implements ShouldBroadcastNow
 
     public function broadcastOn(): array
     {
-        return [ new PresenceChannel('loading.' . $this->game->game_code) ];
+        return [ new PresenceChannel('lobby.' . $this->game->game_code) ];
     }
 
     public function broadcastAs(): string

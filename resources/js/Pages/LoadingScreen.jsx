@@ -28,10 +28,14 @@ export default function LoadingScreen({
     const allReady = readyPlayers.every(p => p.isReady);
 
     useEffect(() => {
-        if (!chName) return;
+        if (!channelName) return;
         const channel = window.Echo
-            .join(chName)
+            .join(channelName)
+            .here(members => console.log('here', members))
+            .joining(m => console.log('joining', m))
+            .leaving(m => console.log('leaving', m))
             .listen('.game-started', (e) => {
+              console.log('game-started received', e);
                 const url = e?.url || targetUrl;
                 if (url) window.location.assign(url);
           });
@@ -40,10 +44,10 @@ export default function LoadingScreen({
                 channel.stopListening('.game-started');
             } catch {}
             try {
-                window.Echo.leave(chName);
+                window.Echo.leave(channelName);
             } catch {}
         };
-    }, [chName, gameCode])
+    }, [channelName, targetUrl])
 
 
   async function handleStart() {

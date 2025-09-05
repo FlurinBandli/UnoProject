@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Events\GameStarted;
 use App\Models\Game;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class LoadingScreenController extends Controller
@@ -43,13 +44,13 @@ class LoadingScreenController extends Controller
                 'host_id' => $game->host_id,
             ],
             'gameCode' => $game->game_code,
+            'channelName' => 'lobby.' . $game->game_code,
+            'targetUrl' => route('gameboard', ['gameCode' => $game->game_code]),
             'players' => $game->users,
             'currentPlayerId' => auth()->id(),
             'isHost' => auth()->id() === $game->host_id,
             'rules' => [],
             'tips' => '',
-            'channelName' => 'lobby.' . $game->game_code,
-            'targetUrl' => route('gameboard', ['gameCode' => $game->game_code]),
         ]);
     }
 
@@ -69,12 +70,15 @@ class LoadingScreenController extends Controller
 
         $url = route('gameboard', ['gameCode' => $game->game_code]);
 
-        broadcast(new GameStarted($game->game_code, $url));
+        Log::info('Broadcasting GameStarted', [
+            'channel' => 'lobby.' . $game->game_code,
+            'event' => 'game-started',
+            'game_code' => $game->game_code,
+            'url' => $url,
+        ]);
 
-        if ($request->expectsJson()) {
-            return Inertia::location($url);
-        }
+        broadcast(new GameStarted($game, $url))->toOthers();
 
-        return response()->noContent();
+        return response()->json(['url' => $url]);
     }
 }
