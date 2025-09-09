@@ -9,8 +9,9 @@ use Illuminate\Http\Request;
 use App\Http\Services\GameService;
 use App\Models\HouseRule;
 use Illuminate\Support\Facades\Schema;
+use App\Events\GameStateUpdated;
 
-/**
+/**use Illuminate\Support\Facades\Log;
  * GameController
  *
  * Diese Controller-Methoden werden direkt von der Frontend-App über API-Routen aufgerufen.
@@ -30,6 +31,7 @@ class GameController extends Controller
     // In der Datenbank wird ein neues Spiel erstellt und die Spieler werden hinzugefügt
     public function startGame(Request $request)
     {
+
         $data = $request->validate([
             'game_code' => ['required', 'string', 'size:6', 'alpha_num'],
         ]);
@@ -100,8 +102,12 @@ class GameController extends Controller
     // Für den akutuellen Spieler wird eine Karte gezogen
     public function drawCard(Request $request)
     {
-        $this->game->loadGameState($request->input('game_session_id'));
+        $gameSessionId = $request->input('game_session_id');
+        $this->game->loadGameState($gameSessionId);
         $playerId = $request->input('player_id');
+
+        $gameSession = GameSession::with('game')->findOrFail($gameSessionId);
+        $gameCode = $gameSession->game->game_code;
 
         if ($playerId != $this->game->state->currentPlayer->id) {
             return response()->json(['error' => 'Du bist nicht am Zug']);
@@ -127,16 +133,23 @@ class GameController extends Controller
         }
 
         // Karte wird der Hand des Spielers hinzugefügt und abgelegt
-        $this->game->saveGameState($request->input('game_session_id'));
+        $this->game->saveGameState($gameSessionId);
 
-        return response()->json([
+        $payload = [
             'success' => true,
             'drawnCard' => $this->game->formatCard($card),
             'currentPlayer' => $this->game->state->currentPlayer,
             'hands' => $this->game->getFormattedHands(),
             'hasDrawnCard' => $this->game->state->hasDrawnCard,
             'penaltyCount' => $this->game->state->penaltyCount,
-        ]);
+        ];
+
+        broadcast(new GameStateUpdated(
+            $gameCode,
+            $payload
+        ))->toOthers();
+
+        return response()->json($payload);
     }
 
     // Der aktuelle Spieler wird gewechselt und die Spielzustände werden aktualisiert

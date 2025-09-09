@@ -6,12 +6,15 @@ import PlayerBadge from './PlayerBadge';
 import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
 import { ensureCsrf, fetchJson } from '@/utils/api';
+import { usePage } from '@inertiajs/react';
 
 export default function GameBoard({ gameCode }) {
+  const { auth } = usePage().props;
+  const authUserId = auth?.user?.id;
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentPlayer, setCurrentPlayer] = useState(null);
-  const [hands, setHands] = useState([]);
+  const [hands, setHands] = useState({});
   const [direction, setDirection] = useState(true);
   const [topCard, setTopCard] = useState(null);
   const [topCardStack, setTopCardStack] = useState([]);
@@ -36,12 +39,12 @@ export default function GameBoard({ gameCode }) {
 
   /* CSRF ist ein Sicherheitsmechanismus um sicherzustellen
 das die Webseite nicht gefälscht wurde*/
-  /*  useEffect(() => {
+  useEffect(() => {
     (async () => {
       try {
         await ensureCsrf();
       } catch (e) {
-        console.error("Fehler beim Laden", e);
+        console.error('Fehler beim Laden', e);
       }
     })();
   }, []);
@@ -51,7 +54,9 @@ das die Webseite nicht gefälscht wurde*/
     if (!gameCode) return;
     (async () => {
       try {
-        const data = await fetchJson(`/api/lobby/${encodeURIComponent(gameCode)}/players`);
+        const data = await fetchJson(
+          `/api/lobby/${encodeURIComponent(gameCode)}/players`
+        );
         setPlayers(data.players ?? []);
       } catch (err) {
         console.error('Spieler laden fehlgeschlagen:', err);
@@ -59,33 +64,64 @@ das die Webseite nicht gefälscht wurde*/
     })();
   }, [gameCode]);
 
-  //  Immer weider aktualiseren der Spieller
+  //  Immer wieder aktualisieren der Spieler
   useEffect(() => {
     if (!gameCode || !window.Echo) return;
     const name = `lobby.${gameCode}`;
     const ch = window.Echo.join(name)
-      .here(users => {
-        setPlayers(users.map(user => ({
-          id: user.id,
-          name: user.name,
-          avatar: user.avatar || '/images/avatar.png',
-        })));
-      })
-      .joining(user => {
-        setPlayers(prev =>
-          prev.find(p => p.id === user.id)
-            ? prev
-            : [...prev, { id: user.id, name: user.name, avatar: user.avatar || '/images/avatar.png' }]
+      .here((users) => {
+        setPlayers(
+          users.map((user) => ({
+            id: user.id,
+            name: user.name,
+            avatar: user.avatar || '/images/avatar.png',
+          }))
         );
       })
-      .leaving(user => {
-        setPlayers(prev => prev.filter(p => p.id !== user.id));
+      .joining((user) => {
+        setPlayers((prev) =>
+          prev.find((p) => p.id === user.id)
+            ? prev
+            : [
+                ...prev,
+                {
+                  id: user.id,
+                  name: user.name,
+                  avatar: user.avatar || '/images/avatar.png',
+                },
+              ]
+        );
       })
-      .error(e => console.error('[presence error]', e));
+      .leaving((user) => {
+        setPlayers((prev) => prev.filter((p) => p.id !== user.id));
+      })
+      .error((e) => console.error('[presence error]', e));
 
-    return () => { try { window.Echo.leave(name); } catch {} };
+    return () => {
+      try {
+        window.Echo.leave(name);
+      } catch {}
+    };
   }, [gameCode]);
-*/
+
+  useEffect(() => {
+    if (!gameCode || !window.Echo) return;
+    const name = `game.${gameCode}`;
+    const ch = window.Echo.join(name).listen('.game.state.updated', (e) => {
+      const gameState = e.gameState;
+      if (gameState.currentPlayer) setCurrentPlayer(gameState.currentPlayer);
+      if (gameState.hands) setHands(gameState.hands);
+      if (gameState.hasDrawnCard === boolean)
+        setHasDrawnCard(gameState.hasDrawnCard);
+    });
+
+    return () => {
+      try {
+        window.Echo.leave(name);
+      } catch {}
+    };
+  }, [gameCode]);
+
   useEffect(() => {
     if (!gameCode) return;
     startGame();
@@ -374,14 +410,18 @@ das die Webseite nicht gefälscht wurde*/
   }
 
   // Aktueller Spieler definieren
-  const activePlayer =
-    players.length > 0
-      ? {
-          id: players[0].id,
-          name: players[0].name,
-          cards: hands[players[0].id],
-        }
-      : { id: 0, name: '', cards: [] };
+
+  const userPlayer = authUserId
+    ? players.find((p) => p.id === authUserId)
+    : null;
+
+  const activePlayer = userPlayer
+    ? {
+        id: userPlayer.id,
+        name: userPlayer.name,
+        cards: hands[userPlayer.id] || [],
+      }
+    : { id: 0, name: '', cards: [] };
 
   // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
   const positionsByCount = {
@@ -389,10 +429,12 @@ das die Webseite nicht gefälscht wurde*/
     3: ['left', 'right'],
     4: ['left', 'top', 'right'],
   };
+  const others = authUserId ? players.filter((p) => p.id !== authUserId) : [];
   const usedPositions = positionsByCount[players.length] || [];
 
   // Andere Spieler definieren
-  const otherPlayers = players.slice(1).map((player, index) => ({
+
+  const otherPlayers = others.slice(0, 3).map((player, index) => ({
     id: player?.id || 0,
     name: player?.name || '',
     cards: hands[player?.id] || [],
@@ -409,6 +451,7 @@ das die Webseite nicht gefälscht wurde*/
     };
     return colorMap[colorId] || 'unknown';
   }
+  console.log('auth:', auth);
 
   return (
     <div className="relative w-screen h-screen overflow-hidden">
@@ -420,7 +463,7 @@ das die Webseite nicht gefälscht wurde*/
       {/* Andere Spieler */}
       {otherPlayers.map((player) => (
         <div
-          key={player.name}
+          key={player.id}
           className={`absolute ${
             player.position === 'left'
               ? 'top-1/2 left-0 -translate-y-1/2'
