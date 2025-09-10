@@ -24,7 +24,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 //Game Routes
-Route::prefix('game')->group( function () {
+Route::prefix('game')->group(function () {
     Route::post('start-game', [GameController::class, 'startGame'])->name('api.game.start');
     Route::post('draw-card', [GameController::class, 'drawCard']);
     Route::post('play-card', [GameController::class, 'playCard']);

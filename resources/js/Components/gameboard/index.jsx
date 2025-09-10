@@ -108,11 +108,20 @@ das die Webseite nicht gefälscht wurde*/
     if (!gameCode || !window.Echo) return;
     const name = `game.${gameCode}`;
     const ch = window.Echo.join(name).listen('.game.state.updated', (e) => {
+      console.log('event:', e);
       const gameState = e.gameState;
       if (gameState.currentPlayer) setCurrentPlayer(gameState.currentPlayer);
       if (gameState.hands) setHands(gameState.hands);
-      if (gameState.hasDrawnCard === boolean)
-        setHasDrawnCard(gameState.hasDrawnCard);
+      if (gameState.hasDrawnCard !== undefined) {
+        if (gameState.currentPlayer.id === authUserId) {
+          setHasDrawnCard(gameState.hasDrawnCard);
+        } else {
+          setHasDrawnCard(false);
+        }
+      }
+
+      if (gameState.direction !== undefined) setDirection(gameState.direction);
+      if (gameState.topCard) setTopCard(gameState.topCard);
     });
 
     return () => {
@@ -176,6 +185,7 @@ das die Webseite nicht gefälscht wurde*/
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           player_id: playerId,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
       if (!response.ok) {
@@ -190,10 +200,7 @@ das die Webseite nicht gefälscht wurde*/
 
       // Updatet den Zustand nur, wenn kein Fehler aufgetreten ist
       if (!data.error) {
-        setHands((prev) => ({
-          ...prev,
-          [currentPlayer.id]: [...prev[currentPlayer.id], data.drawnCard],
-        }));
+        setHands(data.hands);
         setCurrentPlayer(data.currentPlayer);
         setUpdateMessage('Karte erfolgreich gezogen');
         setErrorMessage('');
@@ -232,6 +239,7 @@ das die Webseite nicht gefälscht wurde*/
           card_id: cardId,
           player_id: currentPlayer?.id,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
       if (!response.ok) {
@@ -291,6 +299,7 @@ das die Webseite nicht gefälscht wurde*/
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           current_player_id: currentPlayer?.id,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
 
@@ -341,6 +350,7 @@ das die Webseite nicht gefälscht wurde*/
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           player_id: currentPlayer?.id,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
 
@@ -388,6 +398,7 @@ das die Webseite nicht gefälscht wurde*/
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           color_id: colorId,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
       if (!response.ok) {

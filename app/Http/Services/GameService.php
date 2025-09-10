@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\Color;
 use App\Models\GameSession;
 use App\Http\States\GameState;
+use App\Events\GameStateUpdated;
 
 /**
  * GameService
@@ -218,6 +219,7 @@ class GameService
     // Eine Karte wird gespielt, die Hand des Spielers wird aktualisiert und die Effekte der Karte werden angewendet
     public function playCard(int $playerId, int $cardId): array
     {
+
         $played = $this->validatePlay($playerId, $cardId);
         if (isset($played['error'])) return $played;
 
@@ -233,7 +235,8 @@ class GameService
 
         if ($this->checkIfGameOver()) {
             $this->state->isGameOver = true;
-            return [
+            $payload = [
+                'message' => 'Spiel beendet',
                 'isGameOver' => true,
                 'ranking' => $this->getFinalRanking(),
                 'hands' => $this->getFormattedHands(),
@@ -241,6 +244,7 @@ class GameService
                 'currentPlayer' => $this->state->currentPlayer,
                 'direction' => $this->state->direction,
             ];
+            return $payload;
         }
 
         if (count($this->state->hands[$playerId]) === 1) {
@@ -248,28 +252,34 @@ class GameService
             $this->state->unoTimer = time();
             $this->state->storedEffects = $effects;
 
-            return  [
+            $payload = [
                 'message' => 'UNO! Bitte klicken',
                 'unoCallRequired' => true,
                 'currentPlayer' => $this->state->currentPlayer,
                 'playedCard' => $this->formatCard($played),
                 'hands' => $this->getFormattedHands(),
+                'topCard' => $this->formatCard($this->state->topCard),
                 'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
                 'direction' => $this->state->direction,
             ];
+
+            return  $payload;
         }
 
         $this->applyCardEffects($effects, $playerId);
         $this->state->hasDrawnCard = false;
 
-        return [
+        $payload = [
             'success' => true,
             'playedCard' => $this->formatCard($played),
             'currentPlayer' => $this->state->currentPlayer,
             'hands' => $this->getFormattedHands(),
+            'topCard' => $this->formatCard($this->state->topCard),
             'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
             'direction' => $this->state->direction,
         ];
+
+        return $payload;
     }
 
     // Validiert, ob eine Karte gespielt werden kann und ob der Spieler am Zug ist

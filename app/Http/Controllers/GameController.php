@@ -144,10 +144,7 @@ class GameController extends Controller
             'penaltyCount' => $this->game->state->penaltyCount,
         ];
 
-        broadcast(new GameStateUpdated(
-            $gameCode,
-            $payload
-        ))->toOthers();
+        broadcast(new GameStateUpdated($gameCode, $payload))->toOthers();
 
         return response()->json($payload);
     }
@@ -165,9 +162,16 @@ class GameController extends Controller
         $this->game->state->hasDrawnCard = false;
         $this->game->saveGameState($request->input('game_session_id'));
 
-        return response()->json([
+        $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
+        $gameCode = $gameSession->game->game_code;
+
+        $payload = [
             'currentPlayer' => $this->game->state->currentPlayer,
-        ]);
+        ];
+
+        broadcast(new GameStateUpdated($gameCode, $payload))->toOthers();
+
+        return response()->json($payload);
     }
 
     // Der Uno-Ruf wird verarbeitet, wenn ein Spieler nur noch eine Karte hat
@@ -176,6 +180,12 @@ class GameController extends Controller
         $this->game->loadGameState($request->input('game_session_id'));
         $result = $this->game->handleUnoCall($request->input('player_id'));
         $this->game->saveGameState($request->input('game_session_id'));
+
+
+        $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
+        $gameCode = $gameSession->game->game_code;
+        broadcast(new GameStateUpdated($gameCode, $result))->toOthers();
+
         return response()->json($result);
     }
 
@@ -192,19 +202,13 @@ class GameController extends Controller
             return response()->json($result);
         }
 
-        if ($this->game->checkIfGameOver()) {
-            $this->game->state->isGameOver = true;
-            return response()->json([
-                'message' => 'Spiel beendet',
-                'isGameOver' => true,
-                'ranking' => $this->game->getFinalRanking(),
-                'hands' => $this->game->getFormattedHands(),
-                'topCard' => $this->game->formatCard($this->game->state->topCard),
-                'currentPlayer' => $this->game->state->currentPlayer,
-            ]);
-        }
-
         $this->game->saveGameState($request->input('game_session_id'));
+
+        $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
+        $gameCode = $gameSession->game->game_code;
+
+        broadcast(new GameStateUpdated($gameCode, $result))->toOthers();
+
         return response()->json($result);
     }
 
@@ -233,11 +237,19 @@ class GameController extends Controller
 
         $this->game->saveGameState($request->input('game_session_id'));
 
-        return response()->json([
+        $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
+        $gameCode = $gameSession->game->game_code;
+
+        $payload = [
+            'success' => true,
             'message' => 'Farbe gewählt',
             'currentPlayer' => $this->game->state->currentPlayer,
             'topCard' => $this->game->formatCard($this->game->state->topCard),
             'hands' => $this->game->getFormattedHands(),
-        ]);
+        ];
+
+        broadcast(new GameStateUpdated($gameCode, $payload))->toOthers();
+
+        return response()->json($payload);
     }
 }
