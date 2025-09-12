@@ -6,7 +6,7 @@ export default function Navbar({ title, isHost, showBack = true, variant, hideIc
     };
 
     const handleProfile = () => {
-        router.visit("/profile");
+        router.visit('/profile/avatar/index');
     };
 
     const handleInfo = () => {
@@ -44,6 +44,53 @@ export default function Navbar({ title, isHost, showBack = true, variant, hideIc
             </div>
 
             {/* Icons rechts */}
+            <div className="absolute flex items-center gap-6 right-6">
+                {isHost
+                    ? (
+                        <>
+                            <button
+                                onClick={handleProfile}
+                            >
+                                <img
+                                    src="/images/avatar.png"
+                                    alt="Profil"
+                                    className="w-[22px] h-[22px]"
+                                />
+                            </button>
+                            <button
+                                onClick={handleSettings}
+                            >
+                                <img
+                                    src="/images/settings.png"
+                                    alt="Einstellungen"
+                                    className="w-[22px] h-[22px]"
+                                />
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button
+                                onClick={handleProfile}
+                            >
+                                <img
+                                    src="/images/avatar.png"
+                                    alt="Profil"
+                                    className="w-[22px] h-[22px]"
+                                />
+                            </button>
+                            <button
+                                onClick={handleInfo}
+                            >
+                                <img
+                                    src="/images/info.png"
+                                    alt="Info"
+                                    className="w-[22px] h-[22px]"
+                                />
+                            </button>
+                        </>
+                    )
+                }
+            </div>
             {!hideIcons && (
                 <div className="absolute flex items-center gap-6 right-6">
                     {isHost

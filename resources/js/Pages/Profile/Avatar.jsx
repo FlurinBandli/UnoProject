@@ -4,8 +4,20 @@ import Navbar from '@/Components/Navbar';
 
 export default function Avatar({ avatars = [], selected = null }) {
     const [index, setIndex] = useState(selected ? Math.max(0, avatars.findIndex(avatar => avatar.id === selected)) : 0);
+    const [touchStartX, setTouchStartX] = useState(null);
 
     const value = avatars[index]?.id ?? null;
+
+    const prev = () => setIndex(i => (avatars.length ? (i > 0 ? i - 1 : avatars.length - 1) : 0));
+    const next = () => setIndex(i => (avatars.length ? (i < avatars.length - 1 ? i + 1 : 0) : 0));
+
+    const onTouchStart = (e) => setTouchStartX(e.touches?.[0]?.clientX ?? null);
+    const onTouchEnd = (e) => {
+      if (touchStartX == null) return;
+      const dx = (e.changedTouches?.[0]?.clientX ?? 0) - touchStartX;
+      if (Math.abs(dx) > 40) (dx > 0 ? prev() : next());
+      setTouchStartX(null);
+    };
 
     const submit = () => {
       const avatar_id = value;
@@ -28,9 +40,6 @@ export default function Avatar({ avatars = [], selected = null }) {
         }
       );
     };
-
-    const prev = () => setIndex(i => (avatars.length ? (i > 0 ? i - 1 : avatars.length - 1) : 0));
-    const next = () => setIndex(i => (avatars.length ? (i < avatars.length - 1 ? i + 1 : 0) : 0));
 
     if (!avatars.length) {
         return (
@@ -64,7 +73,11 @@ export default function Avatar({ avatars = [], selected = null }) {
             hideIcons={true}
           />
           <div className="z-10 flex flex-col items-center justify-center flex-1 mb-[-13rem]">
-            <div className="flex items-center justify-center w-full gap-0 px-8 mb-16">
+            <div
+              className="flex items-center justify-center w-full gap-0 px-8 mb-16"
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+            >
               {/* Left Arrow */}
               <button onClick={prev} className="focus:outline-none">
                 <img
@@ -76,7 +89,10 @@ export default function Avatar({ avatars = [], selected = null }) {
               {/* Avatar Display */}
               <div className="flex items-center justify-center w-full gap-[8rem]">
                 {/* Prev Avatar */}
-                <div className="flex items-center justify-center w-[15%] overflow-hidden h-[15%] rounded-3xl bg-neutral-900 opacity-80">
+                <div
+                  onClick={prev}
+                  className="flex items-center justify-center w-[15%] overflow-hidden h-[15%] rounded-3xl bg-neutral-900 opacity-80"
+                >
                   <img
                     src={avatars[prevIndex]?.src}
                     alt={avatars[prevIndex]?.label}
@@ -92,7 +108,10 @@ export default function Avatar({ avatars = [], selected = null }) {
                   />
                 </div>
                 {/* Next Avatar */}
-                <div className="flex items-center justify-center w-[15%] overflow-hidden h-[15%] rounded-3xl bg-neutral-800 opacity-80">
+                <div
+                  onClick={next}
+                  className="flex items-center justify-center w-[15%] overflow-hidden h-[15%] rounded-3xl bg-neutral-800 opacity-80"
+                >
                   <img
                     src={avatars[nextIndex]?.src}
                     alt={avatars[nextIndex]?.label}

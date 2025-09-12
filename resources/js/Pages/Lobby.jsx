@@ -98,7 +98,7 @@ export default function Lobby({ game, auth }) {
                             <div key={i} className="flex items-center gap-4">
                                 <div className="w-[65px] h-[65px] rounded-full overflow-hidden bg-gray-300 border-2 border-white">
                                     <img
-                                        src={player?.avatar || "/images/avatar.png"}
+                                        src={player?.avatar_url || "/images/avatar.png"}
                                         alt={player?.name || "Spieler"}
                                         className="object-cover w-full h-full"
                                     />

@@ -106,14 +106,33 @@ class LobbyController extends Controller
     public function show(Game $game): Response
     {
           $game->load([
-            'users:id,name',
-            'host:id,name',
+            'users:id,name,avatar_id',
+            'users.avatarImage:id,path,name',
+            'host:id,name,avatar_id',
+            'host.avatarImage:id,path,name',
         ]);
 
-
+        $payload = [
+            'id' => $game->id,
+            'game_code' => $game->game_code,
+            'name' => $game->name,
+            'max_players' => $game->max_players,
+            'host' => $game->host ? [
+                'id' => $game->host->id,
+                'name' => $game->host->name,
+                'avatar_id' => $game->host->avatar_id,
+                'avatar_url' => $game->host->avatar_url,
+            ] : null,
+            'users' => $game->users->map(fn ($user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'avatar_id' => $user->avatar_id,
+                'avatar_url' => $user->avatar_url,
+            ])->values(),
+        ];
 
         return Inertia::render('Lobby', [
-            'game' => $game,
+            'game' => $payload,
             'auth' => ['user' => Auth::user()],
         ]);
     }
@@ -271,5 +290,26 @@ class LobbyController extends Controller
         event(new UserKickedFromLobby($game, $userToKick));
 
         return back()->with('success', $userToKick->name . ' has been kicked from the lobby.');
+    }
+    public function players(Game $game): JsonResponse
+    {
+
+        // Nutzer der Lobby als {id, name} liefern
+        $game->loadMissing([
+            'users:id,name,avatar_id',
+            'users.avatarImage:id,path,name',
+        ]);
+
+        return response()->json([
+            //Hole die Spieler Werte
+            'players'  => $game->users->map(fn ($user) => [
+                'id'   => $user->id,
+                'name' => $user->name,
+                'avatar_id' => $user->avatar_id,
+                'avatar_url' => $user->avatar_url,
+            ])->values(),
+            'hostId'   => $game->host_id, //Hole den Host
+            'gameCode' => $game->game_code, // Hole den Game Code
+        ]);
     }
 }

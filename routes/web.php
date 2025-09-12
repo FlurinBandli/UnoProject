@@ -1,26 +1,19 @@
 <?php
+use App\Models\Game;
+
+use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Profile\AvatarController;
 use App\Http\Controllers\LobbyController;
-use Illuminate\Foundation\Application;
-use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
-use Illuminate\Http\Request;
 
 /*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
+| Home / Welcome / Misc
 */
-
-Route::get('/lobby/create', [LobbyController::class,'create'])->name('lobby.create');
-Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
 
 Route::get('/', function () {
     return Inertia::render('Home', [
@@ -30,6 +23,7 @@ Route::get('/', function () {
         'phpVersion' => PHP_VERSION,
     ]);
 });
+
 Route::get('/welcome', function () {
     $user = Auth::user();
     return Inertia::render('Welcome', [
@@ -38,28 +32,40 @@ Route::get('/welcome', function () {
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
         'user' => $user?->only(['id','name','avatar_id']),
-        'avatar' => $user?->avatarImage?->only(['id','name','path']),
+        'avatar' => $user?->avatarImage
+            ? [
+                'id' => $user->avatarImage->id,
+                'name' => $user->avatarImage->name,
+                'url' => $user->avatarImage->url,
+            ]
+            : null,
     ]);
 })->middleware(['auth'])->name('welcome');
 
-
-Route::get('/gameboard', function () {
-    return Inertia::render('Gameboard');
+Route::get('/gameboard', function (Request $request) {
+    return Inertia::render('Gameboard',[
+        'gameCode' => $request->query('gameCode'),
+    ]);
 })->name('gameboard');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-//Profil routes
+// Testing Routes
+Route::view('/action-simulator', 'action_simulator');
+Route::view('/house-rules-simulator', 'house_rules_simulator');
+Route::view('/house-rules', 'house-rules');
+
+//Profile routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
-// Avatar routes
-Route::middleware(['auth'])->group(function () {
+    
+    // Avatar Routes
+    Route::post('/profile/image', [ProfileController::class, 'createImage'])->name('profile.image.store');
+    Route::delete('/profile/image', [ProfileController::class, 'deleteImage'])->name('profile.image.delete');
     Route::get('/profile/avatar/index', [AvatarController::class, 'index'])->name('profile.avatar.index');
     Route::post('/profile/avatar/choose', [AvatarController::class, 'choose'])->name('profile.avatar.choose');
 });
@@ -68,23 +74,13 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
     Route::get('/lobby/{game:game_code}', [LobbyController::class, 'show'])->name('lobby.show');
-    Route::post('/lobby/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
-    Route::delete('/lobby/{lobby}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
-    Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
-    //Route::post('/lobby', [LobbyController::class, 'start'])->name('lobby.index');
-
-    Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
     Route::post('/lobby/{game:game_code}/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
     Route::post('/lobby/{game:game_code}/kick/{user}', [LobbyController::class, 'kick'])->name('lobby.kick');
     Route::delete('/lobby/{game:game_code}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
-
     Route::post('/lobby/start', [LobbyController::class, 'start'])->name('lobby.start');
-
 });
-Route::view('/action-simulator', 'action_simulator');
 
-Route::view('/house-rules-simulator', 'house_rules_simulator');
-
+// Loadingscreen
 Route::post('/loadingscreen', function (Request $request) {
     return Inertia::render('LoadingScreen', [
         'canLogin'       => Route::has('login'),
