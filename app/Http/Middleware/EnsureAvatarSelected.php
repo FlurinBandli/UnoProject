@@ -16,14 +16,17 @@ class EnsureAvatarSelected
     public function handle($request, \Closure $next)
     {
         if (
-            auth()->check()
-            && is_null(auth()->user()->avatar_selected_at)
-            && !$request->routeIs('profile.avatar*')
-            && !$request->routeIs('logout')
-        ) {
+            auth()->check()) {
+                $user = auth()->user();
 
-            return redirect()->route('profile.avatar.index');
-        }
+                if (
+                    is_null($user->avatar_id)
+                    && !$request->routeIs('profile.avatar*')
+                    && !$request->routeIs('logout')
+                ) {
+                    return redirect()->route('profile.avatar.index');
+                }
+            }
         return $next($request);
     }
 }

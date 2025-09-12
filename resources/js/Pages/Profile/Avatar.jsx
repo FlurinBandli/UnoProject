@@ -79,7 +79,7 @@ export default function Avatar({ avatars = [], selected = null }) {
               onTouchEnd={onTouchEnd}
             >
               {/* Left Arrow */}
-              <button onClick={prev} className="focus:outline-none">
+              <button type='button' onClick={prev} className="focus:outline-none">
                 <img
                   src="/images/left_arrow.png"
                   alt="Zurück"
@@ -89,7 +89,8 @@ export default function Avatar({ avatars = [], selected = null }) {
               {/* Avatar Display */}
               <div className="flex items-center justify-center w-full gap-[8rem]">
                 {/* Prev Avatar */}
-                <div
+                <button
+                  type='button'
                   onClick={prev}
                   className="flex items-center justify-center w-[15%] overflow-hidden h-[15%] rounded-3xl bg-neutral-900 opacity-80"
                 >
@@ -98,7 +99,7 @@ export default function Avatar({ avatars = [], selected = null }) {
                     alt={avatars[prevIndex]?.label}
                     className="object-cover w-full h-full filter brightness-50"
                   />
-                </div>
+                </button>
                 {/* Current Avatar */}
                 <div className="flex items-center justify-center w-[20%] h-[35%] overflow-hidden rounded-3xl bg-neutral-800">
                   <img
@@ -108,7 +109,8 @@ export default function Avatar({ avatars = [], selected = null }) {
                   />
                 </div>
                 {/* Next Avatar */}
-                <div
+                <button
+                  type='button'
                   onClick={next}
                   className="flex items-center justify-center w-[15%] overflow-hidden h-[15%] rounded-3xl bg-neutral-800 opacity-80"
                 >
@@ -117,10 +119,10 @@ export default function Avatar({ avatars = [], selected = null }) {
                     alt={avatars[nextIndex]?.label}
                     className="object-cover w-full h-full filter brightness-50"
                   />
-                </div>
+                </button>
               </div>
               {/* Right Arrow */}
-              <button onClick={next} className="focus:outline-none">
+              <button type='button' onClick={next} className="focus:outline-none">
                 <img
                   src="/images/right_arrow.png"
                   alt="Weiter"

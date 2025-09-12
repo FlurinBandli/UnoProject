@@ -33,12 +33,17 @@ class AvatarController extends Controller
             'avatar_id' => [
                 'required',
                 'integer',
-                Rule::exists('images', 'id')->where('type', 'avatar'),
+                Rule::exists('images', 'id')->where(function ($q) {
+                    $q->where('type', 'avatar');
+                }),
             ],
         ]);
 
-        $request->user()->update(['avatar_id' => $validated['avatar_id']]);
+        $request->user()->forceFill([
+            'avatar_id' => $validated['avatar_id'],
+            'avatar_selected_at' => now(),
+        ])->save();
 
-        return redirect()->route('welcome', [], 303);
+        return redirect()->intended(route('welcome'));
     }
 }
