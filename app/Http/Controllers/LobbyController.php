@@ -15,12 +15,16 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Lobby;
+use Illuminate\Http\JsonResponse;
+
 
 class LobbyController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('auth');
+        //$this->middleware('auth');
+            $this->middleware('auth')->except(['players']);
+
     }
     /**
      * Zeigt eine Liste aller verfügbaren Lobbys an.
