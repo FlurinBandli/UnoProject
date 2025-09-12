@@ -4,7 +4,7 @@ import OtherPlayers from './otherPlayers';
 import Arrows from './Arrows';
 import PlayerBadge from './PlayerBadge';
 import ActionButton from './ActionButton';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { ensureCsrf, fetchJson } from '@/utils/api';
 import { usePage } from '@inertiajs/react';
 
@@ -170,7 +170,7 @@ das die Webseite nicht gefälscht wurde*/
     }
   }
   // Ruft die API auf, um eine Karte zu ziehen, und aktualisiert den Zustand des Spiels
-  async function drawCard(playerId) {
+  const drawCard = useCallback(async (playerId) => {
     setIsLoading(true);
     setErrorMessage('');
     console.log('Drawing card for:', currentPlayer?.name, currentPlayer?.id);
@@ -215,10 +215,10 @@ das die Webseite nicht gefälscht wurde*/
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [currentPlayer?.name, currentPlayer?.id, gameSessionId, gameCode]);
 
   // Ruft die API auf, um eine Karte zu spielen und aktualisiert den Zustand des Spiels
-  async function playCard(cardId) {
+  const playCard = useCallback(async (cardId) => {
     setIsLoading(true);
     setErrorMessage('');
     console.log(
@@ -282,11 +282,11 @@ das die Webseite nicht gefälscht wurde*/
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [currentPlayer?.name, currentPlayer?.id, gameSessionId, gameCode]);
 
   // Ruft die API auf, um den Zug zu beenden, den Zustand des Spiels aktualisiert
   // und wechselt zum nächsten Spieler.
-  async function advanceTurn() {
+  const advanceTurn = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage('');
     try {
@@ -327,11 +327,11 @@ das die Webseite nicht gefälscht wurde*/
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [currentPlayer?.id, gameSessionId, gameCode]);
 
   // Sendet einen Uno Ruf an die API, um zu überprüfen, ob der aktuelle Spieler
   // tatsächlich nur noch eine Karte hat und aktualisiert den Zustand des Spiels.
-  async function callUno() {
+  const callUno = useCallback(async () => {
     if (unoCallTimer) {
       clearTimeout(unoCallTimer);
       setUnoCallTimer(null);
@@ -369,10 +369,10 @@ das die Webseite nicht gefälscht wurde*/
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [unoCallTimer, currentPlayer?.id, gameSessionId, gameCode]);
 
   // Timer um den Uno Ruf zu überprüfen
-  async function startUnoCallTimer() {
+  const startUnoCallTimer = useCallback(async () => {
     const timer = setTimeout(async () => {
       setUnoCallRequired(false);
       setUnoCallTimer(null);
@@ -380,11 +380,11 @@ das die Webseite nicht gefälscht wurde*/
     }, 10000);
     setUnoCallRequired(true);
     setUnoCallTimer(timer);
-  }
+  }, [callUno]);
 
   // Funktion für die Farbauswahl. Wird aufgerufen, wenn der Spieler eine Farbe auswählt
   // und die ausgewählte Farbe wird an die API gesendet.
-  async function chooseColor(colorId) {
+  const chooseColor = useCallback(async (colorId) => {
     setPopupColor(colorId);
     setIsLoading(true);
     setErrorMessage('');
@@ -418,42 +418,55 @@ das die Webseite nicht gefälscht wurde*/
       setPopupColor(null);
       setColorChoice(false);
     }, 2000);
-  }
+  }, [gameSessionId, gameCode]);
 
-  // Aktueller Spieler definieren
+  // Aktueller Spieler definieren - memoized
+  const userPlayer = useMemo(() => 
+    authUserId ? players.find((p) => p.id === authUserId) : null,
+    [authUserId, players]
+  );
 
-  const userPlayer = authUserId
-    ? players.find((p) => p.id === authUserId)
-    : null;
+  const activePlayer = useMemo(() => 
+    userPlayer
+      ? {
+          id: userPlayer.id,
+          name: userPlayer.name,
+          cards: hands[userPlayer.id] || [],
+        }
+      : { id: 0, name: '', cards: [] },
+    [userPlayer, hands]
+  );
 
-  const activePlayer = userPlayer
-    ? {
-        id: userPlayer.id,
-        name: userPlayer.name,
-        cards: hands[userPlayer.id] || [],
-      }
-    : { id: 0, name: '', cards: [] };
-
-  // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
-  const positionsByCount = {
+  // Definiert die Positionen der Spieler abhängig von der Spieleranzahl - memoized
+  const positionsByCount = useMemo(() => ({
     2: ['top'],
     3: ['left', 'right'],
     4: ['left', 'top', 'right'],
-  };
-  const others = authUserId ? players.filter((p) => p.id !== authUserId) : [];
-  const usedPositions = positionsByCount[players.length] || [];
+  }), []);
 
-  // Andere Spieler definieren
+  const others = useMemo(() => 
+    authUserId ? players.filter((p) => p.id !== authUserId) : [],
+    [authUserId, players]
+  );
 
-  const otherPlayers = others.slice(0, 3).map((player, index) => ({
-    id: player?.id || 0,
-    name: player?.name || '',
-    cards: hands[player?.id] || [],
-    position: usedPositions[index],
-  }));
+  const usedPositions = useMemo(() => 
+    positionsByCount[players.length] || [],
+    [positionsByCount, players.length]
+  );
 
-  // Funktion für die Farbauswahl
-  function popupColorName(colorId) {
+  // Andere Spieler definieren - memoized
+  const otherPlayers = useMemo(() => 
+    others.slice(0, 3).map((player, index) => ({
+      id: player?.id || 0,
+      name: player?.name || '',
+      cards: hands[player?.id] || [],
+      position: usedPositions[index],
+    })),
+    [others, hands, usedPositions]
+  );
+
+  // Funktion für die Farbauswahl - memoized
+  const popupColorName = useCallback((colorId) => {
     const colorMap = {
       1: 'blue',
       2: 'red',
@@ -461,7 +474,7 @@ das die Webseite nicht gefälscht wurde*/
       4: 'green',
     };
     return colorMap[colorId] || 'unknown';
-  }
+  }, []);
   console.log('auth:', auth);
 
   return (
