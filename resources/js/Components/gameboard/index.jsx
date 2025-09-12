@@ -19,6 +19,7 @@ export default function GameBoard({ gameCode }) {
   const [topCard, setTopCard] = useState(null);
   const [topCardStack, setTopCardStack] = useState([]);
   const [players, setPlayers] = useState([]);
+  const [playerOrder, setPlayerOrder] = useState([]);
   const [updateMessage, setUpdateMessage] = useState('');
   const [gameSessionId, setGameSessionId] = useState(null);
   const [hasDrawnCard, setHasDrawnCard] = useState(false);
@@ -104,6 +105,7 @@ das die Webseite nicht gefälscht wurde*/
     };
   }, [gameCode]);
 
+  // WebSocket Verbindung um den Spielstand zu aktualisieren
   useEffect(() => {
     if (!gameCode || !window.Echo) return;
     const name = `game.${gameCode}`;
@@ -112,6 +114,7 @@ das die Webseite nicht gefälscht wurde*/
       const gameState = e.gameState;
       if (gameState.currentPlayer) setCurrentPlayer(gameState.currentPlayer);
       if (gameState.hands) setHands(gameState.hands);
+      if (gameState.playerOrder) setPlayerOrder(gameState.playerOrder);
       if (gameState.hasDrawnCard !== undefined) {
         if (gameState.currentPlayer.id === authUserId) {
           setHasDrawnCard(gameState.hasDrawnCard);
@@ -131,11 +134,13 @@ das die Webseite nicht gefälscht wurde*/
     };
   }, [gameCode]);
 
+  // Spiel starten wenn ein Spielcode vorhanden ist
   useEffect(() => {
     if (!gameCode) return;
     startGame();
   }, [gameCode]);
 
+  // Ruft die API auf, um ein neues Spiel zu starten und den Zustand des Spiels zu initialisieren
   async function startGame() {
     setIsLoading(true);
     setErrorMessage('');
@@ -160,6 +165,7 @@ das die Webseite nicht gefälscht wurde*/
       setDirection(data.direction);
       setTopCard(data.topCard);
       setPlayers(data.players);
+      setPlayerOrder(data.playerOrder);
       setHouseRules(data.houseRules);
       setUpdateMessage('Spiel gestartet');
     } catch (error) {
@@ -421,7 +427,6 @@ das die Webseite nicht gefälscht wurde*/
   }
 
   // Aktueller Spieler definieren
-
   const userPlayer = authUserId
     ? players.find((p) => p.id === authUserId)
     : null;
@@ -434,24 +439,41 @@ das die Webseite nicht gefälscht wurde*/
       }
     : { id: 0, name: '', cards: [] };
 
-  // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
-  const positionsByCount = {
-    2: ['top'],
-    3: ['left', 'right'],
-    4: ['left', 'top', 'right'],
+  const getOrderedOtherPlayers = () => {
+    if (!authUserId) return [];
+
+    const userIndex = playerOrder.findIndex((id) => id === authUserId);
+    if (userIndex === -1) return [];
+
+    const orderedPlayerIds = [];
+    for (let i = 1; i < playerOrder.length; i++) {
+      const index = direction
+        ? (userIndex + i) % playerOrder.length
+        : (userIndex - i + playerOrder.length) % playerOrder.length;
+      orderedPlayerIds.push(playerOrder[index]);
+    }
+    // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
+    const positionsByCount = {
+      2: ['top'],
+      3: ['left', 'right'],
+      4: ['left', 'top', 'right'],
+    };
+    const positions = positionsByCount[players.length] || [];
+
+    return orderedPlayerIds
+      .slice(0, 3)
+      .map((playerId, index) => {
+        const player = players.find((p) => p.id === playerId);
+        return {
+          id: playerId,
+          name: player?.name || '',
+          cards: hands[playerId] || [],
+          position: positions[index],
+        };
+      })
+      .filter((p) => p.position);
   };
-  const others = authUserId ? players.filter((p) => p.id !== authUserId) : [];
-  const usedPositions = positionsByCount[players.length] || [];
-
-  // Andere Spieler definieren
-
-  const otherPlayers = others.slice(0, 3).map((player, index) => ({
-    id: player?.id || 0,
-    name: player?.name || '',
-    cards: hands[player?.id] || [],
-    position: usedPositions[index],
-  }));
-
+  const otherPlayers = getOrderedOtherPlayers();
   // Funktion für die Farbauswahl
   function popupColorName(colorId) {
     const colorMap = {

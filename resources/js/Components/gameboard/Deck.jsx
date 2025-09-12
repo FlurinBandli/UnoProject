@@ -12,18 +12,20 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
         />
       )}
       {/* Vorherige Karten */}
-      {topCardStack.slice(0, 2).map((card, index) => {
+      {topCardStack.slice(-2).map((card, index) => {
         let cardLayer = '';
-        if (index === 1) {
-          cardLayer = 'z-9 opacity-50 rotate-[20deg] left-1 top-1';
-        } else if (index === 2) {
-          cardLayer = 'z-8 opacity-30 rotate-[-20deg] right-1 bottom-1';
+        if (index === 0) {
+          cardLayer = 'z-9 opacity-70 rotate-[20deg] left-1 top-1';
+        } else if (index === 1) {
+          cardLayer = 'z-8 opacity-60 rotate-[-20deg] right-1 bottom-1';
         }
         return (
-          <div
+          <img
+            src={card.image_url}
+            alt={`Card ${card.id}`}
             key={`${card}-${index}`}
-            className={`absolute left-1/2 top-0 -translate-x-1/2  w-[125px] h-[195px] ${cardLayer}`}
-          ></div>
+            className={`absolute left-1/2 top-[-4rem] -translate-x-1/2  w-[125px] h-[195px] ${cardLayer}`}
+          />
         );
       })}
 

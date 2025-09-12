@@ -1,7 +1,7 @@
 // Komponente, die die Richtungspfeile anzeigt
 export default function Arrows({ direction }) {
   return (
-    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] pointer-events-none">
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[20vw] h-[20vw] max-w-[300px] max-h-[300px] pointer-events-none">
       {direction === true ? (
         <>
           {/* Pfeile für den Uhrzeigersinn */}

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\GameSession;
 use App\Models\Game;
 use Illuminate\Http\Request;
@@ -51,6 +50,7 @@ class GameController extends Controller
                 'message' => 'Spielzustand geladen',
                 'gameSessionId' => $session->id,
                 'players' => $this->game->getFormattedPlayers(),
+                'playerOrder' => $this->game->state->playerOrder,
                 'currentPlayer' => $this->game->state->currentPlayer,
                 'direction' => $this->game->state->direction,
                 'topCard' => $this->game->formatCard($this->game->state->topCard),
@@ -65,9 +65,9 @@ class GameController extends Controller
         }
 
         $this->game->state->players = $game->users;
+        $this->game->state->playerOrder = $game->users->pluck('id')->toArray();
         $this->game->drawStartingHand();
-        // TODO change back to random() after testing
-        $this->game->state->currentPlayer = $this->game->state->players->first();
+        $this->game->state->currentPlayer = $this->game->state->players->random();
         $this->game->createActionService();
 
         $houseRules = [1 => false, 2 => false, 3 => false, 4 => false, 5 => false];
@@ -90,6 +90,7 @@ class GameController extends Controller
             'message'       => 'Neues Spiel initialisiert',
             'gameSessionId' => $session->id,
             'players'       => $this->game->getFormattedPlayers(),
+            'playerOrder'   => $this->game->state->playerOrder,
             'currentPlayer' => $this->game->state->currentPlayer,
             'direction'     => $this->game->state->direction,
             'topCard'       => $this->game->formatCard($this->game->state->topCard),

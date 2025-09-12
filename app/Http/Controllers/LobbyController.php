@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Models\Lobby;
 use Illuminate\Http\JsonResponse;
 
 
@@ -24,8 +23,7 @@ class LobbyController extends Controller
     public function __construct()
     {
         //$this->middleware('auth');
-            $this->middleware('auth')->except(['players']);
-
+        $this->middleware('auth')->except(['players']);
     }
     /**
      * Zeigt eine Liste aller verfügbaren Lobbys an.
@@ -62,14 +60,14 @@ class LobbyController extends Controller
         return view('lobby.create');
     }
 
-   /**
+    /**
      * Speichert eine neu erstellte Lobby in der Datenbank.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
     public function store(Request $request): RedirectResponse
-{
+    {
 
         $request->validate([
             'lobbyName'  => ['required', 'string', 'max:255'],
@@ -82,15 +80,15 @@ class LobbyController extends Controller
         } while (Game::where('game_code', $code)->exists());
 
         $hostId = Auth::id();
-        try{
-             $game = Game::create([
-            'game_code'   => $code,
-            'host_id'     => $hostId,
-            'name'        => $request->lobbyName,
-            'max_players' => $request->maxPlayers,
-        ]);
-        }catch(Exception $e) {
-            echo 'Message: ' .$e->getMessage();
+        try {
+            $game = Game::create([
+                'game_code'   => $code,
+                'host_id'     => $hostId,
+                'name'        => $request->lobbyName,
+                'max_players' => $request->maxPlayers,
+            ]);
+        } catch (Exception $e) {
+            echo 'Message: ' . $e->getMessage();
         }
 
 
@@ -111,7 +109,7 @@ class LobbyController extends Controller
      */
     public function show(Game $game): Response
     {
-          $game->load([
+        $game->load([
             'users:id,name',
             'host:id,name',
         ]);
@@ -134,7 +132,7 @@ class LobbyController extends Controller
     {
         return view('lobby.edit', compact('game'));
     }
-     /**
+    /**
      * Aktualisiert eine vorhandene Lobby in der Datenbank.
      * (Wahrscheinlich nicht direkt für das Spiel erforderlich, könnte aber für Admin-Funktionen nützlich sein)
      *
@@ -206,7 +204,7 @@ class LobbyController extends Controller
             : redirect()->route('lobby.show', $game->game_code);
     }
 
-   /**
+    /**
      * Lässt einen Benutzer eine Lobby verlassen.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -235,7 +233,7 @@ class LobbyController extends Controller
         return redirect('/welcome')->with('success', 'Lobby closed.');
     }
 
-   /**
+    /**
      * Löscht eine vorhandene Lobby. (Kann für den Ersteller oder Admin-Funktionen implementiert werden)
      *
      * @param  \App\Models\Lobby  $lobby
@@ -286,7 +284,7 @@ class LobbyController extends Controller
 
         return response()->json([
             //Hole die Spieler Werte
-            'players'  => $game->users->map(fn ($user) => [
+            'players'  => $game->users->map(fn($user) => [
                 'id'   => $user->id,
                 'name' => $user->name,
             ])->values(),

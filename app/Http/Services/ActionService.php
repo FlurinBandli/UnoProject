@@ -28,8 +28,8 @@ class ActionService
 
         do {
             $currentIndex = $direction
-                ? ($currentIndex + 1) % $count           // clockwise
-                : ($currentIndex - 1 + $count) % $count; // counter-clockwise wrap
+                ? ($currentIndex + 1) % $count           // Uhrzeigersinn
+                : ($currentIndex - 1 + $count) % $count; // Gegen den Uhrzeigersinn
 
             $nextPlayerId = $this->players->values()[$currentIndex]->id;
         } while (count($hands[$nextPlayerId]) === 0);

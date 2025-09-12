@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Models\Color;
 use App\Models\GameSession;
 use App\Http\States\GameState;
-use App\Events\GameStateUpdated;
 
 /**
  * GameService
@@ -84,6 +83,7 @@ class GameService
     {
         return [
             'players' => $this->getFormattedPlayers(),
+            'playerOrder' => $this->state->playerOrder,
             'hands' => $this->getFormattedHands(),
             'topCard' => $this->formatCard($this->state->topCard),
             'hasDrawnCard' => $this->state->hasDrawnCard,
@@ -109,6 +109,7 @@ class GameService
             }
         }
 
+        // Vergleichen, ob Farbe oder Aktionen gleich sind, oder ob es eine Wild Karte ist
         return $card->color_id === $this->state->topCard->color_id ||
             array_intersect($cardActions, $topCardActions) ||
             in_array('wild', $cardActions);
@@ -158,6 +159,7 @@ class GameService
         $this->state->currentTurn = $session->current_turn;
         $this->state->currentPlayer = User::find($session->current_player_id);
         $this->state->players = collect($state['players'])->map(fn($p) => new User((array) $p));
+        $this->state->playerOrder = $state['playerOrder'] ?? [];
         $this->createActionService();
 
         $this->state->hands = [];
@@ -233,6 +235,7 @@ class GameService
             $this->state->ranking[] = $playerId;
         }
 
+        // Wenn Spiel vorbei ist, Spiel beenden
         if ($this->checkIfGameOver()) {
             $this->state->isGameOver = true;
             $payload = [
@@ -247,6 +250,7 @@ class GameService
             return $payload;
         }
 
+        // Wenn Spieler nur noch eine Karte hat, UNO aufrufen
         if (count($this->state->hands[$playerId]) === 1) {
             $this->state->waitingForUno = true;
             $this->state->unoTimer = time();
@@ -266,9 +270,11 @@ class GameService
             return  $payload;
         }
 
+        // Karteneffekte anwenden
         $this->applyCardEffects($effects, $playerId);
         $this->state->hasDrawnCard = false;
 
+        // Hand und Toppkarte updaten
         $payload = [
             'success' => true,
             'playedCard' => $this->formatCard($played),
