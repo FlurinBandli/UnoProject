@@ -124,7 +124,20 @@ das die Webseite nicht gefälscht wurde*/
       }
 
       if (gameState.direction !== undefined) setDirection(gameState.direction);
-      if (gameState.topCard) setTopCard(gameState.topCard);
+      if (gameState.topCard) {
+        setTopCard(gameState.topCard);
+        setTopCardStack((prev) => [gameState.topCard, ...prev].slice(0, 2));
+      }
+
+      if (gameState.message === 'Farbe gewählt') {
+        const colorId = gameState.topCard?.color_id;
+        if (colorId) {
+          setPopupColor(colorId);
+          setTimeout(() => {
+            setPopupColor(null);
+          }, 2000);
+        }
+      }
     });
 
     return () => {
@@ -440,27 +453,52 @@ das die Webseite nicht gefälscht wurde*/
     : { id: 0, name: '', cards: [] };
 
   const getOrderedOtherPlayers = () => {
-    if (!authUserId) return [];
+    console.log('getOrderedOtherPlayers called with:', {
+      authUserId,
+      playerOrder,
+      direction,
+      playerOrderLength: playerOrder.length,
+    });
 
-    const userIndex = playerOrder.findIndex((id) => id === authUserId);
-    if (userIndex === -1) return [];
+    const sortedPlayerIds = [...playerOrder].sort((a, b) => a - b);
 
-    const orderedPlayerIds = [];
-    for (let i = 1; i < playerOrder.length; i++) {
-      const index = direction
-        ? (userIndex + i) % playerOrder.length
-        : (userIndex - i + playerOrder.length) % playerOrder.length;
-      orderedPlayerIds.push(playerOrder[index]);
+    const userIndex = sortedPlayerIds.indexOf(authUserId);
+
+    const getNextHigherId = () => {
+      return sortedPlayerIds[(userIndex + 1) % sortedPlayerIds.length];
+    };
+
+    const getNextLowerId = () => {
+      return sortedPlayerIds[
+        (userIndex - 1 + sortedPlayerIds.length) % sortedPlayerIds.length
+      ];
+    };
+
+    let otherPlayerIds = [];
+
+    if (sortedPlayerIds.length === 2) {
+      otherPlayerIds = [getNextHigherId()];
+    } else if (sortedPlayerIds.length === 3) {
+      otherPlayerIds = [getNextHigherId(), getNextLowerId()];
+    } else if (sortedPlayerIds.length === 4) {
+      const nextHigher = getNextHigherId();
+      const nextLower = getNextLowerId();
+      const topPlayer = sortedPlayerIds.find(
+        (id) => id !== authUserId && id !== nextHigher && id !== nextLower
+      );
+
+      otherPlayerIds = [nextHigher, topPlayer, nextLower];
     }
+
     // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
     const positionsByCount = {
       2: ['top'],
       3: ['left', 'right'],
       4: ['left', 'top', 'right'],
     };
-    const positions = positionsByCount[players.length] || [];
+    const positions = positionsByCount[sortedPlayerIds.length] || [];
 
-    return orderedPlayerIds
+    return otherPlayerIds
       .slice(0, 3)
       .map((playerId, index) => {
         const player = players.find((p) => p.id === playerId);
@@ -512,7 +550,6 @@ das die Webseite nicht gefälscht wurde*/
             position={player.position}
             isCurrentPlayer={player.id === currentPlayer?.id}
           />
-
           <PlayerBadge name={player.name} position={player.position} />
         </div>
       ))}

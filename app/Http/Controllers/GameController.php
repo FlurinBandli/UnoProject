@@ -65,7 +65,7 @@ class GameController extends Controller
         }
 
         $this->game->state->players = $game->users;
-        $this->game->state->playerOrder = $game->users->pluck('id')->toArray();
+        $this->game->state->playerOrder = $game->users->sortBy('id')->pluck('id')->toArray();
         $this->game->drawStartingHand();
         $this->game->state->currentPlayer = $this->game->state->players->random();
         $this->game->createActionService();
