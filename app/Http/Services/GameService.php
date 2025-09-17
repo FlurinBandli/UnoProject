@@ -86,6 +86,7 @@ class GameService
             'playerOrder' => $this->state->playerOrder,
             'hands' => $this->getFormattedHands(),
             'topCard' => $this->formatCard($this->state->topCard),
+            'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory) ?? [],
             'hasDrawnCard' => $this->state->hasDrawnCard,
             'waitingForUno' => $this->state->waitingForUno,
             'unoTimer' => $this->state->unoTimer,
@@ -168,6 +169,7 @@ class GameService
         }
 
         $this->state->topCard = Card::with(['action', 'image'])->find($state['topCard']['id'] ?? null);
+        $this->state->topCardHistory = $state['topCardHistory'] ?? [];
         $this->state->hasDrawnCard = $state['hasDrawnCard'] ?? false;
         $this->state->waitingForUno = $state['waitingForUno'] ?? false;
         $this->state->unoTimer = $state['unoTimer'] ?? null;
@@ -231,6 +233,9 @@ class GameService
         $effects = $this->action->handleActions($played);
         $isWild = $effects['wild'] ?? false;
 
+        array_unshift($this->state->topCardHistory, $played);
+        $this->state->topCardHistory = array_slice($this->state->topCardHistory, 0, 2);
+
         if (count($this->state->hands[$playerId]) === 0 && !in_array($playerId, $this->state->ranking)) {
             $this->state->ranking[] = $playerId;
         }
@@ -244,6 +249,7 @@ class GameService
                 'ranking' => $this->getFinalRanking(),
                 'hands' => $this->getFormattedHands(),
                 'topCard' => $this->formatCard($this->state->topCard),
+                'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
                 'currentPlayer' => $this->state->currentPlayer,
                 'direction' => $this->state->direction,
             ];
@@ -263,6 +269,7 @@ class GameService
                 'playedCard' => $this->formatCard($played),
                 'hands' => $this->getFormattedHands(),
                 'topCard' => $this->formatCard($this->state->topCard),
+                'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
                 'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
                 'direction' => $this->state->direction,
             ];
@@ -281,6 +288,7 @@ class GameService
             'currentPlayer' => $this->state->currentPlayer,
             'hands' => $this->getFormattedHands(),
             'topCard' => $this->formatCard($this->state->topCard),
+            'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
             'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
             'direction' => $this->state->direction,
         ];

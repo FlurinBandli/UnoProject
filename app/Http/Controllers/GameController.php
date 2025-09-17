@@ -182,7 +182,6 @@ class GameController extends Controller
         $result = $this->game->handleUnoCall($request->input('player_id'));
         $this->game->saveGameState($request->input('game_session_id'));
 
-
         $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
         $gameCode = $gameSession->game->game_code;
         broadcast(new GameStateUpdated($gameCode, $result))->toOthers();
