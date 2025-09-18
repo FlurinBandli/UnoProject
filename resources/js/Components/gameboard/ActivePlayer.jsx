@@ -15,14 +15,22 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
   const dims = isCurrentPlayer
     ? { w: 137.5, h: 214.5, midOverlap: 66, sideOverlap: 130, edgePeek: 6 }
     : { w: 125, h: 195, midOverlap: 60, sideOverlap: 119, edgePeek: 6 };
-  const { w: midW, h: midH, midOverlap, sideOverlap, edgePeek } = dims;
+  const { w, h, midOverlap, sideOverlap, edgePeek } = dims;
 
   // Kartenfächerung
   const fanRange = isCurrentPlayer ? 45 : 0;
-  const sideStep = Math.max(1, midW - sideOverlap);
+  const sideStep = w - sideOverlap;
 
   // Karten sortieren
-  const sorted = cards.toSorted((a, b) => a.id - b.id);
+  const sorted = cards.toSorted((a, b) => {
+    const aIsWild = a.actions.includes('wild');
+    const bIsWild = b.actions.includes('wild');
+
+    if (aIsWild && !bIsWild) return 1;
+    if (!aIsWild && bIsWild) return -1;
+
+    return a.id - b.id;
+  });
   const total = sorted.length;
 
   // Fensterstart anpassen, um zu verhindern, dass es über die maximale Anzahl der Karten hinausgeht
@@ -52,10 +60,10 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
   // Berechnungen für das Fächern der Karten
   const step = middle.length > 1 ? fanRange / (middle.length - 1) : 0;
   const middleWidth =
-    middle.length > 0 ? midW + (middle.length - 1) * (midW - midOverlap) : 0;
+    middle.length > 0 ? w + (middle.length - 1) * (w - midOverlap) : 0;
 
   // Drehung der mittleren Karten
-  const lastX = (middle.length - 1) * (midW - midOverlap);
+  const lastX = (middle.length - 1) * (w - midOverlap);
   const leftEdgeRotate = middle.length ? -fanRange / 2 : 0;
   const rightEdgeRotate = middle.length
     ? -fanRange / 2 + step * (middle.length - 1)
@@ -64,11 +72,9 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
   // Links und Rechts maximal drei Karten anzeigen um Platz zu sparen
   const leftFull = leftStack.slice(-3);
   const rightFull = rightStack.slice(0, 3);
-  const leftWidth = leftFull.length
-    ? midW + (leftFull.length - 1) * sideStep
-    : 0;
+  const leftWidth = leftFull.length ? w + (leftFull.length - 1) * sideStep : 0;
   const rightWidth = rightFull.length
-    ? midW + (rightFull.length - 1) * sideStep
+    ? w + (rightFull.length - 1) * sideStep
     : 0;
 
   return (
@@ -76,17 +82,17 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
       {/* Kartenbereich */}
       <div
         className="absolute -translate-x-1/2 -bottom-11 left-1/2 "
-        style={{ height: midH }}
+        style={{ height: h }}
       >
-        <div className="relative" style={{ width: middleWidth, height: midH }}>
+        <div className="relative" style={{ width: middleWidth, height: h }}>
           {/* Linke Karten */}
           {leftFull.length > 0 && (
             <div
               className="absolute bottom-0"
               style={{
-                left: -(leftWidth - midW) - edgePeek,
+                left: -(leftWidth - w) - edgePeek,
                 width: leftWidth,
-                height: midH,
+                height: h,
               }}
             >
               {/* linke Karten rendern */}
@@ -102,8 +108,8 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                     style={{
                       bottom: isCurrentPlayer ? 60 : 0,
                       left: isCurrentPlayer ? x - 25 : x,
-                      width: midW,
-                      height: midH,
+                      width: w,
+                      height: h,
                       transform: `rotate(${leftEdgeRotate}deg)`,
                       zIndex: z - 20,
                     }}
@@ -137,13 +143,10 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
               )}
             </div>
           )}
-          <div
-            className="relative"
-            style={{ width: middleWidth, height: midH }}
-          >
+          <div className="relative" style={{ width: middleWidth, height: h }}>
             {middle.map((card, i) => {
               const rotate = -fanRange / 2 + step * i;
-              const x = i * (midW - midOverlap);
+              const x = i * (w - midOverlap);
               const centerIndex = (middle.length - 1) / 2;
               const lift = isCurrentPlayer
                 ? -70 - (centerIndex - Math.abs(i - centerIndex)) * 15
@@ -157,8 +160,8 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                   }`}
                   style={{
                     left: x,
-                    width: `${midW}px`,
-                    height: `${midH}px`,
+                    width: `${w}px`,
+                    height: `${h}px`,
                     transform: `rotate(${rotate}deg) translateY(${
                       lift + hoverLift
                     }px)`,
@@ -190,7 +193,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
               style={{
                 left: lastX + edgePeek,
                 width: rightWidth,
-                height: midH,
+                height: h,
               }}
             >
               {/* rechte Karten rendern */}
@@ -206,8 +209,8 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                     style={{
                       bottom: isCurrentPlayer ? 60 : 0,
                       left: isCurrentPlayer ? x + 25 : x,
-                      width: midW,
-                      height: midH,
+                      width: w,
+                      height: h,
                       transform: `rotate(${rightEdgeRotate}deg)`,
                       zIndex: -z,
                     }}

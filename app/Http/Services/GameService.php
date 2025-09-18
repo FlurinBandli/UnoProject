@@ -169,7 +169,15 @@ class GameService
         }
 
         $this->state->topCard = Card::with(['action', 'image'])->find($state['topCard']['id'] ?? null);
-        $this->state->topCardHistory = $state['topCardHistory'] ?? [];
+        $this->state->topCardHistory = [];
+        if (isset($state['topCardHistory'])) {
+            foreach ($state['topCardHistory'] as $cardData) {
+                if (isset($cardData['id']) && $card = Card::with(['action', 'image'])->find($cardData['id'])) {
+                    $this->state->topCardHistory[] = $card;
+                }
+            }
+        }
+
         $this->state->hasDrawnCard = $state['hasDrawnCard'] ?? false;
         $this->state->waitingForUno = $state['waitingForUno'] ?? false;
         $this->state->unoTimer = $state['unoTimer'] ?? null;
@@ -234,7 +242,7 @@ class GameService
         $isWild = $effects['wild'] ?? false;
 
         array_unshift($this->state->topCardHistory, $played);
-        $this->state->topCardHistory = array_slice($this->state->topCardHistory, 0, 2);
+        $this->state->topCardHistory = array_slice($this->state->topCardHistory, 0, 3);
 
         if (count($this->state->hands[$playerId]) === 0 && !in_array($playerId, $this->state->ranking)) {
             $this->state->ranking[] = $playerId;
@@ -326,10 +334,15 @@ class GameService
     // Entfernt eine Karte aus der Hand des Spielers
     public function removeCardFromHand(int $playerId, int $cardId): void
     {
-        $this->state->hands[$playerId] = array_values(array_filter(
-            $this->state->hands[$playerId],
-            fn($card) => $card->id !== $cardId
-        ));
+        $hand = $this->state->hands[$playerId];
+
+        foreach ($hand as $index => $card) {
+            if ($card->id === $cardId) {
+                unset($this->state->hands[$playerId][$index]);
+                $this->state->hands[$playerId] = array_values($this->state->hands[$playerId]);
+                break;
+            }
+        }
     }
 
     // Wendet die Effekte der Karte an und aktualisiert den Spielzustand entsprechend

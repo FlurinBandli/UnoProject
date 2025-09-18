@@ -124,10 +124,9 @@ das die Webseite nicht gefälscht wurde*/
       }
 
       if (gameState.direction !== undefined) setDirection(gameState.direction);
-      if (gameState.topCard) {
-        setTopCard(gameState.topCard);
-        setTopCardStack((prev) => [gameState.topCard, ...prev].slice(0, 2));
-      }
+      if (gameState.topCard) setTopCard(gameState.topCard);
+      if (gameState.topCardHistory)
+        setTopCardStack((prev) => [gameState.topCard, ...prev].slice(0, 3));
 
       if (gameState.message === 'Farbe gewählt') {
         const colorId = gameState.topCard?.color_id;
@@ -277,7 +276,6 @@ das die Webseite nicht gefälscht wurde*/
       if (!data.error) {
         setUpdateMessage('Karte erfolgreich gespielt');
         setTopCard(data.playedCard);
-        setTopCardStack((prev) => [data.playedCard, ...prev].slice(0, 2));
         console.log('Updated top card:', data.playedCard);
         setHasDrawnCard(false);
         setHands(data.hands);
@@ -581,7 +579,7 @@ das die Webseite nicht gefälscht wurde*/
       {/* Button um den Zug zu beenden */}
       {!houseRules[2] && activePlayer?.id === currentPlayer?.id && (
         <ActionButton
-          className="absolute bottom-[1.5%] right-[45%]"
+          className="absolute bottom-[20%] right-[15%]"
           disabled={isLoading}
           onClick={advanceTurn}
           opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
@@ -596,7 +594,7 @@ das die Webseite nicht gefälscht wurde*/
       {/* Button um Uno zu rufen */}
       {unoCallRequired && (
         <ActionButton
-          className="absolute bottom-[30%] right-[10%]"
+          className="absolute bottom-[10%] right-[10%]"
           onClick={callUno}
           disabled={isLoading}
         >

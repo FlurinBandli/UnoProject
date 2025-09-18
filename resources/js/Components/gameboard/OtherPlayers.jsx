@@ -24,6 +24,13 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
   const stackLimit = 3;
   const stackedCards = Math.min(stackedCount, stackLimit);
 
+  // Kartendimensionen abhängig davon, ob der Spieler der aktuelle Spieler ist oder nicht
+  const dims = isCurrentPlayer
+    ? { w: 137.5, h: 214.5, midOverlap: 66, sideOverlap: 130, edgePeek: 6 }
+    : { w: 125, h: 195, midOverlap: 60, sideOverlap: 119, edgePeek: 6 };
+  const { w, h, midOverlap, sideOverlap, edgePeek } = dims;
+
+  // Fächerbereich und Abstände
   const openSpacing = 60;
   const closedSpacing = position === 'left' ? 5 : -5;
   const fanRange = isCurrentPlayer ? 45 : 0;
@@ -60,8 +67,8 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
         <div
           className={`absolute ${positionStyles[position].stackPos} flex items-center justify-center`}
           style={{
-            width: position === 'top' ? '500px' : '200px',
-            height: position === 'top' ? '200px' : '600px',
+            width: position === 'top' ? w + (visibleCount -1) * (w - midOverlap) : h,
+            height: position === 'top' ? h : w + (visibleCount - 1) * (w - midOverlap),
           }}
         >
           {' '}
