@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Events\UserJoinedLobby;
 use App\Events\UserKickedFromLobby;
 use App\Events\UserLeftLobby;
+use App\Events\MoveToLoadingScreen;
 use App\Models\Game;
 use App\Models\User;
 use Exception;
@@ -57,6 +58,7 @@ class LobbyController extends Controller
 
     public function create()
     {
+        dd('hallo');
         return view('lobby.create');
     }
 
@@ -67,7 +69,8 @@ class LobbyController extends Controller
      * @return \Illuminate\Http\RedirectResponse
      */
     public function store(Request $request): RedirectResponse
-    {
+{
+
         $request->validate([
             'lobbyName'  => ['required', 'string', 'max:255'],
             'maxPlayers' => ['required', 'integer', 'min:2', 'max:16'],
@@ -79,7 +82,6 @@ class LobbyController extends Controller
         } while (Game::where('game_code', $code)->exists());
 
         $hostId = Auth::id();
-
         try{
              $game = Game::create([
             'game_code'   => $code,
@@ -292,5 +294,26 @@ class LobbyController extends Controller
             'gameCode' => $game->game_code, // Hole den Game Code
 
         ]);
+    }
+
+    public function start(Request $request, Game $game)
+    {
+        abort_unless($game->host_id === $request->user()->id, 403);
+
+        if ($game->users()->count() < 2) {
+            return $request->expectsJson()
+                ? response()->json(['error' => 'Du benötigst mindestens zwei Spieler.'], 409)
+                : back()->with('error', 'Du benötigst mindestens zwei Spieler.');
+        }
+
+        $url = route('loadingscreen.show', ['code' => $game->game_code]);
+
+        broadcast(new MoveToLoadingScreen($game->game_code, $url));
+
+        if ($request->expectsJson()) {
+            return Inertia::location($url);
+        }
+
+        return response()->noContent();
     }
 }

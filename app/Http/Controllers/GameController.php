@@ -8,6 +8,7 @@ use App\Models\Game;
 use Illuminate\Http\Request;
 use App\Http\Services\GameService;
 use App\Models\HouseRule;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * GameController
@@ -27,25 +28,52 @@ class GameController extends Controller
     }
 
     // In der Datenbank wird ein neues Spiel erstellt und die Spieler werden hinzugefügt
-    public function startGame()
+    public function startGame(Request $request)
     {
-        $host = User::first();
-
-        $game = Game::create([
-            'game_code' => rand(100000, 999999),
-            'host_id' => $host->id,
-            'name' => 'Testspiel',
-            'max_players' => 4,
+        $data = $request->validate([
+            'game_code' => ['required','string','size:6','alpha_num'],
         ]);
 
-        // Die Startkarten werden an die Spieler verteilt und der aktuelle Spieler wird festgelegt
-        $this->game->state->players = User::limit(4)->get();
-        $this->game->drawStartingHand();
-        $this->game->state->currentPlayer = $this->game->state->players->random();
+        $game = Game::with(['users:id,name'])
+            ->where('game_code', strtoupper($data['game_code']))
+            ->firstOrFail();
 
-        // ActionService wird erstellt, um die Aktionen der Karten zu verwalten
+        if ($game->users->count() < 2) {
+            return response()->json(['error' => 'Es werden mindestens zwei Spieler benötigt.'], 422);
+        }
+
+        if ($session = GameSession::where('game_id', $game->id)->latest()->first()) {
+            $this->game->loadGameState($session->id);
+
+            return response()->json([
+                'message' => 'Spielzustand geladen',
+                'gameSessionId' => $session->id,
+                'players' => $this->game->getFormattedPlayers(),
+                'currentPlayer' => $this->game->state->currentPlayer,
+                'direction' => $this->game->state->direction,
+                'topCard' => $this->game->formatCard($this->game->state->topCard),
+                'hands' => $this->game->getFormattedHands(),
+                'currentTurn' => $this->game->state->currentTurn,
+                'houseRules' => $this->game->state->houseRules,
+            ]);
+        }
+
+        if (!Schema::hasTable('game_sessions')) {
+            return response()->json(['error' => 'Table game_sessions not found. Bitte Migration ausführen.'], 500);
+        }
+
+        $this->game->state->players = $game->users;
+        $this->game->drawStartingHand();
+        $this->game->state->currentPlayer = $this->game->state->players->first();
         $this->game->createActionService();
 
+        $houseRules = [1=>false,2=>false,3=>false,4=>false,5=>false];
+        if (Schema::hasTable('house_rules')) {
+            $fromDB = HouseRule::query()->get(['id','enabled'])
+                ->pluck('enabled','id')->map(fn($v)=>(bool)$v)->toArray();
+            if (!empty($fromDB)) $houseRules = $fromDB;
+        }
+        $this->game->state->houseRules = $houseRules;
         $rules = HouseRule::query()->get(['id', 'enabled'])
             ->pluck('enabled', 'id')->map(fn($enabled) => (bool)$enabled)->toArray();
 
@@ -61,15 +89,15 @@ class GameController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Neues Spiel gestartet',
+            'message'       => 'Neues Spiel initialisiert',
             'gameSessionId' => $session->id,
-            'players' => $this->game->getFormattedPlayers(),
+            'players'       => $this->game->getFormattedPlayers(),
             'currentPlayer' => $this->game->state->currentPlayer,
-            'direction' => $this->game->state->direction,
-            'topCard' => $this->game->formatCard($this->game->state->topCard),
-            'hands' => $this->game->getFormattedHands(),
-            'currentTurn' => $this->game->state->currentTurn,
-            'houseRules' => $this->game->state->houseRules,
+            'direction'     => $this->game->state->direction,
+            'topCard'       => $this->game->formatCard($this->game->state->topCard),
+            'hands'         => $this->game->getFormattedHands(),
+            'currentTurn'   => $this->game->state->currentTurn,
+            'houseRules'    => $this->game->state->houseRules,
         ]);
     }
 
