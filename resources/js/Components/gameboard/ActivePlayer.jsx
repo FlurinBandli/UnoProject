@@ -151,7 +151,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
               const lift = isCurrentPlayer
                 ? -70 - (centerIndex - Math.abs(i - centerIndex)) * 15
                 : 0;
-              const hoverLift = hovered === i ? -20 : 0;
+              const hoverLift = hovered === i ? -15 : 0;
               return (
                 <ActionButton
                   key={`M-${card.id}-${i}`}

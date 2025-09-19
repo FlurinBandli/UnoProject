@@ -7,6 +7,7 @@ import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
 import { ensureCsrf, fetchJson } from '@/utils/api';
 import { usePage } from '@inertiajs/react';
+import '../../../css/gameboard.css';
 
 export default function GameBoard({ gameCode }) {
   const { auth } = usePage().props;

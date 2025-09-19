@@ -67,8 +67,14 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
         <div
           className={`absolute ${positionStyles[position].stackPos} flex items-center justify-center`}
           style={{
-            width: position === 'top' ? w + (visibleCount -1) * (w - midOverlap) : h,
-            height: position === 'top' ? h : w + (visibleCount - 1) * (w - midOverlap),
+            width:
+              position === 'top'
+                ? w + (visibleCount - 1) * (w - midOverlap)
+                : h,
+            height:
+              position === 'top'
+                ? h
+                : w + (visibleCount - 1) * (w - midOverlap),
           }}
         >
           {' '}
@@ -130,7 +136,7 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
                 : -fanRange / 2 + step * index;
 
               // Positionierung im Fächer
-              const translateY = isCurrentPlayer ? 12 : 0;
+              const translateY = isCurrentPlayer ? 15 : 0;
 
               // Karten skalieren
               const scale = isCurrentPlayer ? 1.1 : 1;

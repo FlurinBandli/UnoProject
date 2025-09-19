@@ -30,7 +30,6 @@ class GameController extends Controller
     // In der Datenbank wird ein neues Spiel erstellt und die Spieler werden hinzugefügt
     public function startGame(Request $request)
     {
-
         $data = $request->validate([
             'game_code' => ['required', 'string', 'size:6', 'alpha_num'],
         ]);

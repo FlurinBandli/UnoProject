@@ -1,0 +1,18 @@
+:root {
+  --card-w: 125px;
+  --card-h: calc(var(--card-w) * 1.56);
+  --playername-w: calc(var(--card-w) * 1);
+  --playername-h: calc(var(--card-w) * 0.25);
+  --avatar: calc(var(--card-w) * 0.8);
+  --rank-w: calc(var(--card-w) * 0.4);
+  --rank-h: calc(var(--card-w) * 0.42);
+  --mid-overlap: calc(var(--card-w) * 0.48);
+  --side-overlap: calc(var(--card-w) * 0.95);
+  --edge-peek: calc(var(--card-w) * 0.05);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --card-w: 100px;
+  }
+}
