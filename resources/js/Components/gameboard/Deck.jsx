@@ -51,7 +51,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
       >
         <div className="relative w-[var(--card-w)] h-[var(--card-h)]">
           <img
-            src="/images/cards/backside.svg"
+            src="/images/cards/backside.png"
             alt="Card Backside"
             className="absolute left-2 top-2"
             style={{
@@ -60,7 +60,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
             }}
           />
           <img
-            src="/images/cards/backside.svg"
+            src="/images/cards/backside.png"
             alt="Card Backside"
             className="absolute left-1 top-1"
             style={{
@@ -69,7 +69,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
             }}
           />
           <img
-            src="/images/cards/backside.svg"
+            src="/images/cards/backside.png"
             alt="Card Backside"
             className="absolute "
             style={{

@@ -211,21 +211,6 @@ class GameController extends Controller
         return response()->json($result);
     }
 
-    // Das Spiel wird beendet und die Endergebnisse werden zurückgegeben
-    public function endGame(Request $request)
-    {
-        $this->game->loadGameState($request->input('game_session_id'));
-
-        if ($this->game->checkIfGameOver()) {
-            return response()->json([
-                'message' => 'Spiel beendet',
-                'ranking' => $this->game->getFinalRanking(),
-            ]);
-        }
-
-        return response()->json(['message' => 'Spiel läuft noch']);
-    }
-
     // Eine Farbe wird gewählt, wenn eine Wild-Karte gespielt wird
     public function chooseColor(Request $request)
     {

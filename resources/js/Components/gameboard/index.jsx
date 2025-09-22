@@ -30,6 +30,7 @@ export default function GameBoard({ gameCode }) {
   const [popupColor, setPopupColor] = useState(null);
   const [ranking, setRanking] = useState([]);
   const [houseRules, setHouseRules] = useState([]);
+  const [isGameOver, setIsGameOver] = useState(false);
 
   /****
    *
@@ -128,6 +129,10 @@ das die Webseite nicht gefälscht wurde*/
       if (gameState.topCard) setTopCard(gameState.topCard);
       if (gameState.topCardHistory)
         setTopCardStack((prev) => [gameState.topCard, ...prev].slice(0, 3));
+      if (gameState.isGameOver) {
+        setIsGameOver(true);
+        setRanking(gameState.ranking || []);
+      }
 
       if (gameState.message === 'Farbe gewählt') {
         const colorId = gameState.topCard?.color_id;
@@ -460,6 +465,7 @@ das die Webseite nicht gefälscht wurde*/
     });
 
     const sortedPlayerIds = [...playerOrder].sort((a, b) => a - b);
+    console.log('sortedPlayerIds:', sortedPlayerIds);
 
     const userIndex = sortedPlayerIds.indexOf(authUserId);
 
@@ -591,6 +597,20 @@ das die Webseite nicht gefälscht wurde*/
             className="scale-75 "
           />
         </ActionButton>
+      )}
+      {/* Endstand Popup */}
+      {isGameOver && (
+        <div className="absolute inset-0 z-10 bg-black bg-opacity-50 backdrop-blur-sm">
+          <div className="absolute pl-3 text-2xl -translate-x-1/2 -translate-y-1/2 bg-white w-60 h-60 top-1/2 left-1/2 z-11">
+            Game Over {ranking[0]} ist Sieger!
+            <br />
+            {ranking[1]} ist Zweiter!
+            <br />
+            {ranking[2]} ist Dritter!
+            <br />
+            {ranking[3]} ist Vierter!
+          </div>
+        </div>
       )}
       {/* Button um Uno zu rufen */}
       {unoCallRequired && (

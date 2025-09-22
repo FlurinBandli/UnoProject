@@ -112,7 +112,7 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
               return (
                 <img
                   key={`${card}-${index}`}
-                  src="/images/cards/backside.svg"
+                  src="/images/cards/backside.png"
                   alt="Card Backside"
                   className={`w-[125px] h-[195px] absolute`}
                   style={{
@@ -150,7 +150,7 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
               return (
                 <img
                   key={`${card}-${index}`}
-                  src="/images/cards/backside.svg"
+                  src="/images/cards/backside.png"
                   alt="Card Backside"
                   className={`w-[125px] h-[195px] absolute`}
                   style={{

@@ -197,11 +197,11 @@ class GameService
     public function drawStartingHand(): void
     {
         // TODO change back to 7 after testing
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 15 + 1)->get();
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 3 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 15)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 3)->all();
         }
     }
 
@@ -272,6 +272,7 @@ class GameService
 
             $payload = [
                 'message' => 'UNO! Bitte klicken',
+                'isGameOver' => false,
                 'unoCallRequired' => true,
                 'currentPlayer' => $this->state->currentPlayer,
                 'playedCard' => $this->formatCard($played),
@@ -292,6 +293,7 @@ class GameService
         // Hand und Toppkarte updaten
         $payload = [
             'success' => true,
+            'isGameOver' => false,
             'playedCard' => $this->formatCard($played),
             'currentPlayer' => $this->state->currentPlayer,
             'hands' => $this->getFormattedHands(),
