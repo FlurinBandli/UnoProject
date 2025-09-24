@@ -37,7 +37,7 @@ class LoadingScreenController extends Controller
             ->where('game_code', strtoupper($code))
             ->firstOrFail();
 
-        return Inertia::render('LoadingScreen/Loading_index', [
+        return Inertia::render('LoadingScreen', [
             'game' => [
                 'id' => $game->id,
                 'game_code' => $game->game_code,
