@@ -49,7 +49,6 @@ class GameController extends Controller
                 'message' => 'Spielzustand geladen',
                 'gameSessionId' => $session->id,
                 'players' => $this->game->getFormattedPlayers(),
-                'playerOrder' => $this->game->state->playerOrder,
                 'currentPlayer' => $this->game->state->currentPlayer,
                 'direction' => $this->game->state->direction,
                 'topCard' => $this->game->formatCard($this->game->state->topCard),
@@ -64,7 +63,6 @@ class GameController extends Controller
         }
 
         $this->game->state->players = $game->users;
-        $this->game->state->playerOrder = $game->users->sortBy('id')->pluck('id')->toArray();
         $this->game->drawStartingHand();
         $this->game->state->currentPlayer = $this->game->state->players->random();
         $this->game->createActionService();
@@ -89,7 +87,6 @@ class GameController extends Controller
             'message'       => 'Neues Spiel initialisiert',
             'gameSessionId' => $session->id,
             'players'       => $this->game->getFormattedPlayers(),
-            'playerOrder'   => $this->game->state->playerOrder,
             'currentPlayer' => $this->game->state->currentPlayer,
             'direction'     => $this->game->state->direction,
             'topCard'       => $this->game->formatCard($this->game->state->topCard),

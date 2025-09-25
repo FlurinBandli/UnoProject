@@ -120,11 +120,11 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
               {canLeft && (
                 <>
                   <div
-                    className="absolute -top-12 left-[10px] translate-x-1/2 text-black text-2xl font-semibold"
+                    className="absolute -top-12 left-[10px] text-black text-2xl font-semibold"
                     style={{
                       transform: isCurrentPlayer
-                        ? `rotate(${leftEdgeRotate}deg) translateY(-60px)`
-                        : {},
+                        ? `translateX(50%) rotate(${leftEdgeRotate}deg) translateY(-60px)`
+                        : `translateX(50%) rotate(0deg) translateY(0px)`,
                     }}
                   >
                     +{leftStack.length}
@@ -221,11 +221,11 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
               {canRight && (
                 <>
                   <div
-                    className="absolute -top-12 right-[20px] translate-x-1/2 text-black text-2xl font-semibold"
+                    className="absolute -top-12 right-[20px] text-black text-2xl font-semibold"
                     style={{
                       transform: isCurrentPlayer
-                        ? `rotate(${rightEdgeRotate}deg) translateY(-60px)`
-                        : {},
+                        ? `translateX(50%) rotate(${rightEdgeRotate}deg) translateY(-60px)`
+                        : `translateX(50%) rotate(0deg) translateY(0px)`,
                     }}
                   >
                     +{rightStack.length}

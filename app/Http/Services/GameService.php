@@ -83,7 +83,6 @@ class GameService
     {
         return [
             'players' => $this->getFormattedPlayers(),
-            'playerOrder' => $this->state->playerOrder,
             'hands' => $this->getFormattedHands(),
             'topCard' => $this->formatCard($this->state->topCard),
             'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory) ?? [],
@@ -160,7 +159,6 @@ class GameService
         $this->state->currentTurn = $session->current_turn;
         $this->state->currentPlayer = User::find($session->current_player_id);
         $this->state->players = collect($state['players'])->map(fn($p) => new User((array) $p));
-        $this->state->playerOrder = $state['playerOrder'] ?? [];
         $this->createActionService();
 
         $this->state->hands = [];
@@ -197,11 +195,11 @@ class GameService
     public function drawStartingHand(): void
     {
         // TODO change back to 7 after testing
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 3 + 1)->get();
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 15 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 3)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 15)->all();
         }
     }
 

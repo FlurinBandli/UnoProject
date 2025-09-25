@@ -30,6 +30,5 @@ class GameState
     public bool $waitingForUno = false;
     public ?int $unoTimer = null;
     public $players;
-    public array $playerOrder = [];
     public array $ranking = [];
 }

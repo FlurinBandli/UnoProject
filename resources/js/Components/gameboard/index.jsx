@@ -20,7 +20,6 @@ export default function GameBoard({ gameCode }) {
   const [topCard, setTopCard] = useState(null);
   const [topCardStack, setTopCardStack] = useState([]);
   const [players, setPlayers] = useState([]);
-  const [playerOrder, setPlayerOrder] = useState([]);
   const [updateMessage, setUpdateMessage] = useState('');
   const [gameSessionId, setGameSessionId] = useState(null);
   const [hasDrawnCard, setHasDrawnCard] = useState(false);
@@ -31,6 +30,7 @@ export default function GameBoard({ gameCode }) {
   const [ranking, setRanking] = useState([]);
   const [houseRules, setHouseRules] = useState([]);
   const [isGameOver, setIsGameOver] = useState(false);
+  const [gamePlayerOrder, setGamePlayerOrder] = useState([]);
 
   /****
    *
@@ -116,7 +116,6 @@ das die Webseite nicht gefälscht wurde*/
       const gameState = e.gameState;
       if (gameState.currentPlayer) setCurrentPlayer(gameState.currentPlayer);
       if (gameState.hands) setHands(gameState.hands);
-      if (gameState.playerOrder) setPlayerOrder(gameState.playerOrder);
       if (gameState.hasDrawnCard !== undefined) {
         if (gameState.currentPlayer.id === authUserId) {
           setHasDrawnCard(gameState.hasDrawnCard);
@@ -183,7 +182,7 @@ das die Webseite nicht gefälscht wurde*/
       setDirection(data.direction);
       setTopCard(data.topCard);
       setPlayers(data.players);
-      setPlayerOrder(data.playerOrder);
+      setGamePlayerOrder(data.players);
       setHouseRules(data.houseRules);
       setUpdateMessage('Spiel gestartet');
     } catch (error) {
@@ -456,67 +455,44 @@ das die Webseite nicht gefälscht wurde*/
       }
     : { id: 0, name: '', cards: [] };
 
-  const getOrderedOtherPlayers = () => {
-    console.log('getOrderedOtherPlayers called with:', {
-      authUserId,
-      playerOrder,
-      direction,
-      playerOrderLength: playerOrder.length,
-    });
+  // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
+  const positionsByCount = {
+    2: ['top'],
+    3: ['left', 'right'],
+    4: ['left', 'top', 'right'],
+  };
 
-    const sortedPlayerIds = [...playerOrder].sort((a, b) => a - b);
-    console.log('sortedPlayerIds:', sortedPlayerIds);
+  const otherPlayers = (() => {
+    const userIndex = gamePlayerOrder.findIndex((p) => p.id === authUserId);
+    const totalPlayers = gamePlayerOrder.length;
+    const positions = positionsByCount[totalPlayers] || [];
 
-    const userIndex = sortedPlayerIds.indexOf(authUserId);
-
-    const getNextHigherId = () => {
-      return sortedPlayerIds[(userIndex + 1) % sortedPlayerIds.length];
-    };
-
-    const getNextLowerId = () => {
-      return sortedPlayerIds[
-        (userIndex - 1 + sortedPlayerIds.length) % sortedPlayerIds.length
+    let indexes = [];
+    if (totalPlayers === 2) {
+      indexes = [gamePlayerOrder.findIndex((p) => p.id !== authUserId)];
+    } else if (totalPlayers === 3) {
+      indexes = [
+        (userIndex + 1) % totalPlayers,
+        (userIndex - 1 + totalPlayers) % totalPlayers,
       ];
-    };
-
-    let otherPlayerIds = [];
-
-    if (sortedPlayerIds.length === 2) {
-      otherPlayerIds = [getNextHigherId()];
-    } else if (sortedPlayerIds.length === 3) {
-      otherPlayerIds = [getNextHigherId(), getNextLowerId()];
-    } else if (sortedPlayerIds.length === 4) {
-      const nextHigher = getNextHigherId();
-      const nextLower = getNextLowerId();
-      const topPlayer = sortedPlayerIds.find(
-        (id) => id !== authUserId && id !== nextHigher && id !== nextLower
-      );
-
-      otherPlayerIds = [nextHigher, topPlayer, nextLower];
+    } else if (totalPlayers === 4) {
+      indexes = [
+        (userIndex + 1) % totalPlayers,
+        (userIndex + 2) % totalPlayers,
+        (userIndex - 1 + totalPlayers) % totalPlayers,
+      ];
     }
 
-    // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
-    const positionsByCount = {
-      2: ['top'],
-      3: ['left', 'right'],
-      4: ['left', 'top', 'right'],
-    };
-    const positions = positionsByCount[sortedPlayerIds.length] || [];
-
-    return otherPlayerIds
-      .slice(0, 3)
-      .map((playerId, index) => {
-        const player = players.find((p) => p.id === playerId);
-        return {
-          id: playerId,
-          name: player?.name || '',
-          cards: hands[playerId] || [],
-          position: positions[index],
-        };
-      })
-      .filter((p) => p.position);
-  };
-  const otherPlayers = getOrderedOtherPlayers();
+    return indexes.map((i, index) => {
+      const gamePlayer = gamePlayerOrder[i];
+      return {
+        id: gamePlayer.id,
+        name: gamePlayer.name,
+        cards: hands[gamePlayer.id] || [],
+        position: positions[index],
+      };
+    });
+  })();
   // Funktion für die Farbauswahl
   function popupColorName(colorId) {
     const colorMap = {
@@ -586,7 +562,7 @@ das die Webseite nicht gefälscht wurde*/
       {/* Button um den Zug zu beenden */}
       {!houseRules[2] && activePlayer?.id === currentPlayer?.id && (
         <ActionButton
-          className="absolute bottom-[20%] right-[15%]"
+          className="absolute bottom-[20%] right-[18%]"
           disabled={isLoading}
           onClick={advanceTurn}
           opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
@@ -594,7 +570,7 @@ das die Webseite nicht gefälscht wurde*/
           <img
             src="/images/icons/end_turn.svg"
             alt="End Turn"
-            className="scale-75 "
+            className="scale-75"
           />
         </ActionButton>
       )}
