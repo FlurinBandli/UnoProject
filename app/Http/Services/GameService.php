@@ -93,6 +93,7 @@ class GameService
             'houseRules' => $this->state->houseRules,
             'penaltyCount' => $this->state->penaltyCount,
             'direction' => $this->state->direction,
+            'ranking' => $this->state->ranking ?? [],
         ];
     }
 
@@ -124,15 +125,18 @@ class GameService
     // Gibt die Rangliste der Spieler zurück
     public function getFinalRanking(): array
     {
-        $lastPlace = collect($this->state->hands)
+        $remainingPlayers = collect($this->state->hands)
             ->filter(fn($hand) => count($hand) > 0)
             ->keys()
-            ->first();
-        $this->state->ranking[] = $lastPlace;
+            ->filter(fn($playerId) => !in_array($playerId, $this->state->ranking));
+
+        foreach ($remainingPlayers as $playerId) {
+            $this->state->ranking[] = $playerId;
+        }
 
         return array_map(function ($playerId) {
             $player = $this->state->players->firstWhere('id', $playerId);
-            return $player ? $player->name : 'Unbekannt';
+            return $player;
         }, $this->state->ranking);
     }
 
@@ -181,6 +185,7 @@ class GameService
         $this->state->unoTimer = $state['unoTimer'] ?? null;
         $this->state->storedEffects = $state['storedEffects'] ?? [];
         $this->state->houseRules = $state['houseRules'] ?? [];
+        $this->state->ranking = $state['ranking'] ?? [];
     }
 
     // Der nächste Spieler wird bestimmt und der aktuelle Zug wird erhöht
@@ -195,11 +200,11 @@ class GameService
     public function drawStartingHand(): void
     {
         // TODO change back to 7 after testing
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 15 + 1)->get();
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 3 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 15)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 3)->all();
         }
     }
 
@@ -244,6 +249,11 @@ class GameService
 
         if (count($this->state->hands[$playerId]) === 0 && !in_array($playerId, $this->state->ranking)) {
             $this->state->ranking[] = $playerId;
+            \Illuminate\Support\Facades\Log::info("Player finished", [
+                'playerId' => $playerId,
+                'playerName' => $this->state->players->firstWhere('id', $playerId)->name ?? 'Unknown',
+                'currentRanking' => $this->state->ranking
+            ]);
         }
 
         // Wenn Spiel vorbei ist, Spiel beenden
@@ -280,7 +290,6 @@ class GameService
                 'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
                 'direction' => $this->state->direction,
             ];
-
             return  $payload;
         }
 
@@ -300,7 +309,6 @@ class GameService
             'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
             'direction' => $this->state->direction,
         ];
-
         return $payload;
     }
 

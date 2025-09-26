@@ -462,6 +462,8 @@ das die Webseite nicht gefälscht wurde*/
     4: ['left', 'top', 'right'],
   };
 
+  // Definiert die anderen Spieler und ihre Positionen basierend auf der Spieleranzahl
+  // und der Position des aktuellen Spielers
   const otherPlayers = (() => {
     const userIndex = gamePlayerOrder.findIndex((p) => p.id === authUserId);
     const totalPlayers = gamePlayerOrder.length;
@@ -577,8 +579,15 @@ das die Webseite nicht gefälscht wurde*/
       {/* Endstand Popup */}
       {isGameOver && (
         <div className="absolute inset-0 z-10 bg-black bg-opacity-50 backdrop-blur-sm">
-          <div className="absolute pl-3 text-2xl -translate-x-1/2 -translate-y-1/2 bg-white w-60 h-60 top-1/2 left-1/2 z-11">
-            Game Over {ranking[0]} ist Sieger!
+          <div className="absolute pl-3 text-2xl -translate-x-1/2 -translate-y-1/2 bg-white w-60 h-120 top-1/2 left-1/2 z-11">
+            Game Over 
+            <br />
+            {ranking.map((player, index) =>(
+                <div key={player.id}>
+                    {index + 1}. {player.name}
+                    </div>
+            ))}
+            {ranking[0]} ist Sieger!
             <br />
             {ranking[1]} ist Zweiter!
             <br />
