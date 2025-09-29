@@ -1,3 +1,4 @@
+// Komponente für Aktionsbuttons
 export default function ActionButton({
   children,
   disabled = false,
@@ -22,7 +23,7 @@ export default function ActionButton({
         <img
           src={props.src}
           alt={props.alt}
-          className="w-full h-full object-cover"
+          className="object-cover w-full h-full"
         />
       ) : (
         children

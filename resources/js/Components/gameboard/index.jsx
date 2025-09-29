@@ -32,16 +32,8 @@ export default function GameBoard({ gameCode }) {
   const [isGameOver, setIsGameOver] = useState(false);
   const [gamePlayerOrder, setGamePlayerOrder] = useState([]);
 
-  /****
-   *
-   *
-   * Beide Funktionen einfügen
-   *  um die aktuellen Spieler welche eingeloggt sind zu laden
-   *
-   */
-
-  /* CSRF ist ein Sicherheitsmechanismus um sicherzustellen
-das die Webseite nicht gefälscht wurde*/
+  /* CSRF ist ein Sicherheitsmechanismus um sicherzustellen,
+     dass die Webseite nicht gefälscht wurde*/
   useEffect(() => {
     (async () => {
       try {
@@ -455,7 +447,7 @@ das die Webseite nicht gefälscht wurde*/
       }
     : { id: 0, name: '', cards: [] };
 
-  // Definiert die Positionen der Spieler abhängig von der Spieleranzahl
+  // Definiert die Positionen der anderen Spieler abhängig von der Spieleranzahl
   const positionsByCount = {
     2: ['top'],
     3: ['left', 'right'],
@@ -580,20 +572,13 @@ das die Webseite nicht gefälscht wurde*/
       {isGameOver && (
         <div className="absolute inset-0 z-10 bg-black bg-opacity-50 backdrop-blur-sm">
           <div className="absolute pl-3 text-2xl -translate-x-1/2 -translate-y-1/2 bg-white w-60 h-120 top-1/2 left-1/2 z-11">
-            Game Over 
+            {ranking[0].name} ist Erster!
             <br />
-            {ranking.map((player, index) =>(
-                <div key={player.id}>
-                    {index + 1}. {player.name}
-                    </div>
-            ))}
-            {ranking[0]} ist Sieger!
+            {ranking[1].name} ist Zweiter!
             <br />
-            {ranking[1]} ist Zweiter!
+            {ranking[2] && <div> {ranking[2].name} ist Dritter!</div>}
             <br />
-            {ranking[2]} ist Dritter!
-            <br />
-            {ranking[3]} ist Vierter!
+            {ranking[3] && <div> {ranking[3].name} ist Vierter! </div>}
           </div>
         </div>
       )}

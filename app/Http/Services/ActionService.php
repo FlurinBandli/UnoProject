@@ -29,7 +29,7 @@ class ActionService
         do {
             $currentIndex = $direction
                 ? ($currentIndex + 1) % $count           // Uhrzeigersinn
-                : ($currentIndex - 1 + $count) % $count; // Gegen den Uhrzeigersinn
+                : ($currentIndex - 1 + $count) % $count; // Gegenuhrzeigersinn
 
             $nextPlayerId = $this->players->values()[$currentIndex]->id;
         } while (count($hands[$nextPlayerId]) === 0);

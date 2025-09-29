@@ -199,12 +199,12 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-        // TODO change back to 7 after testing
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 3 + 1)->get();
+        // TODO change to 7 after testing
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 2 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 3)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 2)->all();
         }
     }
 
@@ -234,7 +234,6 @@ class GameService
     // Eine Karte wird gespielt, die Hand des Spielers wird aktualisiert und die Effekte der Karte werden angewendet
     public function playCard(int $playerId, int $cardId): array
     {
-
         $played = $this->validatePlay($playerId, $cardId);
         if (isset($played['error'])) return $played;
 
@@ -249,6 +248,7 @@ class GameService
 
         if (count($this->state->hands[$playerId]) === 0 && !in_array($playerId, $this->state->ranking)) {
             $this->state->ranking[] = $playerId;
+            // TODO remove log after testing
             \Illuminate\Support\Facades\Log::info("Player finished", [
                 'playerId' => $playerId,
                 'playerName' => $this->state->players->firstWhere('id', $playerId)->name ?? 'Unknown',
@@ -287,7 +287,7 @@ class GameService
                 'hands' => $this->getFormattedHands(),
                 'topCard' => $this->formatCard($this->state->topCard),
                 'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
-                'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
+                'availableColors' => $isWild ? Color::all() : [],
                 'direction' => $this->state->direction,
             ];
             return  $payload;
@@ -306,7 +306,7 @@ class GameService
             'hands' => $this->getFormattedHands(),
             'topCard' => $this->formatCard($this->state->topCard),
             'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
-            'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
+            'availableColors' => $isWild ? Color::all() : [],
             'direction' => $this->state->direction,
         ];
         return $payload;
@@ -375,7 +375,7 @@ class GameService
         if ($effects['wild']) {
             return [
                 'message' => 'Farbe auswählen',
-                'availableColors' => Color::where('color', '!=', 'black')->get(),
+                'availableColors' => Color::all(),
             ];
         }
 

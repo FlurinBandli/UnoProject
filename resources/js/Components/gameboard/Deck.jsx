@@ -21,7 +21,7 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
           }}
         />
       )}
-      {/* Vorherige Karten */}
+      {/* Vorherige zwei Karten */}
       {topCardStack.slice(-2).map((card, index) => {
         let cardLayer = '';
         if (index === 0) {
