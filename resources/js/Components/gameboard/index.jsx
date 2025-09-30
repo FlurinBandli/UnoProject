@@ -3,11 +3,9 @@ import Deck from './deck';
 import OtherPlayers from './otherPlayers';
 import Arrows from './Arrows';
 import PlayerBadge from './PlayerBadge';
-import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
 import { ensureCsrf, fetchJson } from '@/utils/api';
 import { usePage } from '@inertiajs/react';
-import '../../../css/gameboard.css';
 
 export default function GameBoard({ gameCode }) {
   const { auth } = usePage().props;
@@ -555,18 +553,19 @@ export default function GameBoard({ gameCode }) {
       </div>
       {/* Button um den Zug zu beenden */}
       {!houseRules[2] && activePlayer?.id === currentPlayer?.id && (
-        <ActionButton
-          className="absolute bottom-[20%] right-[18%]"
+        <button
+          className={`absolute bottom-[20%] right-[18%] ${
+            hasDrawnCard ? 'opacity-100' : 'opacity-25'
+          }`}
           disabled={isLoading}
           onClick={advanceTurn}
-          opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
         >
           <img
             src="/images/icons/end_turn.svg"
             alt="End Turn"
             className="scale-75"
           />
-        </ActionButton>
+        </button>
       )}
       {/* Endstand Popup */}
       {isGameOver && (
@@ -584,7 +583,7 @@ export default function GameBoard({ gameCode }) {
       )}
       {/* Button um Uno zu rufen */}
       {unoCallRequired && (
-        <ActionButton
+        <button
           className="absolute bottom-[10%] right-[10%]"
           onClick={callUno}
           disabled={isLoading}
@@ -594,7 +593,7 @@ export default function GameBoard({ gameCode }) {
             alt="Call Uno"
             className="scale-[0.8]"
           />
-        </ActionButton>
+        </button>
       )}
       {/* Farbwahl-Popup */}
       {colorChoice && (
@@ -608,33 +607,33 @@ export default function GameBoard({ gameCode }) {
           </div>{' '}
           {/* Vier Buttons für die vier Farben die ausgewählt werden können */}
           <div className="flex">
-            <ActionButton
+            <button
               className=" absolute left-[37.2%] top-[42.5%] scale-[0.9]"
               onClick={() => chooseColor(2)}
             >
               <img src="/images/color_selection/red_button.svg" />
-            </ActionButton>
-            <ActionButton
+            </button>
+            <button
               className=" absolute left-[50.5%] top-[42.5%] scale-[0.9]"
               onClick={() => chooseColor(4)}
             >
               {' '}
               <img src="/images/color_selection/green_button.svg" />
-            </ActionButton>
+            </button>
           </div>
-          <ActionButton
+          <button
             className=" absolute left-[37.2%] top-[56.5%] scale-[0.9]"
             onClick={() => chooseColor(1)}
           >
             <img src="/images/color_selection/blue_button.svg" />
-          </ActionButton>
-          <ActionButton
+          </button>
+          <button
             className=" absolute left-[50.5%] top-[56.5%] scale-[0.9]"
             onClick={() => chooseColor(3)}
           >
             {' '}
             <img src="/images/color_selection/yellow_button.svg" />
-          </ActionButton>
+          </button>
         </div>
       )}
       {/* Farbwahl-Popup */}

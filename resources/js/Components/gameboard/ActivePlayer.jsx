@@ -1,6 +1,5 @@
 // Komponente, die die Karten des aktiven Spielers anzeigt
 import { useState, useEffect } from 'react';
-import ActionButton from './ActionButton';
 
 export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
   // Zustand für die Startposition des Fensters
@@ -153,7 +152,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                 : 0;
               const hoverLift = hovered === i ? -15 : 0;
               return (
-                <ActionButton
+                <button
                   key={`M-${card.id}-${i}`}
                   className={`absolute bottom-0 rounded-lg shadow ${
                     isCurrentPlayer ? 'cursor-pointer' : 'cursor-not-allowed'
@@ -182,7 +181,7 @@ export default function ActivePlayer({ cards, playCard, isCurrentPlayer }) {
                     alt={`Card ${card.id}`}
                     className="object-cover w-full h-full rounded-lg"
                   />
-                </ActionButton>
+                </button>
               );
             })}
           </div>

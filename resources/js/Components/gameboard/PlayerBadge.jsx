@@ -10,10 +10,7 @@ export default function PlayerBadge({ name, position }) {
   return (
     <div className={`absolute text-center ${badgePositions[position]}`}>
       {/* Name des Spielers */}
-      <div
-        className="relative mx-auto"
-        style={{ width: 'var(--playername-w)', height: 'var(--playername-h)' }}
-      >
+      <div className="relative w-[126px] h-[32px] mx-auto">
         <img
           src="/images/icons/player_badge_name.svg"
           alt="Player Avatar"
@@ -26,13 +23,7 @@ export default function PlayerBadge({ name, position }) {
           {name}
         </div>
       </div>
-      <div
-        className="relative mx-auto"
-        style={{
-          width: 'var(--avatar)',
-          height: 'var(--avatar)',
-        }}
-      >
+      <div className="relative w-[100px] h-[100px] mx-auto">
         {/* Avatar des Spielers */}
         <img
           src="/images/icons/player_badge_avatar_circle.svg"

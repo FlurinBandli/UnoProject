@@ -1,24 +1,13 @@
-import ActionButton from './ActionButton';
 // Komponente, die die oberste Karte und den Kartenstapel anzeigt
 export default function Deck({ topCard, topCardStack, drawCard }) {
   return (
-    <div
-      className="relative"
-      style={{
-        width: 'var(--card-w)',
-        height: 'var(--card-h)',
-      }}
-    >
+    <div className="relative w-[12.5vw] h-[19.5vw] max-w-[125px] max-h-[195px]">
       {/* Top Karte, zeigt die aktuelle Karte an*/}
       {topCard?.image_url && (
         <img
           src={topCard.image_url}
           alt={`Card ${topCard.id}`}
-          className="absolute left-1/2 top-[-23%] -translate-x-1/2 z-10"
-          style={{
-            width: 'var(--card-w)',
-            height: 'var(--card-h)',
-          }}
+          className="absolute left-1/2 top-[-23%] -translate-x-1/2 w-[125px] h-[195px] z-10"
         />
       )}
       {/* Vorherige zwei Karten */}
@@ -34,51 +23,35 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
             src={card.image_url}
             alt={`Card ${card.id}`}
             key={`${card}-${index}`}
-            className={`absolute left-1/2 top-[-23%] -translate-x-1/2 ${cardLayer}`}
-            style={{
-              width: 'var(--card-w)',
-              height: 'var(--card-h)',
-            }}
+            className={`absolute left-1/2 top-[-23%] -translate-x-1/2 w-[125px] h-[195px] ${cardLayer}`}
           />
         );
       })}
 
       {/* Kartenstapel, zeigt immer drei Karten an */}
-      <ActionButton
+      <button
         onClick={drawCard}
         disabled={!drawCard}
         className="absolute left-[-140%] top-[-23%]"
       >
-        <div className="relative w-[var(--card-w)] h-[var(--card-h)]">
+        <div className="relative w-[125px] h-[125px]">
           <img
             src="/images/cards/backside.png"
             alt="Card Backside"
-            className="absolute left-2 top-2"
-            style={{
-              width: 'var(--card-w)',
-              height: 'var(--card-h)',
-            }}
+            className="absolute w-[125px] h-[195px] left-2 top-2"
           />
           <img
             src="/images/cards/backside.png"
             alt="Card Backside"
-            className="absolute left-1 top-1"
-            style={{
-              width: 'var(--card-w)',
-              height: 'var(--card-h)',
-            }}
+            className="absolute w-[125px] h-[195px] left-1 top-1"
           />
           <img
             src="/images/cards/backside.png"
             alt="Card Backside"
-            className="absolute "
-            style={{
-              width: 'var(--card-w)',
-              height: 'var(--card-h)',
-            }}
+            className="absolute w-[125px] h-[195px] left-0 top-0"
           />
         </div>
-      </ActionButton>
+      </button>
     </div>
   );
 }

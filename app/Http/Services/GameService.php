@@ -34,7 +34,7 @@ class GameService
             'image_id' => $card->image_id,
             'color_id' => $card->color_id,
             'actions' => $card->action->pluck('action_name'),
-            'image_url' => $card->image ? asset('images/cards/' . $card->image->bild_value . '.svg') : null,
+            'image_url' => $card->image ? asset('images/cards/' . $card->image->bild_value . '.png') : null,
         ];
     }
 
@@ -199,12 +199,11 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-        // TODO change to 7 after testing
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 2 + 1)->get();
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
         $this->state->topCard = $cards->pop();
 
         foreach ($this->state->players as $player) {
-            $this->state->hands[$player->id] = $cards->splice(0, 2)->all();
+            $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
         }
     }
 
@@ -234,26 +233,25 @@ class GameService
     // Eine Karte wird gespielt, die Hand des Spielers wird aktualisiert und die Effekte der Karte werden angewendet
     public function playCard(int $playerId, int $cardId): array
     {
+        // Validieren, ob der Spieler am Zug ist und die Karte gespielt werden kann
         $played = $this->validatePlay($playerId, $cardId);
         if (isset($played['error'])) return $played;
 
+        // Karte aus der Hand entfernen und als Top Karte setzen
         $this->removeCardFromHand($playerId, $cardId);
         $this->state->topCard = $played;
 
+        // Effekte der Karte anwenden
         $effects = $this->action->handleActions($played);
         $isWild = $effects['wild'] ?? false;
 
+        // Top Karten Historie aktualisieren (max 3 Karten speichern)
         array_unshift($this->state->topCardHistory, $played);
         $this->state->topCardHistory = array_slice($this->state->topCardHistory, 0, 3);
 
+        // Wenn Spieler keine Karten mehr hat, zur Rangliste hinzufügen
         if (count($this->state->hands[$playerId]) === 0 && !in_array($playerId, $this->state->ranking)) {
             $this->state->ranking[] = $playerId;
-            // TODO remove log after testing
-            \Illuminate\Support\Facades\Log::info("Player finished", [
-                'playerId' => $playerId,
-                'playerName' => $this->state->players->firstWhere('id', $playerId)->name ?? 'Unknown',
-                'currentRanking' => $this->state->ranking
-            ]);
         }
 
         // Wenn Spiel vorbei ist, Spiel beenden
@@ -276,6 +274,15 @@ class GameService
         if (count($this->state->hands[$playerId]) === 1) {
             $this->state->waitingForUno = true;
             $this->state->unoTimer = time();
+
+            if (!empty($effects['draw'])) {
+                $effects['targetId'] = $this->action->getNextPlayerId(
+                    $playerId,
+                    $this->state->direction,
+                    $this->state->hands
+                );
+            }
+
             $this->state->storedEffects = $effects;
 
             $payload = [
@@ -362,7 +369,7 @@ class GameService
 
         if ($effects['draw']) {
 
-            $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
+            $targetId = $effects['targetId'] ?? $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
 
             // Wenn Hausregel +2 stacken aktiv ist, den penaltyCount erhöhen und keine Karten ziehen
             if ($this->state->houseRules[3] === true) {
