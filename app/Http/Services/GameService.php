@@ -199,8 +199,15 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
-        $this->state->topCard = $cards->pop();
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7)->get();
+
+        $specialActions = ['reverse', 'skip', '+2', '+4', 'wild'];
+
+        $this->state->topCard = Card::with(['action', 'image'])
+            ->whereHas('action', function ($query) use ($specialActions) {
+                $query->whereNotIn('action_name', $specialActions);
+            })
+            ->inRandomOrder()->first();
 
         foreach ($this->state->players as $player) {
             $this->state->hands[$player->id] = $cards->splice(0, 7)->all();

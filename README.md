@@ -40,6 +40,8 @@ Das Ziel ist es, ein unterhaltsames und benutzerfreundliches Online-Uno-Erlebnis
 - **Frontend:**
   - React
 
+### Development
+
 ## Projektstruktur
 
 Das Projekt ist in folgende Phasen unterteilt:
@@ -95,6 +97,7 @@ Das Projekt ist in folgende Phasen unterteilt:
 - Deployment-Strategie wird noch geklärt.
 
 ## Websockets
+
 Für die Websockets reverb installieren und folgende lines in .env einfügen.
 Anschliessend php artisan php artisan reverb:start --host=127.0.0.1 --port=6001 in der console eingeben.
 
@@ -113,7 +116,6 @@ Anschliessend php artisan php artisan reverb:start --host=127.0.0.1 --port=6001 
 -VITE_REVERB_HOST="${REVERB_HOST}"
 -VITE_REVERB_PORT="${REVERB_PORT}"
 -VITE_REVERB_SCHEME="${REVERB_SCHEME}"
-
 
 ## Docker
 
