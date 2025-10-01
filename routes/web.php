@@ -11,6 +11,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/lobby/create', [LobbyController::class, 'create'])->name('lobby.create');
 Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
@@ -33,8 +34,16 @@ Route::get('/welcome', function () {
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
-        'user' => $user?->only(['id','name','avatar_id']),
-        'avatar' => $user?->avatarImage?->only(['id','name','path']),
+        'user' => $user ? [
+            'id' => $user->id,
+            'name' => $user->name,
+            'avatar_id' => $user->avatar_id,
+        ] : null,
+        'avatar' => $user && $user->avatarImage ? [
+            'id' => $user->avatarImage->id,
+            'name' => $user->avatarImage->name,
+            'path' => $user->avatarImage->path,
+        ] : null,
     ]);
 })->middleware(['auth'])->name('welcome');
 
@@ -66,6 +75,7 @@ Route::middleware('auth')->group(function () {
 //Lobby routes
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/lobby', [LobbyController::class, 'store'])->name('lobby.store');
+    Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
     Route::get('/lobby/{game:game_code}', [LobbyController::class, 'show'])->name('lobby.show');
     Route::post('/lobby/leave', [LobbyController::class, 'leave'])->name('lobby.leave');
     Route::delete('/lobby/{lobby}', [LobbyController::class, 'destroy'])->name('lobby.destroy');
@@ -78,6 +88,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/loading/{code}', [LoadingScreenController::class, 'store'])->name('loadingscreen');
     Route::get('/loading/{code}', [LoadingScreenController::class, 'show'])->name('loadingscreen.show');
     Route::post('/loading/{code}/start', [LoadingScreenController::class, 'start'])->name('loadingscreen.start');
+    Route::post('/loading/{game:game_code}/kick', [LoadingScreenController::class, 'kick'])->name('loading.kick');
 });
 
 Route::view('/action-simulator', 'action_simulator');

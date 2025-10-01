@@ -11,15 +11,14 @@ export default function LoadingScreen(props) {
     gameCode,
     handleStart,
     handleToggleReady,
+    handleKick,
   } = useLoadingIndex(props);
 
   return (
     <>
-      <div className="relative z-50">
-        <Navbar title="Loadingscreen" isHost={effectiveIsHost} showBack={true} />
-      </div>
+      <Navbar title="Loadingscreen" isHost={effectiveIsHost} showBack={true} />
 
-      <div className="relative w-screen h-screen text-white font-[Bricolage Grotesque Condensed] overflow-hidden">
+      <div className="relative z-0 w-screen h-screen text-white font-[Bricolage Grotesque Condensed] overflow-hidden">
         {/* Background */}
         <img
           src="/images/BG_dark.png"
@@ -29,7 +28,7 @@ export default function LoadingScreen(props) {
         <div className="absolute inset-0 z-0 bg-black/30" />
 
         {/* Content */}
-        <div className="relative z-10 pt-[88px] px-10 mt-[4%] flex">
+        <div className="relative z-10 pt-[88px] px-10 mt-[5%] flex">
           {/* Rules & Tips */}
           <div className="w-1/2 pr-10">
             <h3 className="text-2xl font-bold text-[#FBE122] border-b border-[#FBE122] mb-4">
@@ -49,51 +48,74 @@ export default function LoadingScreen(props) {
 
           {/* Player Status */}
           <div className="flex flex-col w-1/2 gap-4 pl-10">
-            {players.map((player, idx) => (
-              <div
-                key={player.id ?? idx}
-                className="flex justify-between items-center rounded-[30px] px-6 py-3 bg-white/5 backdrop-blur"
-              >
-                <div className="flex items-center gap-4">
-                  <img
-                    src={
-                      player.profile_image ||
-                      player.avatar_url ||
-                      '/images/avatar.png'
-                    }
-                    alt="Avatar"
-                    className="w-[64px] h-[64px] rounded-full object-cover border-[2px] border-white"
-                  />
-                  <span className="text-xl font-bold text-white truncate max-w-[220px]">
-                    {player.name}
-                    {player.id === props.currentPlayerId ? ' (Du)' : ''}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {player.isReady ? (
+            {players.map((player, idx) => {
+              const isMe = player?.id === props.currentPlayerId;
+              
+              return (
+                <div
+                  key={player.id ?? idx}
+                  className="flex justify-between items-center rounded-[30px] px-6 py-3 bg-white/5 backdrop-blur"
+                >
+                  <div className="flex items-center gap-4">
                     <img
-                      src="/images/ready.png"
-                      alt="Bereit"
-                      className="w-[24px] h-[24px]"
+                      src={
+                        player.profile_image ||
+                        player.avatar_url ||
+                        '/images/avatar.png'
+                      }
+                      alt="Avatar"
+                      className="w-[64px] h-[64px] rounded-full object-cover border-[2px] border-white"
                     />
-                  ) : (
-                    <>
-                      <div className="w-[22px] h-[22px] border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="text-xl font-bold text-white truncate max-w-[220px]">
+                      {player.name}
+                      {isMe ? ' (Du)' : ''}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {player.isReady ? (
                       <img
-                        src="/images/not-ready.png"
-                        alt="Nicht bereit"
-                        className="w-[22px] h-[22px]"
+                        src="/images/ready.png"
+                        alt="Bereit"
+                        className="w-[24px] h-[24px]"
                       />
-                    </>
-                  )}
+                    ) : (
+                      <>
+                        <div className="w-[22px] h-[22px] border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <img
+                          src="/images/not-ready.png"
+                          alt="Nicht bereit"
+                          className="w-[22px] h-[22px]"
+                        />
+                      </>
+                    )}
+                    
+                    {effectiveIsHost && !isMe && (
+                      <button
+                        onClick={() => handleKick(player.id)}
+                        className="ml-1 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 transition px-3 py-1 border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#FBE122]/60"
+                        aria-label={`Spieler ${player.name} kicken`}
+                        title='Kick'
+                      >
+                        <img
+                          src='/images/kick-player-button.png'
+                          onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          alt=''
+                          className='w-[20px] h-[20px]'
+                        />
+                        <span className='sr-only'>Kicken</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Status & Buttons */}
+        <div >
+        </div>
         <div className="fixed z-40 flex flex-col items-end gap-3 bottom-8 right-8">
           {!effectiveIsHost && (
             <div className="flex items-center gap-2 text-sm">

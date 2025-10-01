@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Models\Game;
 
 /*
@@ -43,4 +44,8 @@ Broadcast::channel('lobby.{code}', function ($user, $code) {
         'id' => $user->id,
         'name' => $user->name ?? ('User#'.$user->id),
     ];
+});
+
+Broadcast::channel('user.{id', function ($user, $id) {
+    return (int)$user->id === (int)$id;
 });
