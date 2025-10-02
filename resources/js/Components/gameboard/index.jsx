@@ -3,14 +3,17 @@ import Deck from './deck';
 import OtherPlayers from './otherPlayers';
 import Arrows from './Arrows';
 import PlayerBadge from './PlayerBadge';
-import ActionButton from './ActionButton';
 import { useState, useEffect } from 'react';
+import { ensureCsrf, fetchJson } from '@/utils/api';
+import { usePage } from '@inertiajs/react';
 
-export default function GameBoard() {
+export default function GameBoard({ gameCode }) {
+  const { auth } = usePage().props;
+  const authUserId = auth?.user?.id;
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentPlayer, setCurrentPlayer] = useState(null);
-  const [hands, setHands] = useState([]);
+  const [hands, setHands] = useState({});
   const [direction, setDirection] = useState(true);
   const [topCard, setTopCard] = useState(null);
   const [topCardStack, setTopCardStack] = useState([]);
@@ -23,23 +26,145 @@ export default function GameBoard() {
   const [colorChoice, setColorChoice] = useState(null);
   const [popupColor, setPopupColor] = useState(null);
   const [ranking, setRanking] = useState([]);
+  const [houseRules, setHouseRules] = useState([]);
+  const [isGameOver, setIsGameOver] = useState(false);
+  const [gamePlayerOrder, setGamePlayerOrder] = useState([]);
 
+  /* CSRF ist ein Sicherheitsmechanismus um sicherzustellen,
+     dass die Webseite nicht gefälscht wurde*/
   useEffect(() => {
-    startGame();
+    (async () => {
+      try {
+        await ensureCsrf();
+      } catch (e) {
+        console.error('Fehler beim Laden', e);
+      }
+    })();
   }, []);
-  // Funktion zum Starten des Spiels
-  // Muss später durch Lobby-Host aufgerufen werden
+
+  // zuerst einmal Spieler laden
+  useEffect(() => {
+    if (!gameCode) return;
+    (async () => {
+      try {
+        const data = await fetchJson(
+          `/api/lobby/${encodeURIComponent(gameCode)}/players`
+        );
+        setPlayers(data.players ?? []);
+      } catch (err) {
+        console.error('Spieler laden fehlgeschlagen:', err);
+      }
+    })();
+  }, [gameCode]);
+
+  //  Immer wieder aktualisieren der Spieler
+  useEffect(() => {
+    if (!gameCode || !window.Echo) return;
+    const name = `lobby.${gameCode}`;
+    const ch = window.Echo.join(name)
+      .here((users) => {
+        setPlayers(
+          users.map((user) => ({
+            id: user.id,
+            name: user.name,
+            avatar: user.avatar || '/images/avatar.png',
+          }))
+        );
+      })
+      .joining((user) => {
+        setPlayers((prev) =>
+          prev.find((p) => p.id === user.id)
+            ? prev
+            : [
+                ...prev,
+                {
+                  id: user.id,
+                  name: user.name,
+                  avatar: user.avatar || '/images/avatar.png',
+                },
+              ]
+        );
+      })
+      .leaving((user) => {
+        setPlayers((prev) => prev.filter((p) => p.id !== user.id));
+      })
+      .error((e) => console.error('[presence error]', e));
+
+    return () => {
+      try {
+        window.Echo.leave(name);
+      } catch {}
+    };
+  }, [gameCode]);
+
+  // WebSocket Verbindung um den Spielstand zu aktualisieren
+  useEffect(() => {
+    if (!gameCode || !window.Echo) return;
+    const name = `game.${gameCode}`;
+    const ch = window.Echo.join(name).listen('.game.state.updated', (e) => {
+      console.log('event:', e);
+      const gameState = e.gameState;
+      if (gameState.currentPlayer) setCurrentPlayer(gameState.currentPlayer);
+      if (gameState.hands) setHands(gameState.hands);
+      if (gameState.hasDrawnCard !== undefined) {
+        if (gameState.currentPlayer.id === authUserId) {
+          setHasDrawnCard(gameState.hasDrawnCard);
+        } else {
+          setHasDrawnCard(false);
+        }
+      }
+
+      if (gameState.direction !== undefined) setDirection(gameState.direction);
+      if (gameState.topCard) setTopCard(gameState.topCard);
+      if (gameState.topCardHistory)
+        setTopCardStack((prev) => [gameState.topCard, ...prev].slice(0, 3));
+      if (gameState.isGameOver) {
+        setIsGameOver(true);
+        setRanking(gameState.ranking || []);
+      }
+
+      if (gameState.message === 'Farbe gewählt') {
+        const colorId = gameState.topCard?.color_id;
+        if (colorId) {
+          setPopupColor(colorId);
+          setTimeout(() => {
+            setPopupColor(null);
+          }, 2000);
+        }
+      }
+    });
+
+    return () => {
+      try {
+        window.Echo.leave(name);
+      } catch {}
+    };
+  }, [gameCode]);
+
+  // Spiel starten wenn ein Spielcode vorhanden ist
+  useEffect(() => {
+    if (!gameCode) return;
+    startGame();
+  }, [gameCode]);
+
+  // Ruft die API auf, um ein neues Spiel zu starten und den Zustand des Spiels zu initialisieren
   async function startGame() {
     setIsLoading(true);
     setErrorMessage('');
     try {
       const response = await fetch('/api/game/start-game', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         credentials: 'include',
+        body: JSON.stringify({ game_code: gameCode }),
       });
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      const data = await response.json();
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok)
+        throw new Error(data?.error || `HTTP ${response.status}`);
 
       setGameSessionId(data.gameSessionId);
       setCurrentPlayer(data.currentPlayer);
@@ -47,10 +172,11 @@ export default function GameBoard() {
       setDirection(data.direction);
       setTopCard(data.topCard);
       setPlayers(data.players);
+      setGamePlayerOrder(data.players);
+      setHouseRules(data.houseRules);
       setUpdateMessage('Spiel gestartet');
-      console.log(data);
     } catch (error) {
-      console.error('Error fetching game state: ', error);
+      console.error(error);
       setErrorMessage('Fehler beim Abrufen des Spielstands: ' + error.message);
     } finally {
       setIsLoading(false);
@@ -72,6 +198,7 @@ export default function GameBoard() {
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           player_id: playerId,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
       if (!response.ok) {
@@ -86,10 +213,7 @@ export default function GameBoard() {
 
       // Updatet den Zustand nur, wenn kein Fehler aufgetreten ist
       if (!data.error) {
-        setHands((prev) => ({
-          ...prev,
-          [currentPlayer.id]: [...prev[currentPlayer.id], data.drawnCard],
-        }));
+        setHands(data.hands);
         setCurrentPlayer(data.currentPlayer);
         setUpdateMessage('Karte erfolgreich gezogen');
         setErrorMessage('');
@@ -128,6 +252,7 @@ export default function GameBoard() {
           card_id: cardId,
           player_id: currentPlayer?.id,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
       if (!response.ok) {
@@ -146,11 +271,11 @@ export default function GameBoard() {
       if (!data.error) {
         setUpdateMessage('Karte erfolgreich gespielt');
         setTopCard(data.playedCard);
-        setTopCardStack((prev) => [data.playedCard, ...prev].slice(0, 2));
         console.log('Updated top card:', data.playedCard);
         setHasDrawnCard(false);
         setHands(data.hands);
         setCurrentPlayer(data.currentPlayer);
+        setDirection(data.direction);
         if (data.unoCallRequired) {
           startUnoCallTimer();
           setUnoCallRequired(true);
@@ -171,7 +296,7 @@ export default function GameBoard() {
     }
   }
 
-  // Ruft die API auf, um den Zug zu beenden und aktualisiert den Zustand des Spiels
+  // Ruft die API auf, um den Zug zu beenden, den Zustand des Spiels aktualisiert
   // und wechselt zum nächsten Spieler.
   async function advanceTurn() {
     setIsLoading(true);
@@ -186,6 +311,7 @@ export default function GameBoard() {
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           current_player_id: currentPlayer?.id,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
 
@@ -215,8 +341,8 @@ export default function GameBoard() {
     }
   }
 
-  // Sendet einen Uno-Ruf an die API, um zu überprüfen, ob der aktuelle Spieler
-  // tatsächlich nur noch eine Karte hat, und aktualisiert den Zustand des Spiels.
+  // Sendet einen Uno Ruf an die API, um zu überprüfen, ob der aktuelle Spieler
+  // tatsächlich nur noch eine Karte hat und aktualisiert den Zustand des Spiels.
   async function callUno() {
     if (unoCallTimer) {
       clearTimeout(unoCallTimer);
@@ -236,6 +362,7 @@ export default function GameBoard() {
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           player_id: currentPlayer?.id,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
 
@@ -256,6 +383,7 @@ export default function GameBoard() {
     }
   }
 
+  // Timer um den Uno Ruf zu überprüfen
   async function startUnoCallTimer() {
     const timer = setTimeout(async () => {
       setUnoCallRequired(false);
@@ -266,6 +394,8 @@ export default function GameBoard() {
     setUnoCallTimer(timer);
   }
 
+  // Funktion für die Farbauswahl. Wird aufgerufen, wenn der Spieler eine Farbe auswählt
+  // und die ausgewählte Farbe wird an die API gesendet.
   async function chooseColor(colorId) {
     setPopupColor(colorId);
     setIsLoading(true);
@@ -280,6 +410,7 @@ export default function GameBoard() {
           _token: document.querySelector('meta[name="csrf-token"]')?.content,
           color_id: colorId,
           game_session_id: gameSessionId,
+          game_code: gameCode,
         }),
       });
       if (!response.ok) {
@@ -301,30 +432,60 @@ export default function GameBoard() {
     }, 2000);
   }
 
-  const activePlayer =
-    players.length > 0
-      ? {
-          id: players[0].id,
-          name: players[0].name,
-          cards: hands[1],
-        }
-      : { id: 0, name: '', cards: [] };
+  // Aktueller Spieler definieren
+  const userPlayer = authUserId
+    ? players.find((p) => p.id === authUserId)
+    : null;
 
+  const activePlayer = userPlayer
+    ? {
+        id: userPlayer.id,
+        name: userPlayer.name,
+        cards: hands[userPlayer.id] || [],
+      }
+    : { id: 0, name: '', cards: [] };
+
+  // Definiert die Positionen der anderen Spieler abhängig von der Spieleranzahl
   const positionsByCount = {
     2: ['top'],
     3: ['left', 'right'],
     4: ['left', 'top', 'right'],
   };
 
-  const usedPositions = positionsByCount[players.length] || [];
+  // Definiert die anderen Spieler und ihre Positionen basierend auf der Spieleranzahl
+  // und der Position des aktuellen Spielers
+  const otherPlayers = (() => {
+    const userIndex = gamePlayerOrder.findIndex((p) => p.id === authUserId);
+    const totalPlayers = gamePlayerOrder.length;
+    const positions = positionsByCount[totalPlayers] || [];
 
-  const otherPlayers = players.slice(1).map((player, index) => ({
-    id: player?.id || 0,
-    name: player?.name || '',
-    cards: hands[player?.id] || [],
-    position: usedPositions[index],
-  }));
+    let indexes = [];
+    if (totalPlayers === 2) {
+      indexes = [gamePlayerOrder.findIndex((p) => p.id !== authUserId)];
+    } else if (totalPlayers === 3) {
+      indexes = [
+        (userIndex + 1) % totalPlayers,
+        (userIndex - 1 + totalPlayers) % totalPlayers,
+      ];
+    } else if (totalPlayers === 4) {
+      indexes = [
+        (userIndex + 1) % totalPlayers,
+        (userIndex + 2) % totalPlayers,
+        (userIndex - 1 + totalPlayers) % totalPlayers,
+      ];
+    }
 
+    return indexes.map((i, index) => {
+      const gamePlayer = gamePlayerOrder[i];
+      return {
+        id: gamePlayer.id,
+        name: gamePlayer.name,
+        cards: hands[gamePlayer.id] || [],
+        position: positions[index],
+      };
+    });
+  })();
+  // Funktion für die Farbauswahl
   function popupColorName(colorId) {
     const colorMap = {
       1: 'blue',
@@ -334,18 +495,19 @@ export default function GameBoard() {
     };
     return colorMap[colorId] || 'unknown';
   }
+  console.log('auth:', auth);
 
   return (
-    <div className="w-screen h-screen overflow-hidden relative">
+    <div className="relative w-screen h-screen overflow-hidden">
       <img
         src="/images/backgrounds/BG_light.png"
         alt="Background"
-        className="w-full h-full object-cover"
+        className="object-cover w-full h-full"
       />
       {/* Andere Spieler */}
       {otherPlayers.map((player) => (
         <div
-          key={player.name}
+          key={player.id}
           className={`absolute ${
             player.position === 'left'
               ? 'top-1/2 left-0 -translate-y-1/2'
@@ -361,12 +523,11 @@ export default function GameBoard() {
             position={player.position}
             isCurrentPlayer={player.id === currentPlayer?.id}
           />
-
           <PlayerBadge name={player.name} position={player.position} />
         </div>
       ))}
-      {/* Unterer Spieler */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
+      {/* Aktiver Spieler */}
+      <div className="absolute bottom-0 -translate-x-1/2 left-1/2">
         <ActivePlayer
           cards={activePlayer.cards}
           playCard={playCard}
@@ -375,7 +536,7 @@ export default function GameBoard() {
         <PlayerBadge name={activePlayer.name} position="bottom" />
       </div>
       {/* Kartenstapel */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+      <div className="absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
         <Deck
           topCardStack={topCardStack}
           topCard={topCard}
@@ -390,63 +551,96 @@ export default function GameBoard() {
       <div>
         <Arrows direction={direction} />
       </div>
-
-      <ActionButton
-        className="absolute bottom-[40px] right-[340px]"
-        disabled={isLoading}
-        onClick={advanceTurn}
-        opacityLevel={hasDrawnCard ? 'opacity-100' : 'opacity-25'}
-      >
-        <img
-          src="/images/icons/end_turn.svg"
-          alt="End Turn"
-          className=" scale-75"
-        />
-      </ActionButton>
-
+      {/* Button um den Zug zu beenden */}
+      {!houseRules[2] && activePlayer?.id === currentPlayer?.id && (
+        <button
+          className={`absolute bottom-[20%] right-[18%] ${
+            hasDrawnCard ? 'opacity-100' : 'opacity-25'
+          }`}
+          disabled={isLoading}
+          onClick={advanceTurn}
+        >
+          <img
+            src="/images/icons/end_turn.svg"
+            alt="End Turn"
+            className="scale-75"
+          />
+        </button>
+      )}
+      {/* Endstand Popup Placeholder
+          TODO mit richtiger Ranking Komponente ersetzen */}
+      {isGameOver && (
+        <div className="absolute inset-0 z-10 bg-black bg-opacity-50 backdrop-blur-sm">
+          <div className="absolute pl-3 text-2xl -translate-x-1/2 -translate-y-1/2 bg-white w-60 h-120 top-1/2 left-1/2 z-11">
+            {ranking[0].name} ist Erster!
+            <br />
+            {ranking[1].name} ist Zweiter!
+            <br />
+            {ranking[2] && <div> {ranking[2].name} ist Dritter!</div>}
+            <br />
+            {ranking[3] && <div> {ranking[3].name} ist Vierter! </div>}
+          </div>
+        </div>
+      )}
+      {/* Button um Uno zu rufen */}
       {unoCallRequired && (
-        <ActionButton
-          className="absolute bottom-[100px] right-[270px]"
+        <button
+          className="absolute bottom-[10%] right-[10%]"
           onClick={callUno}
           disabled={isLoading}
         >
           <img
             src="/images/icons/call_uno.svg"
             alt="Call Uno"
-            className="scale-[0.6]"
+            className="scale-[0.8]"
           />
-        </ActionButton>
+        </button>
       )}
+      {/* Farbwahl-Popup */}
       {colorChoice && (
         <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-6">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-7">
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 z-7">
             <img
               src="/images/color_selection/color_selection.svg"
               alt="Color Selection"
               className="scale-[0.9]"
             />
           </div>{' '}
-          <ActionButton
-            className=" absolute left-[37.2%] top-[42.5%] w-[180px] h-[87px]"
-            onClick={() => chooseColor(2)}
-          ></ActionButton>
-          <ActionButton
-            className=" absolute left-[50.5%] top-[42.5%] w-[180px] h-[87px]"
-            onClick={() => chooseColor(4)}
-          ></ActionButton>
-          <ActionButton
-            className=" absolute left-[37.2%] top-[56.5%] w-[180px] h-[87px]"
+          {/* Vier Buttons für die vier Farben die ausgewählt werden können */}
+          <div className="flex">
+            <button
+              className=" absolute left-[37.2%] top-[42.5%] scale-[0.9]"
+              onClick={() => chooseColor(2)}
+            >
+              <img src="/images/color_selection/red_button.svg" />
+            </button>
+            <button
+              className=" absolute left-[50.5%] top-[42.5%] scale-[0.9]"
+              onClick={() => chooseColor(4)}
+            >
+              {' '}
+              <img src="/images/color_selection/green_button.svg" />
+            </button>
+          </div>
+          <button
+            className=" absolute left-[37.2%] top-[56.5%] scale-[0.9]"
             onClick={() => chooseColor(1)}
-          ></ActionButton>
-          <ActionButton
-            className=" absolute left-[50.5%] top-[56.5%] w-[180px] h-[87px]"
+          >
+            <img src="/images/color_selection/blue_button.svg" />
+          </button>
+          <button
+            className=" absolute left-[50.5%] top-[56.5%] scale-[0.9]"
             onClick={() => chooseColor(3)}
-          ></ActionButton>
+          >
+            {' '}
+            <img src="/images/color_selection/yellow_button.svg" />
+          </button>
         </div>
       )}
+      {/* Farbwahl-Popup */}
       {popupColor && (
         <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-8">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-9">
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 z-9">
             <img
               src={`/images/color_selection/color_selection_${popupColorName(
                 popupColor

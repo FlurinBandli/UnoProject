@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Models\Game;
-use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,21 +17,66 @@ use App\Models\User;
 |
 */
 
-Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
-});
+Broadcast::routes([
+    'middleware' => ['web', 'auth'],
+]);
 
-Broadcast::channel('lobby.{gameCode}', function (User $user, $gameCode) {
-    $game = Game::where('game_code', $gameCode)->first();
+Broadcast::channel('lobby.{code}', function ($user, $code) {
+    $normCode = strtoupper(trim($code));
 
-    // Check if user is logged in
-    if (!$game || !$user) {
+    $game = Game::where('game_code', $normCode)->first();
+
+    if (!$game) {
+        Log::warning('Broadcast auth: game not found', ['input' => $code, 'norm' => $normCode]);
         return false;
     }
 
-    if ($game->users->contains($user->id)) {
-        return ['id' => $user->id, 'name' => $user->name];
+    $isMember = DB::table('game_user')
+        ->where('game_id', $game->id)
+        ->where('user_id', $user->id)
+        ->exists();
+
+    if (!$isMember) {
+        Log::warning('Broadcast auth: not member', ['user_id' => $user->id, 'game_id' => $game->id]);
+        return false;
     }
 
-    return false;
+    return [
+        'id' => $user->id,
+        'name' => $user->name ?? ('User#' . $user->id),
+    ];
+});
+
+Broadcast::channel('game.{code}', function ($user, $code) {
+    $normCode = strtoupper(trim($code));
+
+    $game = Game::where('game_code', $normCode)->first();
+
+    if (!$game) {
+        Log::warning('Broadcast auth: game not found', ['input' => $code, 'norm' => $normCode]);
+        return false;
+    }
+
+    $isMember = DB::table('game_user')
+        ->where('game_id', $game->id)
+        ->where('user_id', $user->id)
+        ->exists();
+
+    if (!$isMember) {
+        Log::warning('Broadcast auth: not member', ['user_id' => $user->id, 'game_id' => $game->id]);
+        return false;
+    }
+
+    return [
+        'id' => $user->id,
+        'name' => $user->name ?? ('User#' . $user->id),
+    ];
+});
+
+Broadcast::channel('user.{id', function ($user, $id) {
+    return (int)$user->id === (int)$id;
+});
+
+Broadcast::channel('loading.{code}', function ($user, $code) {
+    return ['id' => $user->id, 'name' => $user->name];
 });

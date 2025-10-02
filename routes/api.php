@@ -6,6 +6,8 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\HouseRulesController;
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\LobbyController;
+use App\Models\Game;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -22,12 +24,14 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 //Game Routes
-Route::get('/game/start-game', [GameController::class, 'startGame']);
-Route::post('/game/draw-card', [GameController::class, 'drawCard']);
-Route::post('/game/play-card', [GameController::class, 'playCard']);
-Route::post('/game/advance-turn', [GameController::class, 'advanceTurn']);
-Route::post('/game/call-uno', [GameController::class, 'callUno']);
-Route::post('/game/choose-color', [GameController::class, 'chooseColor']);
+Route::prefix('game')->group(function () {
+    Route::post('start-game', [GameController::class, 'startGame'])->name('api.game.start');
+    Route::post('draw-card', [GameController::class, 'drawCard']);
+    Route::post('play-card', [GameController::class, 'playCard']);
+    Route::post('advance-turn', [GameController::class, 'advanceTurn']);
+    Route::post('call-uno', [GameController::class, 'callUno']);
+    Route::post('choose-color', [GameController::class, 'chooseColor']);
+});
 
 //Image Routes
 Route::post('/image/create', [ImageController::class, 'createImage']);
@@ -36,13 +40,9 @@ Route::post('/image/update/{id}', [ImageController::class, 'updateImage']);
 Route::delete('/image/delete/{id}', [ImageController::class, 'deleteImage']);
 
 // House Rules Routes
-Route::ApiResource('/house-rules', HouseRulesController::class);
-Route::post('/house-rules/throw-in', [HouseRulesController::class, 'throwIn']);
-Route::post('/house-rules/draw-until-playable', [HouseRulesController::class, 'drawUntilPlayable']);
-Route::post('/house-rules/stack-plus-two', [HouseRulesController::class, 'stackPlusTwo']);
-Route::post('/house-rules/stack-plus-four', [HouseRulesController::class, 'stackPlusFour']);
-Route::post('/house-rules/stack-two-on-four-same-color', [HouseRulesController::class, 'stackTwoOnFourSameColor']);
+Route::apiResource('/house-rules', HouseRulesController::class);
 Route::post('/house-rules/{id}/toggle', [HouseRulesController::class, 'toggle']);
 
-Route::apiResource('house-rules', HouseRulesController::class);
+Route::get('/lobby/{game:game_code}/players', [LobbyController::class, 'players'])
+    ->name('api.lobby.players');
 

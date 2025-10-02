@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->integer("games_played");
             $table->integer("games_won");
+            $table->string("profile_image")->nullable();
         });
     }
 

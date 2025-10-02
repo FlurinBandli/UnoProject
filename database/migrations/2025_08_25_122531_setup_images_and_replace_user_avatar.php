@@ -26,20 +26,24 @@ return new class extends Migration
         } else {
             Schema::table('images', function (Blueprint $table) {
                 if (!Schema::hasColumn('images', 'avatar_id')) {
-                    $table->string('avatar_id')->unique()->after('id');
+                    $table->string('avatar_id')->nullable()->unique()->after('id');
                 }
                 if (!Schema::hasColumn('images', 'name')) {
-                    $table->string('name')->after('avatar_id');
+                    $table->string('name')->nullable()->after('avatar_id');
                 }
                 if (!Schema::hasColumn('images', 'path')) {
-                    $table->string('path')->after('name');
+                    $table->string('path')->nullable()->after('name');
                 }
                 if (!Schema::hasColumn('images', 'type')) {
-                    $table->string('type')->default('avatar')->after('path');
+                    $table->string('type')->default('')->after('path');
                 }
                 if (!Schema::hasColumn('images', 'sort_order')) {
                     $table->unsignedSmallInteger('sort_order')->default(0)->after('type');
                 }
+                if (!Schema::hasColumn('images', 'bild_value')) {
+                    $table->string('bild_value')->nullable()->default('avatar');
+                }
+
 
                 $hasCreated = Schema::hasColumn('images', 'created_at');
                 $hasUpdated = Schema::hasColumn('images', 'updated_at');

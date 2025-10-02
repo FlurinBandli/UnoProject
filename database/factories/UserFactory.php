@@ -12,17 +12,24 @@ use Illuminate\Support\Facades\Hash;
 class UserFactory extends Factory
 {
     /**
+     * Counter
+     */
+    protected static int $counter = 1;
+
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
      */
     public function definition()
     {
+        $num = self::$counter++;
+
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'name' => 'player{$num}',
+            'email' => 'player{$num}@gmail.com',
             'email_verified_at' => now(),
-            'password' => Hash::make('password'), // password
+            'password' => Hash::make('password{$num}'), // password
             'remember_token' => Str::random(10),
             'games_played' => fake()->numberBetween(0, 99),
             'games_won' => fake()->numberBetween(0, 99),

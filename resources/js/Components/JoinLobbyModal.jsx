@@ -37,7 +37,7 @@ export default function JoinGameModal({ isOpen, onClose }) {
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [isOpen, onclose]);
+    }, [isOpen, onClose]);
 
     const handleChange = (e, index) => {
         const input = e.target.value.toUpperCase();
@@ -111,7 +111,7 @@ export default function JoinGameModal({ isOpen, onClose }) {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-40 z-50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
             <div
                 ref={modalRef}
                 className="relative w-[800px] h-[524px] rounded-[50px] p-10"
@@ -155,14 +155,14 @@ export default function JoinGameModal({ isOpen, onClose }) {
                     </div>
 
                     {error && (
-                        <p className="text-red-500 text-center text-sm mt-4">
+                        <p className="mt-4 text-sm text-center text-red-500">
                             {error}
                         </p>
                     )}
 
                     <button
                         onClick={onClose}
-                        className="absolute top-6 right-6 text-2xl text-gray-500 hover:text-gray-800"
+                        className="absolute text-2xl text-gray-500 top-6 right-6 hover:text-gray-800"
                     >
                         X
                     </button>
