@@ -24,7 +24,7 @@ class AvatarController extends Controller
 
         return Inertia::render('Profile/Avatar', [
             'avatars' => $avatars,
-            'selected' => auth()->user()->avatar_id,
+            'selected' => request()->user()->avatar_id,
         ]);
     }
 

@@ -1,7 +1,6 @@
 <?php
 use App\Models\Game;
 
-use App\Models\Game;
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Profile\AvatarController;
@@ -12,7 +11,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 Route::get('/lobby/create', [LobbyController::class, 'create'])->name('lobby.create');
 Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');

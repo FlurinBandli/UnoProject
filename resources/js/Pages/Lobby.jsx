@@ -4,10 +4,24 @@ import Navbar from "@/Components/Navbar";
 import LobbyShow from "./Lobby/Lobby_show"; // Events-only Component
 
 export default function Lobby({ game, auth }) {
-    const isHost = auth.user?.id === game.host_id;
-    const [players, setPlayers] = useState(game.users);
-    const [testPlayerAdded, setTestPlayerAdded] = useState(false);
+    const uniqueById = (list) => {
+        const map = {};
+        for (const u of list || []) {
+            if (u && u.id != null) map[u.id] = u;
+        }
+        return Object.values(map);
+    };
+    const toStr = (v) => (v == null ? "" : String(v));
+    const norm = (s) => toStr(s).trim().toLowerCase();
+    const isHostById = toStr(auth?.user?.id) === toStr(game?.host_id);
+    const isHostByName = game?.game_host && auth?.user?.name
+        ? norm(game.game_host) === norm(auth.user.name)
+        : false;
+    const isHost = isHostById || isHostByName;
+    const [players, setPlayers] = useState(Array.isArray(game?.users) ? game.users : []);
+    const playersCount = Array.isArray(players) ? players.filter(Boolean).length : 0;
     const maxPlayers = 4;
+
 
     useEffect(() => {
         if (game?.status === 'loading') {
@@ -27,9 +41,7 @@ export default function Lobby({ game, auth }) {
         if (Array.isArray(game?.users)) {
             setPlayers((prev) => {
                 const keep = prev.filter(p => p?.id === 999);
-                const byId = {};
-                [...game.users, ...keep].forEach(u => { if (u?.id != null) byId[u.id] = u; });
-                return Object.values(byId);
+                return uniqueById([...game.users, ...keep]);
             });
         }
     }, [game?.users?.length]);
@@ -42,11 +54,7 @@ export default function Lobby({ game, auth }) {
 
         const onHydrate = (e) => {
             const members = e.detail?.members || [];
-            setPlayers((prev) => {
-                const byId = {};
-                [...members, ...prev].forEach(u => { if (u?.id != null) byId[u.id] = u; });
-                return Object.values(byId);
-            });
+            setPlayers((prev) => uniqueById([...members, ...prev]));
         };
 
         const onJoin = (e) => {
@@ -58,17 +66,16 @@ export default function Lobby({ game, auth }) {
 
         const onLeave = (e) => {
             const user = e.detail?.user;
-            if (!user) return;
-            setPlayers(prev => prev.filter(p => p?.id !== user.id));
-        };
-
-        const onGameSync = (e) => {
-            const users = e.detail?.users || [];
             setPlayers((prev) => {
                 const byId = {};
                 [...users, ...prev].forEach(u => { if (u?.id != null) byId[u.id] = u; });
                 return Object.values(byId);
             });
+        };
+
+        const onGameSync = (e) => {
+            const users = e.detail?.users || [];
+            setPlayers((prev) => uniqueById([...users, ...prev]));
         };
 
         window.addEventListener('lobby:members-hydrate', onHydrate);
@@ -103,7 +110,7 @@ export default function Lobby({ game, auth }) {
     };
 
     const handleProfile = () => {
-        router.visit("/profile")
+        router.visit('/profile/avatar/index');
     };
 
     const copyCode = () => {
@@ -177,16 +184,16 @@ export default function Lobby({ game, auth }) {
                 </div>
 
                 {/* Bottom Line */}
-                <div className="absolute top-[600px] left-[40px] right-[40px] h-[1px] bg-[#FBE122] opacity-20 z-20" />
+                <div className="absolute top-[900px] left-[40px] right-[40px] h-[1px] bg-[#FBE122] opacity-20 z-20" />
 
                 {/* Hinweis / Weiter-Button */}
                 {isHost && (
-                    players.length < 2 ? (
+                    playersCount < 2 ? (
                         <div className="absolute bottom-6 right-6 text-[14px] text-white z-30 flex items-center gap-2">
                             <span>Du benötigst mindestens zwei Spieler</span>
                             <div className="w-4 h-4 border-2 border-white rounded-full border-t-transparent animate-spin" />
                         </div>
-                    ) : (
+                    ) : 
                         <button
                             onClick={handleContinue}
                             className="absolute z-30 transition-transform bottom-6 right-6 mr-7 hover:scale-105"
@@ -195,9 +202,17 @@ export default function Lobby({ game, auth }) {
                                 src="/images/continue-button.png"
                                 alt="Weiter"
                                 className="w-[140px]"
+                                onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                    const next = e.currentTarget.nextElementSibling;
+                                    if (next) next.classList.remove("hidden");
+                                }}
                             />
+                            <span className="inline-block px-4 py-2 bg-[#FBE122] text-black font-bold rounded-md">
+                                Weiter
+                            </span>
                         </button>
-                    )
+                    
                 )}
 
                 {/* Testspieler-Button für Host */}

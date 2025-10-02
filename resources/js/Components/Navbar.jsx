@@ -1,6 +1,12 @@
-import { router, Link } from "@inertiajs/react";
+import { router } from "@inertiajs/react";
 
-export default function Navbar({ title, isHost, showBack = true, variant }) {
+export default function Navbar({
+    title = "",
+    isHost = false,
+    showBack = true,
+    variant,
+    hideIcons = false,
+}) {
     const handleBack = () => {
         window.history.back();
     };

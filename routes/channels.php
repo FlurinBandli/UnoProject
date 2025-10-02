@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\Game;
-use Illuminate\Support\Facades\Log;
 
 /*
 |--------------------------------------------------------------------------

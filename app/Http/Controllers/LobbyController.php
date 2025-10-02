@@ -57,7 +57,6 @@ class LobbyController extends Controller
 
     public function create()
     {
-        dd('hallo');
         return view('lobby.create');
     }
 
@@ -290,9 +289,6 @@ class LobbyController extends Controller
         if (!$game->users->contains($userToKick->id)) {
             return back()->with('error', 'The selected user is not in this lobby.');
         }
-
-        $game->users()->detach($userToKick->id);
-        event(new UserKickedFromLobby($game, $userToKick));
 
         return back()->with('success', $userToKick->name . ' has been kicked from the lobby.');
     }

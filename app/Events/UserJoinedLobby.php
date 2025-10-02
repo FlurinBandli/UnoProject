@@ -8,24 +8,21 @@ use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class UserKickedFromLobby implements ShouldBroadcast
+class UserJoinedLobby implements ShouldBroadcastNow
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $game;
-    public $kickedUser;
-
+    public $gameCode;
     /**
      * Create a new event instance.
      */
-    public function __construct(Game $game, User $kickedUser)
+    public function __construct(public Game $game, public User $user)
     {
-        $this->game = $game;
-        $this->kickedUser = $kickedUser;
+        $this->gameCode = $game->game_code;
     }
 
     /**
@@ -42,15 +39,16 @@ class UserKickedFromLobby implements ShouldBroadcast
 
     public function broadcastAs(): string
     {
-        return 'UserKickedFromLobby';
+        return 'user-joined';
     }
 
     public function broadcastWith(): array
     {
+        // Eager load necessary relationships for the game object
+        $this->game->load('users:id,name,profile_image', 'host:id,name,profile_image');
         return [
-            'game_code' => $this->game->game_code,
-            'kicked_user_id' => $this->kickedUser->id,
-            'kicked_user_name' => $this->kickedUser->name,
+            'game' => $this->game->toArray(),
+            'user' => $this->user->only(['id', 'name', 'profile_image'])
         ];
     }
 }
