@@ -14,9 +14,9 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
       {topCardStack.slice(-2).map((card, index) => {
         let cardLayer = '';
         if (index === 0) {
-          cardLayer = 'z-9 opacity-70 rotate-[20deg] left-1 top-1';
+          cardLayer = 'z-9 opacity-80 rotate-[20deg] left-1 top-1';
         } else if (index === 1) {
-          cardLayer = 'z-8 opacity-60 rotate-[-20deg] right-1 bottom-1';
+          cardLayer = 'z-8 opacity-50 rotate-[-20deg] right-1 bottom-1';
         }
         return (
           <img
@@ -27,7 +27,6 @@ export default function Deck({ topCard, topCardStack, drawCard }) {
           />
         );
       })}
-
       {/* Kartenstapel, zeigt immer drei Karten an */}
       <button
         onClick={drawCard}

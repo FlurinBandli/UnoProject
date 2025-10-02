@@ -123,21 +123,21 @@ Das Projekt ist in folgende Phasen unterteilt:
 Für die Websockets reverb installieren und folgende lines in .env einfügen.
 Anschliessend php artisan php artisan reverb:start --host=127.0.0.1 --port=6001 in der console eingeben.
 
--BROADCAST_DRIVER=reverb
--BROADCAST_CONNECTION=reverb
--REVERB_APP_ID=568347
--REVERB_APP_KEY=q8majdjuc9iabypqn4y9
--REVERB_APP_SECRET=0tearbeeavukfik6e0oq
--REVERB_SERVER_HOST=127.0.0.1
--REVERB_SERVER_PORT=6001
--REVERB_HOST=127.0.0.1
--REVERB_PORT=6001
--REVERB_SCHEME=http
+- BROADCAST_DRIVER=reverb
+- BROADCAST_CONNECTION=reverb
+- REVERB_APP_ID=568347
+- REVERB_APP_KEY=q8majdjuc9iabypqn4y9
+- REVERB_APP_SECRET=0tearbeeavukfik6e0oq
+- REVERB_SERVER_HOST=127.0.0.1
+- REVERB_SERVER_PORT=6001
+- REVERB_HOST=127.0.0.1
+- REVERB_PORT=6001
+- REVERB_SCHEME=http
 
--VITE_REVERB_APP_KEY="${REVERB_APP_KEY}"
--VITE_REVERB_HOST="${REVERB_HOST}"
--VITE_REVERB_PORT="${REVERB_PORT}"
--VITE_REVERB_SCHEME="${REVERB_SCHEME}"
+- VITE_REVERB_APP_KEY="${REVERB_APP_KEY}"
+- VITE_REVERB_HOST="${REVERB_HOST}"
+- VITE_REVERB_PORT="${REVERB_PORT}"
+- VITE_REVERB_SCHEME="${REVERB_SCHEME}"
 
 ## Docker
 
@@ -237,4 +237,4 @@ docker compose -f compose.dev.yaml exec workspace php artisan migrate
 docker compose -f compose.dev.yaml down
 ```
 
-## Troubleshouting
+## Troubleshooting
