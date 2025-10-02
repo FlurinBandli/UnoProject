@@ -1,7 +1,7 @@
 // Komponente, die die oberste Karte und den Kartenstapel anzeigt
 export default function Deck({ topCard, topCardStack, drawCard }) {
   return (
-    <div className="relative w-[12.5vw] h-[19.5vw] max-w-[125px] max-h-[195px]">
+    <div className="relative w-[125px] h-[195px]">
       {/* Top Karte, zeigt die aktuelle Karte an*/}
       {topCard?.image_url && (
         <img

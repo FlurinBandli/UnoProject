@@ -3,6 +3,7 @@
 use App\Models\Game;
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Profile\AvatarController;
 use App\Http\Controllers\LobbyController;
 use App\Http\Controllers\LoadingScreenController;
 use App\Http\Controllers\GameController;
@@ -26,13 +27,17 @@ Route::get('/', function () {
 
 // Main Page
 Route::get('/welcome', function () {
+    $user = Auth::user();
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
+        'user' => $user?->only(['id','name','avatar_id']),
+        'avatar' => $user?->avatarImage?->only(['id','name','path']),
     ]);
-})->name('welcome');
+})->middleware(['auth'])->name('welcome');
+
 
 // Gameboard
 Route::get('/gameboard', function (Request $request) {

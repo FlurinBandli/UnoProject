@@ -74,6 +74,11 @@ class GameController extends Controller
             if (!empty($fromDB)) $houseRules = $fromDB;
         }
         $this->game->state->houseRules = $houseRules;
+        $rules = HouseRule::query()->get(['id', 'enabled'])
+            ->pluck('enabled', 'id')->map(fn($enabled) => (bool)$enabled)->toArray();
+
+
+        $this->game->state->houseRules = $rules;
 
         $session = GameSession::create([
             'game_id' => $game->id,
