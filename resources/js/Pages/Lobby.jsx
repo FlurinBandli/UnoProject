@@ -4,20 +4,7 @@ import Navbar from "@/Components/Navbar";
 import LobbyShow from "./Lobby/Lobby_show"; // Events-only Component
 
 export default function Lobby({ game, auth }) {
-    const uniqueById = (list) => {
-        const map = {};
-        for (const u of list || []) {
-            if (u && u.id != null) map[u.id] = u;
-        }
-        return Object.values(map);
-    };
-    const toStr = (v) => (v == null ? "" : String(v));
-    const norm = (s) => toStr(s).trim().toLowerCase();
-    const isHostById = toStr(auth?.user?.id) === toStr(game?.host_id);
-    const isHostByName = game?.game_host && auth?.user?.name
-        ? norm(game.game_host) === norm(auth.user.name)
-        : false;
-    const isHost = isHostById || isHostByName;
+    const isHost = auth.user?.id === game.host.id;
     const [players, setPlayers] = useState(Array.isArray(game?.users) ? game.users : []);
     const playersCount = Array.isArray(players) ? players.filter(Boolean).length : 0;
     const maxPlayers = 4;
@@ -41,7 +28,11 @@ export default function Lobby({ game, auth }) {
         if (Array.isArray(game?.users)) {
             setPlayers((prev) => {
                 const keep = prev.filter(p => p?.id === 999);
-                return uniqueById([...game.users, ...keep]);
+                const byId = {};
+                [...game.users, ...keep].forEach((u) => {
+                  if (u?.id != null) byId[u.id] = u;
+                });
+                return Object.values(byId);
             });
         }
     }, [game?.users?.length]);
@@ -54,7 +45,13 @@ export default function Lobby({ game, auth }) {
 
         const onHydrate = (e) => {
             const members = e.detail?.members || [];
-            setPlayers((prev) => uniqueById([...members, ...prev]));
+            setPlayers((prev) => {
+              const byId = {};
+              [...members, ...prev].forEach((u) => {
+                if (u?.id != null) byId[u.id] = u;
+              });
+              return Object.values(byId);
+            });
         };
 
         const onJoin = (e) => {
@@ -75,7 +72,13 @@ export default function Lobby({ game, auth }) {
 
         const onGameSync = (e) => {
             const users = e.detail?.users || [];
-            setPlayers((prev) => uniqueById([...users, ...prev]));
+            setPlayers((prev) => {
+              const byId = {};
+              [...users, ...prev].forEach((u) => {
+                if (u?.id != null) byId[u.id] = u;
+              });
+              return Object.values(byId);
+            });
         };
 
         window.addEventListener('lobby:members-hydrate', onHydrate);
@@ -92,7 +95,8 @@ export default function Lobby({ game, auth }) {
     }, [auth?.user?.id]);
 
     const handleContinue = () => {
-        router.post(route('lobby.start', { game: game.game_code }), {}, {
+        console.log(game);
+        router.post(route('lobby.start', { game }), {}, {
             onSuccess: (page) => {
                 const url = page?.props?.url || route('loadingscreen.show', { code: game.game_code });
                 router.visit(url);
@@ -193,7 +197,7 @@ export default function Lobby({ game, auth }) {
                             <span>Du benötigst mindestens zwei Spieler</span>
                             <div className="w-4 h-4 border-2 border-white rounded-full border-t-transparent animate-spin" />
                         </div>
-                    ) : 
+                    ) : (
                         <button
                             onClick={handleContinue}
                             className="absolute z-30 transition-transform bottom-6 right-6 mr-7 hover:scale-105"
@@ -202,17 +206,9 @@ export default function Lobby({ game, auth }) {
                                 src="/images/continue-button.png"
                                 alt="Weiter"
                                 className="w-[140px]"
-                                onError={(e) => {
-                                    e.currentTarget.style.display = "none";
-                                    const next = e.currentTarget.nextElementSibling;
-                                    if (next) next.classList.remove("hidden");
-                                }}
                             />
-                            <span className="inline-block px-4 py-2 bg-[#FBE122] text-black font-bold rounded-md">
-                                Weiter
-                            </span>
                         </button>
-                    
+                    )
                 )}
 
                 {/* Testspieler-Button für Host */}

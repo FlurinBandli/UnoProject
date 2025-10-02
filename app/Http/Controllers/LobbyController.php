@@ -294,7 +294,6 @@ class LobbyController extends Controller
     }
     public function players(Game $game): JsonResponse
     {
-
         // Nutzer der Lobby als {id, name} liefern
         $game->loadMissing([
             'users:id,name,avatar_id',
@@ -312,5 +311,26 @@ class LobbyController extends Controller
             'hostId'   => $game->host_id, //Hole den Host
             'gameCode' => $game->game_code, // Hole den Game Code
         ]);
+    }
+    
+    public function start(Request $request, Game $game)
+    {
+        abort_unless($game->host_id === $request->user()->id, 403);
+
+        if ($game->users()->count() < 2) {
+            return $request->expectsJson()
+                ? response()->json(['error' => 'Du benötigst mindestens zwei Spieler.'], 409)
+                : back()->with('error', 'Du benötigst mindestens zwei Spieler.');
+        }
+
+        $url = route('loadingscreen.show', ['code' => $game->game_code]);
+
+        broadcast(new MoveToLoadingScreen($game->game_code, $url));
+
+        if ($request->expectsJson()) {
+            return Inertia::location($url);
+        }
+
+        return response()->noContent();
     }
 }
