@@ -567,7 +567,8 @@ export default function GameBoard({ gameCode }) {
           />
         </button>
       )}
-      {/* Endstand Popup */}
+      {/* Endstand Popup Placeholder
+          TODO mit richtiger Ranking Komponente ersetzen */}
       {isGameOver && (
         <div className="absolute inset-0 z-10 bg-black bg-opacity-50 backdrop-blur-sm">
           <div className="absolute pl-3 text-2xl -translate-x-1/2 -translate-y-1/2 bg-white w-60 h-120 top-1/2 left-1/2 z-11">

@@ -11,6 +11,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/lobby/create', [LobbyController::class, 'create'])->name('lobby.create');
 Route::post('/lobby/join', [LobbyController::class, 'join'])->name('lobby.join');
@@ -33,8 +34,16 @@ Route::get('/welcome', function () {
         'canRegister' => Route::has('register'),
         'laravelVersion' => Application::VERSION,
         'phpVersion' => PHP_VERSION,
-        'user' => $user?->only(['id','name','avatar_id']),
-        'avatar' => $user?->avatarImage?->only(['id','name','path']),
+        'user' => $user ? [
+            'id' => $user->id,
+            'name' => $user->name,
+            'avatar_id' => $user->avatar_id
+        ] : null,
+        'avatar' => $user?->avatarImage ? [
+            'id' => $user->avatarImage->id,
+            'name' => $user->avatarImage->name,
+            'path' => $user->avatarImage->path
+        ] : null,
     ]);
 })->middleware(['auth'])->name('welcome');
 
