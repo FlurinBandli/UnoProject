@@ -1,70 +1,176 @@
-import { useState, useEffect } from "react";
-import Navbar from "@/Components/Navbar";
-import { router } from '@inertiajs/react';
+import { useState, useEffect } from 'react';
 
-export default function LoadingIndex({
+export default function useLoadingIndex({
   channelName,
   targetUrl,
   game,
-  players,
-  rules,
-  tips,
-  isHost,
-  currentPlayerId,
+  players: playersProp = [],
+  rules = [],
+  tips = '',
+  isHost = null,
+  currentPlayerId = null,
   gameCode: gameCodeProp,
 }) {
-    const gameCode = gameCodeProp ?? game?.game_code;
-    const chName = channelName ?? `lobby.{$gameCode}`;
 
-  // Host & Players are ready // TODO: real logic
-  const [readyPlayers, setReadyPlayers] = useState(() =>
-    (players || []).map((p) => ({ ...p, isReady: true }))
-  );
+  const toId = (v) => (v == null ? '' : String(v));
+  
+  const gameCode = gameCodeProp ?? game?.game_code ?? '';
+  const chName = channelName ?? (gameCode ? `lobby.${gameCode}` : null);
 
-  const allReady = readyPlayers.every((p) => p.isReady);
+  const incomingPlayers = (Array.isArray(playersProp) && playersProp.length > 0)
+    ? playersProp
+    : (Array.isArray(game?.users) ? game.users : []);
+
+    const hostIdFromGame = game?.host_id ?? game?.host?.id ?? null;
+    const hostId = toId(hostIdFromGame);
+    const effectiveIsHost = (typeof isHost === "boolean")
+      ? isHost
+      : (currentPlayerId != null && hostIdFromGame != null && toId(currentPlayerId) === toId(hostIdFromGame));
+
+  // Host & Players are ready
+  const [readyIds, setReadyIds] = useState(() => {
+    const s = new Set();
+    if (hostId) s.add(hostId);
+    return s;
+  });
+
+  const [removedIds, setRemovedIds] = useState(() => new Set());
 
   useEffect(() => {
-    if (!chName) return;
-    const channel = window.Echo
-      .join(chName)
+    if (!hostId) return;
+    setReadyIds((prev => {
+      if (prev.has(hostId)) return prev;
+      const next = new Set(prev);
+      next.add(hostId);
+      return next;
+    }));
+  }, [hostId]);
+
+  useEffect(() => {
+    if (!Array.isArray(incomingPlayers)) return;
+    const allowed = new Set((incomingPlayers || []).map((p) => toId(p.id)));
+    if (hostId) allowed.add(hostId);
+    setReadyIds((prev) => {
+      const next = new Set(prev);
+      let changed = false;
+      for (const id of Array.from(next)) {
+        if (!allowed.has(id)) { next.delete(id); changed = true; }
+      }
+      return changed ? next : prev;
+    });
+  }, [incomingPlayers, hostId]);
+
+  const players = (Array.isArray(incomingPlayers) ? incomingPlayers : [])
+    .filter((p) => !removedIds.has(toId(p.id)))
+    .map((p) => {
+      const pid = toId(p.id);
+      return {
+        ...p,
+        isReady: pid === hostId || readyIds.has(pid),
+      };
+  });
+
+  const allReady = players.length > 0 && players.every((p) => p.isReady);
+
+  useEffect(() => {
+    if (!chName || !window.Echo) return;
+
+    const channel = window.Echo.join(chName)
       .subscribed(() => console.log('subscribed to', chName))
-      .here(m => console.log('here', m))
+      .here((m) => console.log('here', m))
       .joining((m) => console.log('joining', m))
       .leaving((m) => console.log('leaving', m))
       .listen('.game-started', (e) => {
         console.log('game-started received', e);
-        const url = e?.url || targetUrl;
+        const url =
+          e?.url ||
+          targetUrl ||
+          (gameCode ? `/loadingscreen/${encodeURIComponent(gameCode)}` : null);
         if (url) window.location.assign(url);
+      })
+      .listen('.UserKickedFromLoading', (e) => {
+        const kickedId = toId(e?.kicked_user_id);
+        if (!kickedId) return;
+
+        const meId = toId(currentPlayerId);
+        if (meId && kickedId === meId) {
+          alert('Du wurdest vom Host aus der Lobby entfernt.');
+          window.location.assign('/welcome');
+          return;
+        }
+
+        setRemovedIds((prev) => {
+          const next = new Set(prev);
+          next.add(kickedId);
+          return next;
+        });
+        setReadyIds((prev) => {
+          const next = new Set(prev);
+          if (kickedId !== hostId) next.delete(kickedId);
+          return next;
+        });
+      })
+      .listen('.PlayerReadyChanged', (e) => {
+        const pid = toId(e?.player_id);
+        const isReady = !!e?.is_ready;
+        if (!pid) return;
+        if (pid === hostId) return;
+        setReadyIds(prev => {
+          const next = new Set(prev);
+          if (isReady) next.add(pid); else next.delete(pid);
+          return next;
+        });
+      })
+      .listenForWhisper('ready-changed', (e) => {
+        const pid = toId(e?.player_id);
+        const isReady = !!e?.is_ready;
+        if (!pid) return;
+        if (pid === hostId) return;
+        setReadyIds(prev => {
+          const next = new Set(prev);
+          if (isReady) next.add(pid); else next.delete(pid);
+          return next;
+        });
       });
+
     return () => {
       try {
         channel.stopListening('.game-started');
       } catch {}
       try {
+        channel.stopListening('.UserKickedFromLoading');
+      } catch {}
+      try {
+        channel.stopListening('.PlayerReadyChanged');
+      } catch {}
+      try {
         window.Echo.leave(chName);
       } catch {}
     };
-  }, [chName, targetUrl]);
+  }, [chName, targetUrl, gameCode, currentPlayerId]);
 
   async function handleStart() {
     try {
-      const res = await fetch(
-        `/loading/${encodeURIComponent(gameCode)}/start`,
-        {
-          method: 'POST',
-          headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN':
-              document.querySelector('meta[name="csrf-token"]')?.content ?? '',
-          },
-          credentials: 'include',
-          body: JSON.stringify({}),
-        }
-      );
+      const res = await fetch(`/loading/${encodeURIComponent(gameCode)}/start`, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN':
+            document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+        },
+        credentials: 'include',
+        body: JSON.stringify({}),
+      });
+
+      if (res.redirected) return window.location.assign(res.url);
 
       if (res.ok) {
-        const { url } = await res.json();
+        const data = await res.json().catch(() => ({}));
+        const url =
+          data?.url ||
+          targetUrl ||
+          (gameCode ? `/loadingscreen/${encodeURIComponent(gameCode)}` : null);
         if (url) window.location.assign(url);
       } else {
         console.error('Start failed', await res.text());
@@ -74,127 +180,94 @@ export default function LoadingIndex({
     }
   }
 
-  const toggleReady = () => {
-    setReadyPlayers((prev) =>
-      prev.map((p) =>
-        p.id === currentPlayerId ? { ...p, isReady: !p.isReady } : p
-      )
-    );
+  function handleToggleReady() {
+    if (currentPlayerId == null) return;
+    const meId = toId(currentPlayerId);
+
+    if (meId === hostId) return;
+
+    const willBeReady = !readyIds.has(meId);
+
+    setReadyIds(prev => {
+      const next = new Set(prev);
+      if (willBeReady) next.add(meId); else next.delete(meId);
+      return next;
+    });
+
+    try {
+      window?.Echo?.join?.(chName)?.whisper?.('ready-changed', { player_id: meId, is_ready: willBeReady });
+    } catch {}
+
+    const socketId = window?.Echo?.socketId?.() ?? null;
+    fetch(`/loading/${encodeURIComponent(gameCode)}/ready`, {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+        ...(socketId ? { 'X-Socket-Id': socketId } : {}),
+      },
+      credentials: 'include',
+      body: JSON.stringify({ isReady: willBeReady }),
+    }).catch((e) => {
+      console.error(e);
+      setReadyIds(prev => {
+        const next = new Set(prev);
+        if (willBeReady) next.delete(meId); else next.add(meId);
+        return next;
+      });
+    });
+  }
+
+  const handleKick = async (playerIdRaw) => {
+    if (!effectiveIsHost) return;
+    const playerId = toId(playerIdRaw);
+    
+    const ok = window.confirm('Diesen Spieler wirklich kicken?');
+    if (!ok) return;
+
+    try {
+      const res = await fetch(`/loading/${encodeURIComponent(gameCode)}/kick`, {
+        method: 'POST',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ playerId }),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || 'Kick fehlgeschlagen');
+      }
+
+      setRemovedIds((prev) => {
+        const next = new Set(prev);
+        next.add(playerId);
+        return next;
+      });
+      setReadyIds((prev) => {
+        const next = new Set(prev);
+        next.delete(playerId);
+        return next;
+      });
+    } catch (e) {
+      console.error(e);
+      alert('Kicken fehlgeschlagen.');
+    }
   };
 
-  return (
-    <>
-      <Navbar title="Loadingscreen" isHost={isHost} showBack={true} />
-
-      <div className="relative w-screen h-screen text-white font-[Object Sans] overflow-hidden">
-        <img
-          src="/images/BG_dark.png"
-          alt="Hintergrund"
-          className="absolute inset-0 z-0 object-cover w-full h-full"
-        />
-
-        <div className="absolute inset-0 px-10 pt-[100px] flex mt-[8%]">
-          {/* Rules + Tips */}
-          <div className="w-1/2 pr-10">
-            <h3 className="text-2xl font-bold text-[#FBE122] border-b border-[#FBE122] mb-4">
-              Aktive Regeln
-            </h3>
-            {(rules || []).map((rule, i) => (
-              <div key={i} className="mb-4">
-                <h4 className="text-lg font-bold">{rule.title}</h4>
-                <p className="text-sm whitespace-pre-line">
-                  {rule.description}
-                </p>
-              </div>
-            ))}
-            <h3 className="mt-6 mb-2 text-lg font-bold">Spieletipps</h3>
-            <p className="text-sm whitespace-pre-line">{tips}</p>
-          </div>
-
-          {/* Player-Status */}
-          <div className="flex flex-col w-1/2 gap-4 pl-10">
-            {readyPlayers.map((player, index) => (
-              <div
-                key={player.id ?? index}
-                className="flex items-center justify-between rounded-[30px] px-6 py-3"
-              >
-                <div className="flex items-center gap-4">
-                  <img
-                    src={player.profile_image || '/images/avatar.png'}
-                    alt="Avatar"
-                    className="w-[64px] h-[64px] rounded-full object-cover border-[2px] border-white"
-                  />
-                  <span className="text-xl font-bold text-white truncate max-w-[220px] font-[Bricolage Grotesque Condensed]">
-                    {player.name}
-                    {player.id === currentPlayerId ? ' (Du)' : ''}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {player.isReady ? (
-                    <img
-                      src="/images/ready.png"
-                      alt="Bereit"
-                      className="w-[24px] h-[24px]"
-                    />
-                  ) : (
-                    <>
-                      <div className="w-[22px] h-[22px] border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <img
-                        src="/images/not-ready.png"
-                        alt="Nicht bereit"
-                        className="w-[22px] h-[22px]"
-                      />
-                    </>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Status + Buttons */}
-          <div className="fixed z-40 flex flex-col items-end gap-2 bottom-8 right-8">
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-white">
-                {allReady
-                  ? isHost
-                    ? ''
-                    : 'Warte auf Host...'
-                  : isHost
-                  ? 'Warte bis all Spieler bereit sind...'
-                  : 'Nur der Host kann das Spiel starten!'}
-              </span>
-              {!allReady && (
-                <div className="w-[16px] h-[16px] border-2 border-white border-t-transparent rounded-full animate-spin" />
-              )}
-            </div>
-
-            {isHost && allReady ? (
-              <button
-                onClick={handleStart}
-                className="w-[150px] h-[45px] bg-transparent border-none"
-              >
-                <img
-                  src="/images/start-game-button.png"
-                  alt="Spiel starten"
-                  className="object-contain w-full h-full"
-                />
-              </button>
-            ) : (
-              <button
-                onClick={toggleReady}
-                className="w-[150px] h-[45px] bg-transparent border-none"
-              >
-                <img
-                  src="/images/ready-button.png"
-                  alt="Bereit"
-                  className="object-contain w-full h-full"
-                />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-    </>
-  );
+  return {
+    players,
+    allReady,
+    effectiveIsHost,
+    rules,
+    tips,
+    gameCode,
+    handleStart,
+    handleToggleReady,
+    handleKick,
+  };
 }

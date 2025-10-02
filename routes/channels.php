@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Models\Game;
 use Illuminate\Support\Facades\Log;
 
@@ -70,4 +71,12 @@ Broadcast::channel('game.{code}', function ($user, $code) {
         'id' => $user->id,
         'name' => $user->name ?? ('User#' . $user->id),
     ];
+});
+
+Broadcast::channel('user.{id', function ($user, $id) {
+    return (int)$user->id === (int)$id;
+});
+
+Broadcast::channel('loading.{code}', function ($user, $code) {
+    return ['id' => $user->id, 'name' => $user->name];
 });
