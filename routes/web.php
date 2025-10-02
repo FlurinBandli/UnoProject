@@ -1,4 +1,5 @@
 <?php
+use App\Models\Game;
 
 use App\Models\Game;
 
@@ -9,7 +10,7 @@ use App\Http\Controllers\LoadingScreenController;
 use App\Http\Controllers\GameController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,7 +27,6 @@ Route::get('/', function () {
     ]);
 });
 
-// Main Page
 Route::get('/welcome', function () {
     $user = Auth::user();
     return Inertia::render('Welcome', [
@@ -60,16 +60,22 @@ Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-//Profile
+// Testing Routes
+Route::view('/action-simulator', 'action_simulator');
+Route::view('/house-rules-simulator', 'house_rules_simulator');
+Route::view('/house-rules', 'house-rules');
+
+//Profile routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    // Images
-    Route::post('/profile/image', [ProfileController::class, 'createImage'])->name('profile.createImage');
-    Route::post('/profile/image/delete', [ProfileController::class, 'deleteImage'])->name('profile.deleteImage');
-    Route::post('/profile/image', [ProfileController::class, 'index'])->name('profile.image');
+    
+    // Avatar Routes
+    Route::post('/profile/image', [ProfileController::class, 'createImage'])->name('profile.image.store');
+    Route::delete('/profile/image', [ProfileController::class, 'deleteImage'])->name('profile.image.delete');
+    Route::get('/profile/avatar/index', [AvatarController::class, 'index'])->name('profile.avatar.index');
+    Route::post('/profile/avatar/choose', [AvatarController::class, 'choose'])->name('profile.avatar.choose');
 });
 
 //Lobby routes

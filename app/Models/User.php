@@ -24,6 +24,7 @@ class User extends Authenticatable
         'password',
         'games_played',
         'games_won',
+        'avatar_id',
     ];
 
     /**
@@ -45,6 +46,8 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
+    protected $appends = ['avatar_url'];
+
     public function lobbies()
     {
         return $this->belongsToMany(Lobby::class);
@@ -53,5 +56,10 @@ class User extends Authenticatable
     public function avatarImage()
     {
         return $this->belongsTo(Image::class, 'avatar_id');
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatarImage?->url ?? asset('images/avatar.png');
     }
 }

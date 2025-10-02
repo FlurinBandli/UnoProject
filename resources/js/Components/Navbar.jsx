@@ -1,19 +1,19 @@
-import { router } from "@inertiajs/react";
+import { router, Link } from "@inertiajs/react";
 
 export default function Navbar({ title, isHost, showBack = true, variant }) {
     const handleBack = () => {
         window.history.back();
     };
 
-    const handleProfile = () => {
-        router.visit("/profile");
+    const goProfile = () => {
+        router.visit('/profile/avatar/index');
     };
 
-    const handleInfo = () => {
+    const goInfo = () => {
         router.visit("/info");
     };
 
-    const handleSettings = () => {
+    const goSettings = () => {
         router.visit("/settings");
     };
 
@@ -28,6 +28,7 @@ export default function Navbar({ title, isHost, showBack = true, variant }) {
             {/* Zurück-Button (nicht auf Welcome page)*/}
             {!isWelcome && showBack && (
                 <button
+                    type="button"
                     onClick={handleBack}
                     className="absolute left-6 text-[18px] font-[Object Sans]"
                 >
@@ -44,53 +45,43 @@ export default function Navbar({ title, isHost, showBack = true, variant }) {
             </div>
 
             {/* Icons rechts */}
-            <div className="flex gap-6 items-center absolute right-6">
-                {isHost
-                    ? (
-                        <>
-                            <button
-                                onClick={handleProfile}
-                            >
-                                <img
-                                    src="/images/avatar.png"
-                                    alt="Profil"
-                                    className="w-[22px] h-[22px]"
-                                />
-                            </button>
-                            <button
-                                onClick={handleSettings}
-                            >
-                                <img
-                                    src="/images/settings.png"
-                                    alt="Einstellungen"
-                                    className="w-[22px] h-[22px]"
-                                />
-                            </button>
-                        </>
+            {!hideIcons && (
+                <div className="absolute flex items-center gap-6 right-6">
+                    <button
+                        type="button"
+                        onClick={goProfile}
+                    >
+                        <img
+                            src="/images/avatar.png"
+                            alt="Profil"
+                            className="w-[22px] h-[22px]"
+                        />
+                    </button>
+                    {isHost ? (
+                        <button
+                            type="button"
+                            onClick={goSettings}
+                        >
+                            <img
+                                src="/images/settings.png"
+                                alt="Einstellungen"
+                                className="w-[22px] h-[22px]"
+                            />
+                        </button>
                     ) : (
-                        <>
-                            <button
-                                onClick={handleProfile}
-                            >
-                                <img
-                                    src="/images/avatar.png"
-                                    alt="Profil"
-                                    className="w-[22px] h-[22px]"
-                                />
-                            </button>
-                            <button
-                                onClick={handleInfo}
-                            >
-                                <img
-                                    src="/images/info.png"
-                                    alt="Info"
-                                    className="w-[22px] h-[22px]"
-                                />
-                            </button>
-                        </>
-                    )
-                }
-            </div>
+                        <button
+                            type="button"
+                            onClick={goInfo}
+                        >
+                            <img
+                                src="/images/info.png"
+                                alt="Info"
+                                className="w-[22px] h-[22px]"
+                            />
+                        </button>            
+                    )}
+                </div>
+            )}
         </div>
     );
 }

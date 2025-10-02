@@ -7,6 +7,7 @@ use Inertia\Inertia;
 use App\Models\Image;
 use App\Http\Controllers\Controller;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Schema;
 
 class AvatarController extends Controller
 {
@@ -33,12 +34,23 @@ class AvatarController extends Controller
             'avatar_id' => [
                 'required',
                 'integer',
-                Rule::exists('images', 'id')->where('type', 'avatar'),
+                Rule::exists('images', 'id')->where(function ($q) {
+                    $q->where('type', 'avatar')
+                    ->orWhere('bild_value', 'avatar');
+                }),
             ],
         ]);
 
-        $request->user()->update(['avatar_id' => $validated['avatar_id']]);
+        $user = $request->user();
 
-        return redirect()->route('welcome', [], 303);
+        $data = ['avatar_id' => $validated['avatar_id']];
+
+        if (Schema::hasColumn('users', 'avatar_selected_at')) {
+            $data['avatar_selected_at'] = now();
+        }
+
+        $user->forceFill($data)->save();
+
+        return redirect()->intended(route('welcome'));
     }
 }

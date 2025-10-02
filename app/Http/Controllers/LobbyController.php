@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Lobby;
 use Illuminate\Http\JsonResponse;
 
 
@@ -109,15 +110,34 @@ class LobbyController extends Controller
      */
     public function show(Game $game): Response
     {
-        $game->load([
-            'users:id,name',
-            'host:id,name',
+          $game->load([
+            'users:id,name,avatar_id',
+            'users.avatarImage:id,path,name',
+            'host:id,name,avatar_id',
+            'host.avatarImage:id,path,name',
         ]);
 
-
+        $payload = [
+            'id' => $game->id,
+            'game_code' => $game->game_code,
+            'name' => $game->name,
+            'max_players' => $game->max_players,
+            'host' => $game->host ? [
+                'id' => $game->host->id,
+                'name' => $game->host->name,
+                'avatar_id' => $game->host->avatar_id,
+                'avatar_url' => $game->host->avatar_url,
+            ] : null,
+            'users' => $game->users->map(fn ($user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'avatar_id' => $user->avatar_id,
+                'avatar_url' => $user->avatar_url,
+            ])->values(),
+        ];
 
         return Inertia::render('Lobby', [
-            'game' => $game,
+            'game' => $payload,
             'auth' => ['user' => Auth::user()],
         ]);
     }
@@ -280,38 +300,21 @@ class LobbyController extends Controller
     {
 
         // Nutzer der Lobby als {id, name} liefern
-        $game->loadMissing(['users:id,name']);
+        $game->loadMissing([
+            'users:id,name,avatar_id',
+            'users.avatarImage:id,path,name',
+        ]);
 
         return response()->json([
             //Hole die Spieler Werte
-            'players'  => $game->users->map(fn($user) => [
+            'players'  => $game->users->map(fn ($user) => [
                 'id'   => $user->id,
                 'name' => $user->name,
+                'avatar_id' => $user->avatar_id,
+                'avatar_url' => $user->avatar_url,
             ])->values(),
             'hostId'   => $game->host_id, //Hole den Host
             'gameCode' => $game->game_code, // Hole den Game Code
-
         ]);
-    }
-
-    public function start(Request $request, Game $game)
-    {
-        abort_unless($game->host_id === $request->user()->id, 403);
-
-        if ($game->users()->count() < 2) {
-            return $request->expectsJson()
-                ? response()->json(['error' => 'Du benötigst mindestens zwei Spieler.'], 409)
-                : back()->with('error', 'Du benötigst mindestens zwei Spieler.');
-        }
-
-        $url = route('loadingscreen.show', ['code' => $game->game_code]);
-
-        broadcast(new MoveToLoadingScreen($game->game_code, $url));
-
-        if ($request->expectsJson()) {
-            return Inertia::location($url);
-        }
-
-        return response()->noContent();
     }
 }

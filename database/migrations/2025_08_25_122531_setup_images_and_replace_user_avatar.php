@@ -67,7 +67,7 @@ return new class extends Migration
             ['avatar_id' => '7', 'name' => 'Frog', 'path' => 'images/avatar_icons/Frog.svg', 'type' => 'avatar', 'sort_order' => 7],
             ['avatar_id' => '8', 'name' => 'Owl', 'path' => 'images/avatar_icons/Owl.svg', 'type' => 'avatar', 'sort_order' => 8],
         ];
-        DB::table('images')->upsert($avatars, ['avatar_id'], ['name', 'path', 'type', 'sort_order']);
+        DB::table('images')->upsert($avatars, ['avatar_id'], ['name', 'path', 'type', 'sort_order', 'bild_value']);
 
         Schema::table('users', function (Blueprint $table) {
             if (!Schema::hasColumn('users', 'avatar_id')) {

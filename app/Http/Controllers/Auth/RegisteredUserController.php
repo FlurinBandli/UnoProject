@@ -47,6 +47,8 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('profile.avatar.index');
+        return $user->avatar_id
+            ? redirect()->intended(RouteServiceProvider::HOME)
+            : redirect()->route('profile.avatar.index');
     }
 }

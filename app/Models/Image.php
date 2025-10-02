@@ -14,8 +14,8 @@ class Image extends Model
 
     protected $appends = ['url'];
 
-    public function getUrlAttribute(): string
+    public function getUrlAttribute(): ?string
     {
-        return asset($this->path);
+        return $this->path ?  asset($this->path) : null;
     }
 }
