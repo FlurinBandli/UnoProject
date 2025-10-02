@@ -34,7 +34,7 @@ class GameService
             'image_id' => $card->image_id,
             'color_id' => $card->color_id,
             'actions' => $card->action->pluck('action_name'),
-            'image_url' => $card->image ? asset('images/cards/' . $card->image->bild_value . '.svg') : null,
+            'image_url' => $card->image ? asset('images/cards/' . $card->image->bild_value . '.png') : null,
         ];
     }
 
@@ -85,12 +85,15 @@ class GameService
             'players' => $this->getFormattedPlayers(),
             'hands' => $this->getFormattedHands(),
             'topCard' => $this->formatCard($this->state->topCard),
+            'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory) ?? [],
             'hasDrawnCard' => $this->state->hasDrawnCard,
             'waitingForUno' => $this->state->waitingForUno,
             'unoTimer' => $this->state->unoTimer,
             'storedEffects' => $this->state->storedEffects ?? [],
             'houseRules' => $this->state->houseRules,
             'penaltyCount' => $this->state->penaltyCount,
+            'direction' => $this->state->direction,
+            'ranking' => $this->state->ranking ?? [],
         ];
     }
 
@@ -107,6 +110,7 @@ class GameService
             }
         }
 
+        // Vergleichen, ob Farbe oder Aktionen gleich sind, oder ob es eine Wild Karte ist
         return $card->color_id === $this->state->topCard->color_id ||
             array_intersect($cardActions, $topCardActions) ||
             in_array('wild', $cardActions);
@@ -121,15 +125,18 @@ class GameService
     // Gibt die Rangliste der Spieler zurück
     public function getFinalRanking(): array
     {
-        $lastPlace = collect($this->state->hands)
+        $remainingPlayers = collect($this->state->hands)
             ->filter(fn($hand) => count($hand) > 0)
             ->keys()
-            ->first();
-        $this->state->ranking[] = $lastPlace;
+            ->filter(fn($playerId) => !in_array($playerId, $this->state->ranking));
+
+        foreach ($remainingPlayers as $playerId) {
+            $this->state->ranking[] = $playerId;
+        }
 
         return array_map(function ($playerId) {
             $player = $this->state->players->firstWhere('id', $playerId);
-            return $player ? $player->name : 'Unbekannt';
+            return $player;
         }, $this->state->ranking);
     }
 
@@ -164,11 +171,21 @@ class GameService
         }
 
         $this->state->topCard = Card::with(['action', 'image'])->find($state['topCard']['id'] ?? null);
+        $this->state->topCardHistory = [];
+        if (isset($state['topCardHistory'])) {
+            foreach ($state['topCardHistory'] as $cardData) {
+                if (isset($cardData['id']) && $card = Card::with(['action', 'image'])->find($cardData['id'])) {
+                    $this->state->topCardHistory[] = $card;
+                }
+            }
+        }
+
         $this->state->hasDrawnCard = $state['hasDrawnCard'] ?? false;
         $this->state->waitingForUno = $state['waitingForUno'] ?? false;
         $this->state->unoTimer = $state['unoTimer'] ?? null;
         $this->state->storedEffects = $state['storedEffects'] ?? [];
         $this->state->houseRules = $state['houseRules'] ?? [];
+        $this->state->ranking = $state['ranking'] ?? [];
     }
 
     // Der nächste Spieler wird bestimmt und der aktuelle Zug wird erhöht
@@ -182,9 +199,15 @@ class GameService
     // Die Startkarten und die Top-Karte werden gezogen und gesetzt
     public function drawStartingHand(): void
     {
+        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7)->get();
 
-        $cards = Card::with(['action', 'image'])->inRandomOrder()->take(count($this->state->players) * 7 + 1)->get();
-        $this->state->topCard = $cards->pop();
+        $specialActions = ['reverse', 'skip', '+2', '+4', 'wild'];
+
+        $this->state->topCard = Card::with(['action', 'image'])
+            ->whereHas('action', function ($query) use ($specialActions) {
+                $query->whereNotIn('action_name', $specialActions);
+            })
+            ->inRandomOrder()->first();
 
         foreach ($this->state->players as $player) {
             $this->state->hands[$player->id] = $cards->splice(0, 7)->all();
@@ -217,55 +240,90 @@ class GameService
     // Eine Karte wird gespielt, die Hand des Spielers wird aktualisiert und die Effekte der Karte werden angewendet
     public function playCard(int $playerId, int $cardId): array
     {
+        // Validieren, ob der Spieler am Zug ist und die Karte gespielt werden kann
         $played = $this->validatePlay($playerId, $cardId);
         if (isset($played['error'])) return $played;
 
+        // Karte aus der Hand entfernen und als Top Karte setzen
         $this->removeCardFromHand($playerId, $cardId);
         $this->state->topCard = $played;
 
+        // Effekte der Karte anwenden
         $effects = $this->action->handleActions($played);
         $isWild = $effects['wild'] ?? false;
 
+        // Top Karten Historie aktualisieren (max 3 Karten speichern)
+        array_unshift($this->state->topCardHistory, $played);
+        $this->state->topCardHistory = array_slice($this->state->topCardHistory, 0, 3);
+
+        // Wenn Spieler keine Karten mehr hat, zur Rangliste hinzufügen
         if (count($this->state->hands[$playerId]) === 0 && !in_array($playerId, $this->state->ranking)) {
             $this->state->ranking[] = $playerId;
         }
 
+        // Wenn Spiel vorbei ist, Spiel beenden
         if ($this->checkIfGameOver()) {
             $this->state->isGameOver = true;
-            return [
+            $payload = [
+                'message' => 'Spiel beendet',
                 'isGameOver' => true,
                 'ranking' => $this->getFinalRanking(),
                 'hands' => $this->getFormattedHands(),
                 'topCard' => $this->formatCard($this->state->topCard),
+                'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
                 'currentPlayer' => $this->state->currentPlayer,
+                'direction' => $this->state->direction,
             ];
+            return $payload;
         }
 
+        // Wenn Spieler nur noch eine Karte hat, UNO aufrufen
         if (count($this->state->hands[$playerId]) === 1) {
             $this->state->waitingForUno = true;
             $this->state->unoTimer = time();
+
+            if (!empty($effects['draw'])) {
+                $effects['targetId'] = $this->action->getNextPlayerId(
+                    $playerId,
+                    $this->state->direction,
+                    $this->state->hands
+                );
+            }
+
             $this->state->storedEffects = $effects;
 
-            return  [
+            $payload = [
                 'message' => 'UNO! Bitte klicken',
+                'isGameOver' => false,
                 'unoCallRequired' => true,
                 'currentPlayer' => $this->state->currentPlayer,
                 'playedCard' => $this->formatCard($played),
                 'hands' => $this->getFormattedHands(),
-                'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
+                'topCard' => $this->formatCard($this->state->topCard),
+                'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
+                'availableColors' => $isWild ? Color::all() : [],
+                'direction' => $this->state->direction,
             ];
+            return  $payload;
         }
 
+        // Karteneffekte anwenden
         $this->applyCardEffects($effects, $playerId);
         $this->state->hasDrawnCard = false;
 
-        return [
+        // Hand und Toppkarte updaten
+        $payload = [
             'success' => true,
+            'isGameOver' => false,
             'playedCard' => $this->formatCard($played),
             'currentPlayer' => $this->state->currentPlayer,
             'hands' => $this->getFormattedHands(),
-            'availableColors' => $isWild ? Color::where('color', '!=', 'black')->get() : [],
+            'topCard' => $this->formatCard($this->state->topCard),
+            'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
+            'availableColors' => $isWild ? Color::all() : [],
+            'direction' => $this->state->direction,
         ];
+        return $payload;
     }
 
     // Validiert, ob eine Karte gespielt werden kann und ob der Spieler am Zug ist
@@ -298,10 +356,15 @@ class GameService
     // Entfernt eine Karte aus der Hand des Spielers
     public function removeCardFromHand(int $playerId, int $cardId): void
     {
-        $this->state->hands[$playerId] = array_values(array_filter(
-            $this->state->hands[$playerId],
-            fn($card) => $card->id !== $cardId
-        ));
+        $hand = $this->state->hands[$playerId];
+
+        foreach ($hand as $index => $card) {
+            if ($card->id === $cardId) {
+                unset($this->state->hands[$playerId][$index]);
+                $this->state->hands[$playerId] = array_values($this->state->hands[$playerId]);
+                break;
+            }
+        }
     }
 
     // Wendet die Effekte der Karte an und aktualisiert den Spielzustand entsprechend
@@ -313,7 +376,7 @@ class GameService
 
         if ($effects['draw']) {
 
-            $targetId = $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
+            $targetId = $effects['targetId'] ?? $this->action->getNextPlayerId($playerId, $this->state->direction, $this->state->hands);
 
             // Wenn Hausregel +2 stacken aktiv ist, den penaltyCount erhöhen und keine Karten ziehen
             if ($this->state->houseRules[3] === true) {
@@ -326,7 +389,7 @@ class GameService
         if ($effects['wild']) {
             return [
                 'message' => 'Farbe auswählen',
-                'availableColors' => Color::where('color', '!=', 'black')->get(),
+                'availableColors' => Color::all(),
             ];
         }
 

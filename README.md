@@ -21,7 +21,6 @@ Das Ziel ist es, ein unterhaltsames und benutzerfreundliches Online-Uno-Erlebnis
   - Wunschkarten-Funktionalität
   - Start mit sieben Karten pro Spieler
   - Zufällige Bestimmung des Startspielers und Spielrichtung im Uhrzeigersinn
-  - Stapeln von "+2"- und "+4"-Karten
   - Automatische Strafkarten bei vergessenem "UNO"
 - **Technologie:**
   - Laravel-Framework für das Backend
@@ -39,6 +38,43 @@ Das Ziel ist es, ein unterhaltsames und benutzerfreundliches Online-Uno-Erlebnis
   - SQL
 - **Frontend:**
   - React
+
+### Development
+
+#### Voraussetzungen
+
+- **PHP**: ≥ 8.2
+- **Node.js**: ≥ 18
+- **XAMPP** (Apache & MySQL)
+
+#### Setup
+
+1. Projekt in den htdocs Ordner von XAMPP verschieben.
+2. `.env.example` nach `.env` kopieren.
+3. Abhängigkeiten installieren:
+
+```bash
+composer install
+npm install
+```
+
+Datenbank vorbereiten:
+
+```bash
+php artisan migrate
+php artisan db:seed
+```
+
+In XAMPP MySQL und Apache Server starten.
+Im Projekt Root folgende Prozesse starten:
+
+```bash
+php artisan serve
+npm run dev
+php artisan reverb:start --host=127.0.0.1 --port=6001
+```
+
+Im Browser http://127.0.0.1:8000 eingeben, um auf den Startscreen zu gehen.
 
 ## Projektstruktur
 
@@ -73,28 +109,17 @@ Das Projekt ist in folgende Phasen unterteilt:
 - Farbauswahlkreis und Richtungsanzeigepfeile
 - Mockups für Login-, Registrierungs-, Lobby- und Spielseiten
 
-## Zeitplan
-
-- **Geplanter Start:** 10.03.2025
-- **Wöchentliche Update-Meetings:** Dienstags, 11:00 Uhr, Meetingraum 1
-- **Phase 1:** 24.02.2025 - 26.02.2025
-- **Phase 2:** Bis 14.03.2025
-- **Phase 3:** 18.03.2025 - 29.04.2025
-- **Phase 4:** 09.05.2025 - 25.05.2025
-- **IMD Anforderungen:** Bis 29.04.2025
-
 ## Team
 
-- **Projektleitung:** Andy Nguyen
-- **Backend:** Jonathan Furrer, Flavio Yesildag
-- **Frontend:** Flurin Bandli
-- **IMD:** Anastasia Calia, Eric Novotny
+- **BerufsbildnerInnen:** Nataschja van Zanten, Artjan Illi, René Bach, Haris Bjelic
+- **IT:** Jonathan Furrer, Flavio Yesildag, Flurin Bandli, Steven Schwarz, Andy Nguyen
 
 ## Deployment
 
 - Deployment-Strategie wird noch geklärt.
 
 ## Websockets
+
 Für die Websockets reverb installieren und folgende lines in .env einfügen.
 Anschliessend php artisan php artisan reverb:start --host=127.0.0.1 --port=6001 in der console eingeben.
 
@@ -113,7 +138,6 @@ Anschliessend php artisan php artisan reverb:start --host=127.0.0.1 --port=6001 
 -VITE_REVERB_HOST="${REVERB_HOST}"
 -VITE_REVERB_PORT="${REVERB_PORT}"
 -VITE_REVERB_SCHEME="${REVERB_SCHEME}"
-
 
 ## Docker
 

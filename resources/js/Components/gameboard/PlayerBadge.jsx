@@ -2,10 +2,10 @@
 export default function PlayerBadge({ name, position }) {
   // Definiert die Positionen der vier Spieler
   const badgePositions = {
-    bottom: 'bottom-[2rem] left-[-30rem] -translate-x-1/2',
-    right: 'bottom-[-13rem] right-[15rem] translate-x-1/2',
-    top: 'top-[2rem] right-[-28rem] -translate-x-1/2',
-    left: 'top-[-13rem] left-[8rem] translate-x-1/2',
+    bottom: 'bottom-[2rem] left-[-33rem] -translate-x-1/2',
+    right: 'bottom-[-14rem] right-[13rem] translate-x-1/2',
+    top: 'top-[1rem] right-[-23rem] -translate-x-1/2',
+    left: 'top-[-14rem] left-[4rem] translate-x-1/2',
   };
   return (
     <div className={`absolute text-center ${badgePositions[position]}`}>
@@ -14,7 +14,7 @@ export default function PlayerBadge({ name, position }) {
         <img
           src="/images/icons/player_badge_name.svg"
           alt="Player Avatar"
-          className="w-full h-full object-cover whitespace-nowrap"
+          className="object-cover w-full h-full whitespace-nowrap"
         />{' '}
         <div
           className=" absolute inset-0 text-white text-[20px] mx-[5px] font-extrabold tracking-normal text-center overflow-hidden text-ellipsis whitespace-nowrap"

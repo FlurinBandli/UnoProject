@@ -21,6 +21,7 @@ class GameState
     public array $hands = [];
     public array $storedEffects = [];
     public ?Card $topCard = null;
+    public array $topCardHistory = [];
     public ?User $currentPlayer = null;
     public int $currentTurn = 0;
     public bool $direction = true;

@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\GameSession;
 use App\Models\Game;
 use Illuminate\Http\Request;
 use App\Http\Services\GameService;
 use App\Models\HouseRule;
 use Illuminate\Support\Facades\Schema;
+use App\Events\GameStateUpdated;
 
-/**
+/**use Illuminate\Support\Facades\Log;
  * GameController
  *
  * Diese Controller-Methoden werden direkt von der Frontend-App über API-Routen aufgerufen.
@@ -31,7 +31,7 @@ class GameController extends Controller
     public function startGame(Request $request)
     {
         $data = $request->validate([
-            'game_code' => ['required','string','size:6','alpha_num'],
+            'game_code' => ['required', 'string', 'size:6', 'alpha_num'],
         ]);
 
         $game = Game::with(['users:id,name'])
@@ -64,13 +64,13 @@ class GameController extends Controller
 
         $this->game->state->players = $game->users;
         $this->game->drawStartingHand();
-        $this->game->state->currentPlayer = $this->game->state->players->first();
+        $this->game->state->currentPlayer = $this->game->state->players->random();
         $this->game->createActionService();
 
-        $houseRules = [1=>false,2=>false,3=>false,4=>false,5=>false];
+        $houseRules = [1 => false, 2 => false, 3 => false, 4 => false, 5 => false];
         if (Schema::hasTable('house_rules')) {
-            $fromDB = HouseRule::query()->get(['id','enabled'])
-                ->pluck('enabled','id')->map(fn($v)=>(bool)$v)->toArray();
+            $fromDB = HouseRule::query()->get(['id', 'enabled'])
+                ->pluck('enabled', 'id')->map(fn($v) => (bool)$v)->toArray();
             if (!empty($fromDB)) $houseRules = $fromDB;
         }
         $this->game->state->houseRules = $houseRules;
@@ -104,8 +104,12 @@ class GameController extends Controller
     // Für den akutuellen Spieler wird eine Karte gezogen
     public function drawCard(Request $request)
     {
-        $this->game->loadGameState($request->input('game_session_id'));
+        $gameSessionId = $request->input('game_session_id');
+        $this->game->loadGameState($gameSessionId);
         $playerId = $request->input('player_id');
+
+        $gameSession = GameSession::with('game')->findOrFail($gameSessionId);
+        $gameCode = $gameSession->game->game_code;
 
         if ($playerId != $this->game->state->currentPlayer->id) {
             return response()->json(['error' => 'Du bist nicht am Zug']);
@@ -131,16 +135,20 @@ class GameController extends Controller
         }
 
         // Karte wird der Hand des Spielers hinzugefügt und abgelegt
-        $this->game->saveGameState($request->input('game_session_id'));
+        $this->game->saveGameState($gameSessionId);
 
-        return response()->json([
+        $payload = [
             'success' => true,
             'drawnCard' => $this->game->formatCard($card),
             'currentPlayer' => $this->game->state->currentPlayer,
             'hands' => $this->game->getFormattedHands(),
             'hasDrawnCard' => $this->game->state->hasDrawnCard,
             'penaltyCount' => $this->game->state->penaltyCount,
-        ]);
+        ];
+
+        broadcast(new GameStateUpdated($gameCode, $payload))->toOthers();
+
+        return response()->json($payload);
     }
 
     // Der aktuelle Spieler wird gewechselt und die Spielzustände werden aktualisiert
@@ -156,9 +164,16 @@ class GameController extends Controller
         $this->game->state->hasDrawnCard = false;
         $this->game->saveGameState($request->input('game_session_id'));
 
-        return response()->json([
+        $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
+        $gameCode = $gameSession->game->game_code;
+
+        $payload = [
             'currentPlayer' => $this->game->state->currentPlayer,
-        ]);
+        ];
+
+        broadcast(new GameStateUpdated($gameCode, $payload))->toOthers();
+
+        return response()->json($payload);
     }
 
     // Der Uno-Ruf wird verarbeitet, wenn ein Spieler nur noch eine Karte hat
@@ -167,6 +182,11 @@ class GameController extends Controller
         $this->game->loadGameState($request->input('game_session_id'));
         $result = $this->game->handleUnoCall($request->input('player_id'));
         $this->game->saveGameState($request->input('game_session_id'));
+
+        $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
+        $gameCode = $gameSession->game->game_code;
+        broadcast(new GameStateUpdated($gameCode, $result))->toOthers();
+
         return response()->json($result);
     }
 
@@ -183,35 +203,14 @@ class GameController extends Controller
             return response()->json($result);
         }
 
-        if ($this->game->checkIfGameOver()) {
-            $this->game->state->isGameOver = true;
-            return response()->json([
-                'message' => 'Spiel beendet',
-                'isGameOver' => true,
-                'ranking' => $this->game->getFinalRanking(),
-                'hands' => $this->game->getFormattedHands(),
-                'topCard' => $this->game->formatCard($this->game->state->topCard),
-                'currentPlayer' => $this->game->state->currentPlayer,
-            ]);
-        }
-
         $this->game->saveGameState($request->input('game_session_id'));
+
+        $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
+        $gameCode = $gameSession->game->game_code;
+
+        broadcast(new GameStateUpdated($gameCode, $result))->toOthers();
+
         return response()->json($result);
-    }
-
-    // Das Spiel wird beendet und die Endergebnisse werden zurückgegeben
-    public function endGame(Request $request)
-    {
-        $this->game->loadGameState($request->input('game_session_id'));
-
-        if ($this->game->checkIfGameOver()) {
-            return response()->json([
-                'message' => 'Spiel beendet',
-                'ranking' => $this->game->getFinalRanking(),
-            ]);
-        }
-
-        return response()->json(['message' => 'Spiel läuft noch']);
     }
 
     // Eine Farbe wird gewählt, wenn eine Wild-Karte gespielt wird
@@ -224,11 +223,19 @@ class GameController extends Controller
 
         $this->game->saveGameState($request->input('game_session_id'));
 
-        return response()->json([
+        $gameSession = GameSession::with('game')->findOrFail($request->input('game_session_id'));
+        $gameCode = $gameSession->game->game_code;
+
+        $payload = [
+            'success' => true,
             'message' => 'Farbe gewählt',
             'currentPlayer' => $this->game->state->currentPlayer,
             'topCard' => $this->game->formatCard($this->game->state->topCard),
             'hands' => $this->game->getFormattedHands(),
-        ]);
+        ];
+
+        broadcast(new GameStateUpdated($gameCode, $payload))->toOthers();
+
+        return response()->json($payload);
     }
 }

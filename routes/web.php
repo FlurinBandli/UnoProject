@@ -50,10 +50,10 @@ Route::get('/welcome', function () {
 
 // Gameboard
 Route::get('/gameboard', function (Request $request) {
-    return Inertia::render('Gameboard',[
+    return Inertia::render('Gameboard', [
         'gameCode' => $request->query('gameCode'), //  kommt aus der URL
     ]);
-})->name('gameboard');
+})->middleware('auth')->name('gameboard');
 
 // Dashboard
 Route::get('/dashboard', function () {
