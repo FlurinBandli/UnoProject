@@ -22,39 +22,53 @@ export default function useLoadingIndex({
     : (Array.isArray(game?.users) ? game.users : []);
 
     const hostIdFromGame = game?.host_id ?? game?.host?.id ?? null;
+    const hostId = toId(hostIdFromGame);
     const effectiveIsHost = (typeof isHost === "boolean")
       ? isHost
       : (currentPlayerId != null && hostIdFromGame != null && toId(currentPlayerId) === toId(hostIdFromGame));
 
   // Host & Players are ready
-  const [readyIds, setReadyIds] = useState(
-    () => new Set(incomingPlayers.map((p) => toId(p.id)))
-  );
+  const [readyIds, setReadyIds] = useState(() => {
+    const s = new Set();
+    if (hostId) s.add(hostId);
+    return s;
+  });
 
   const [removedIds, setRemovedIds] = useState(() => new Set());
 
   useEffect(() => {
+    if (!hostId) return;
+    setReadyIds((prev => {
+      if (prev.has(hostId)) return prev;
+      const next = new Set(prev);
+      next.add(hostId);
+      return next;
+    }));
+  }, [hostId]);
+
+  useEffect(() => {
     if (!Array.isArray(incomingPlayers)) return;
+    const allowed = new Set((incomingPlayers || []).map((p) => toId(p.id)));
+    if (hostId) allowed.add(hostId);
     setReadyIds((prev) => {
       const next = new Set(prev);
       let changed = false;
-      for (const p of incomingPlayers) {
-        const pid = toId(p.id);
-        if (!next.has(pid)) {
-          next.add(pid);
-          changed = true;
-        }
+      for (const id of Array.from(next)) {
+        if (!allowed.has(id)) { next.delete(id); changed = true; }
       }
       return changed ? next : prev;
     });
-  }, [incomingPlayers]);
+  }, [incomingPlayers, hostId]);
 
   const players = (Array.isArray(incomingPlayers) ? incomingPlayers : [])
     .filter((p) => !removedIds.has(toId(p.id)))
-    .map((p) => ({
-    ...p,
-    isReady: readyIds.has(toId(p.id)),
-  }));
+    .map((p) => {
+      const pid = toId(p.id);
+      return {
+        ...p,
+        isReady: pid === hostId || readyIds.has(pid),
+      };
+  });
 
   const allReady = players.length > 0 && players.every((p) => p.isReady);
 
@@ -92,7 +106,29 @@ export default function useLoadingIndex({
         });
         setReadyIds((prev) => {
           const next = new Set(prev);
-          next.delete(kickedId);
+          if (kickedId !== hostId) next.delete(kickedId);
+          return next;
+        });
+      })
+      .listen('.PlayerReadyChanged', (e) => {
+        const pid = toId(e?.player_id);
+        const isReady = !!e?.is_ready;
+        if (!pid) return;
+        if (pid === hostId) return;
+        setReadyIds(prev => {
+          const next = new Set(prev);
+          if (isReady) next.add(pid); else next.delete(pid);
+          return next;
+        });
+      })
+      .listenForWhisper('ready-changed', (e) => {
+        const pid = toId(e?.player_id);
+        const isReady = !!e?.is_ready;
+        if (!pid) return;
+        if (pid === hostId) return;
+        setReadyIds(prev => {
+          const next = new Set(prev);
+          if (isReady) next.add(pid); else next.delete(pid);
           return next;
         });
       });
@@ -105,6 +141,9 @@ export default function useLoadingIndex({
         channel.stopListening('.UserKickedFromLoading');
       } catch {}
       try {
+        channel.stopListening('.PlayerReadyChanged');
+      } catch {}
+      try {
         window.Echo.leave(chName);
       } catch {}
     };
@@ -112,7 +151,7 @@ export default function useLoadingIndex({
 
   async function handleStart() {
     try {
-      const res = await fetch(`/lobby/${encodeURIComponent(gameCode)}/start`, {
+      const res = await fetch(`/loading/${encodeURIComponent(gameCode)}/start`, {
         method: 'POST',
         headers: {
           'X-Requested-With': 'XMLHttpRequest',
@@ -144,11 +183,39 @@ export default function useLoadingIndex({
   function handleToggleReady() {
     if (currentPlayerId == null) return;
     const meId = toId(currentPlayerId);
-    setReadyIds((prev) => {
+
+    if (meId === hostId) return;
+
+    const willBeReady = !readyIds.has(meId);
+
+    setReadyIds(prev => {
       const next = new Set(prev);
-      if (next.has(meId)) next.delete(meId);
-      else next.add(meId);
+      if (willBeReady) next.add(meId); else next.delete(meId);
       return next;
+    });
+
+    try {
+      window?.Echo?.join?.(chName)?.whisper?.('ready-changed', { player_id: meId, is_ready: willBeReady });
+    } catch {}
+
+    const socketId = window?.Echo?.socketId?.() ?? null;
+    fetch(`/loading/${encodeURIComponent(gameCode)}/ready`, {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+        ...(socketId ? { 'X-Socket-Id': socketId } : {}),
+      },
+      credentials: 'include',
+      body: JSON.stringify({ isReady: willBeReady }),
+    }).catch((e) => {
+      console.error(e);
+      setReadyIds(prev => {
+        const next = new Set(prev);
+        if (willBeReady) next.delete(meId); else next.add(meId);
+        return next;
+      });
     });
   }
 

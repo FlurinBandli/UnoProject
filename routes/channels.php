@@ -49,3 +49,7 @@ Broadcast::channel('lobby.{code}', function ($user, $code) {
 Broadcast::channel('user.{id', function ($user, $id) {
     return (int)$user->id === (int)$id;
 });
+
+Broadcast::channel('loading.{code}', function ($user, $code) {
+    return ['id' => $user->id, 'name' => $user->name];
+});

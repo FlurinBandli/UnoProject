@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Events\GameStarted;
 use App\Events\UserKickedFromLoading;
-use App\Events\UserKickedFromLobby;
+use App\Events\PlayerReadyChanged;
 use App\Models\Game;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -60,6 +60,22 @@ class LoadingScreenController extends Controller
         ]);
     }
 
+    public function ready(Request $request, Game $game)
+    {
+        $data = $request->validate([
+            'isReady' => ['required','boolean'],
+        ]);
+
+        $userId = (int)$request->User()->id;
+        $isMember = $game->users()->where('users.id', $userId)->exists();
+        abort_unless($isMember, 403);
+
+
+        broadcast(new PlayerReadyChanged($game, $userId, $data['isReady']))->toOthers();
+
+        return response()->json(['ok' => true]);
+    }
+
     // Redirect to Gameboard
     public function start(Request $request, string $code)
     {
@@ -77,7 +93,7 @@ class LoadingScreenController extends Controller
         $url = route('gameboard', ['gameCode' => $game->game_code]);
 
         Log::info('Broadcasting GameStarted', [
-            'channel' => 'lobby.' . $game->game_code,
+            'channel' => 'loading.' . $game->game_code,
             'event' => 'game-started',
             'game_code' => $game->game_code,
             'url' => $url,

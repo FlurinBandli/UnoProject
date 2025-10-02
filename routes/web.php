@@ -87,6 +87,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/loading/{code}', [LoadingScreenController::class, 'store'])->name('loadingscreen');
     Route::get('/loading/{code}', [LoadingScreenController::class, 'show'])->name('loadingscreen.show');
+    Route::post('/loading/{game:game_code}/ready', [LoadingScreenController::class, 'ready'])->name('loadingscreen.ready');
     Route::post('/loading/{code}/start', [LoadingScreenController::class, 'start'])->name('loadingscreen.start');
     Route::post('/loading/{game:game_code}/kick', [LoadingScreenController::class, 'kick'])->name('loading.kick');
 });

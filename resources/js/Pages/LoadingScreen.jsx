@@ -49,7 +49,7 @@ export default function LoadingScreen(props) {
           {/* Player Status */}
           <div className="flex flex-col w-1/2 gap-4 pl-10">
             {players.map((player, idx) => {
-              const isMe = player?.id === props.currentPlayerId;
+              const isMe = String(player?.id) === String(props.currentPlayerId);
               
               return (
                 <div
@@ -114,51 +114,49 @@ export default function LoadingScreen(props) {
         </div>
 
         {/* Status & Buttons */}
-        <div >
-        </div>
         <div className="fixed z-40 flex flex-col items-end gap-3 bottom-8 right-8">
           {!effectiveIsHost && (
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-white">
-                {allReady ? 'Alle bereit' : 'Warte auf Spieler...'}
-              </span>
-              {!allReady && (
-                <div className="w-[16px] h-[16px] border-2 border-white border-t-transparent rounded-full animate-spin" />
-              )}
-            </div>
+            <>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-white">
+                  {allReady ? 'Alle bereit' : 'Warte auf Spieler...'}
+                </span>
+                {!allReady && (
+                  <div className="w-[16px] h-[16px] border-2 border-white border-t-transparent rounded-full animate-spin" />
+                )}
+              </div>
+
+              <button
+                onClick={handleToggleReady}
+                className='w-[150px] h-[45px] bg-transparent border-none'
+              >
+                <img
+                  src='/images/ready-button.png'
+                  alt='bereit'
+                  className='object-contain w-full h-full'
+                />
+              </button>
+            </>
           )}
 
-          {effectiveIsHost && !allReady && (
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-white">
-                Warte bis alle Spieler bereit sind...
-              </span>
-              <div className="w-[16px] h-[16px] border-2 border-white border-t-transparent rounded-full animate-spin" />
-            </div>
-          )}
-
-          {effectiveIsHost && allReady ? (
-            <button
-              onClick={handleStart}
-              className="w-[150px] h-[45px] bg-transparent border-none"
-            >
-              <img
-                src="/images/start-game-button.png"
-                alt="Spiel starten"
-                className="object-contain w-full h-full"
-              />
-            </button>
-          ) : (
-            <button
-              onClick={handleToggleReady}
-              className="w-[150px] h-[45px] bg-transparent border-none"
-            >
-              <img
-                src="/images/ready-button.png"
-                alt="Bereit"
-                className="object-contain w-full h-full"
-              />
-            </button>
+          {effectiveIsHost && (
+            allReady ? (
+              <button
+                onClick={handleStart}
+                className='w-[150px] h-[45px] bg-transparent border-none'
+              >
+                <img
+                  src='/images/start-game-button.png'
+                  alt='Spiel starten'
+                  className='object-contain w-full h-full'
+                />
+              </button>
+            ) : (
+              <div className='flex items-center gap-2 text-sm'>
+                <span className='text-white'>Warte bis alle Spieler bereit sind...</span>
+                <div className='w-[16px] h-[16px] border-2 border-white border-t-transparent rounded-full animate-spin' />
+              </div>
+            )
           )}
         </div>
       </div>
