@@ -1,5 +1,5 @@
 // Komponente, die die Spielernamen, Avatare und Ränge anzeigt
-export default function PlayerBadge({ name, position }) {
+export default function PlayerBadge({ name, position, player }) {
   // Definiert die Positionen der vier Spieler
   const badgePositions = {
     bottom: 'bottom-[2rem] left-[-33rem] -translate-x-1/2',
@@ -26,9 +26,9 @@ export default function PlayerBadge({ name, position }) {
       <div className="relative w-[100px] h-[100px] mx-auto">
         {/* Avatar des Spielers */}
         <img
-          src="/images/icons/player_badge_avatar_circle.svg"
+          src={player?.avatar_url || '/images/avatar.png'}
           alt="Avatar Circle"
-          className="absolute w-full h-full scale-[0.9] bottom-[-5px] right-[-10px]"
+          className="absolute w-full h-full scale-[0.9] rounded-full object-cover"
         />
       </div>
       <div>
@@ -36,7 +36,7 @@ export default function PlayerBadge({ name, position }) {
         <img
           src="/images/ranks/rank_bronze.svg"
           alt="Bronze Rank"
-          className="absolute bottom-[-50px] right-[-40px] w-full h-full scale-[0.4]"
+          className="absolute bottom-[-60px] right-[-40px] w-full h-full scale-[0.4]"
         />
       </div>{' '}
     </div>

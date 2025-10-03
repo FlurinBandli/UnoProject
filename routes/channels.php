@@ -43,6 +43,8 @@ Broadcast::channel('lobby.{code}', function ($user, $code) {
     return [
         'id' => $user->id,
         'name' => $user->name ?? ('User#' . $user->id),
+        'avatar_id' => $user->avatar_id,
+        'avatar_url' => $user->avatar_url,
     ];
 });
 
@@ -69,10 +71,12 @@ Broadcast::channel('game.{code}', function ($user, $code) {
     return [
         'id' => $user->id,
         'name' => $user->name ?? ('User#' . $user->id),
+        'avatar_id' => $user->avatar_id,
+        'avatar_url' => $user->avatar_url,
     ];
 });
 
-Broadcast::channel('user.{id', function ($user, $id) {
+Broadcast::channel('user.{id}', function ($user, $id) {
     return (int)$user->id === (int)$id;
 });
 

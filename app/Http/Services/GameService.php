@@ -53,7 +53,14 @@ class GameService
     // Spieler werden formatiert, um nur relevante Informationen zurückzugeben
     public function getFormattedPlayers(): array
     {
-        return $this->state->players->map(fn($p) => $p->only(['id', 'name']))->toArray();
+        return $this->state->players->map(function ($player) {
+            return [
+                'id' => $player->id,
+                'name' => $player->name,
+                'avatar_id' => $player->avatar_id,
+                'avatar_url' => $player->avatar_url,
+            ];
+        })->toArray();
     }
 
     // Eine zufällige Karte wird gezogen
@@ -161,8 +168,9 @@ class GameService
 
         $this->state->direction = $session->direction;
         $this->state->currentTurn = $session->current_turn;
-        $this->state->currentPlayer = User::find($session->current_player_id);
-        $this->state->players = collect($state['players'])->map(fn($p) => new User((array) $p));
+        $this->state->currentPlayer = User::with('avatarImage')->find($session->current_player_id);
+        $playerIds = collect($state['players'])->pluck('id');
+        $this->state->players = User::with('avatarImage')->whereIn('id', $playerIds)->get();
         $this->createActionService();
 
         $this->state->hands = [];

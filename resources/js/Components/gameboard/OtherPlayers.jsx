@@ -26,9 +26,9 @@ export default function OtherPlayers({ cards, position, isCurrentPlayer }) {
 
   // Kartendimensionen abhängig davon, ob der Spieler der aktuelle Spieler ist oder nicht
   const dims = isCurrentPlayer
-    ? { w: 137.5, h: 214.5, midOverlap: 66, sideOverlap: 130, edgePeek: 6 }
-    : { w: 125, h: 195, midOverlap: 60, sideOverlap: 119, edgePeek: 6 };
-  const { w, h, midOverlap, sideOverlap, edgePeek } = dims;
+    ? { w: 137.5, h: 214.5, midOverlap: 66 }
+    : { w: 125, h: 195, midOverlap: 60 };
+  const { w, h, midOverlap } = dims;
 
   // Fächerbereich und Abstände
   const openSpacing = 60;

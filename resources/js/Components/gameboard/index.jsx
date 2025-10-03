@@ -67,7 +67,8 @@ export default function GameBoard({ gameCode }) {
           users.map((user) => ({
             id: user.id,
             name: user.name,
-            avatar: user.avatar || '/images/avatar.png',
+            avatar_id: user.avatar_id,
+            avatar_url: user.avatar_url || '/images/avatar.png',
           }))
         );
       })
@@ -80,7 +81,8 @@ export default function GameBoard({ gameCode }) {
                 {
                   id: user.id,
                   name: user.name,
-                  avatar: user.avatar || '/images/avatar.png',
+                  avatar_id: user.avatar_id,
+                  avatar_url: user.avatar_url || '/images/avatar.png',
                 },
               ]
         );
@@ -442,8 +444,10 @@ export default function GameBoard({ gameCode }) {
         id: userPlayer.id,
         name: userPlayer.name,
         cards: hands[userPlayer.id] || [],
+        avatar_url: userPlayer.avatar_url,
+        avatar_id: userPlayer.avatar_id,
       }
-    : { id: 0, name: '', cards: [] };
+    : { id: 0, name: '', cards: [], avatar_url: null };
 
   // Definiert die Positionen der anderen Spieler abhängig von der Spieleranzahl
   const positionsByCount = {
@@ -481,6 +485,8 @@ export default function GameBoard({ gameCode }) {
         id: gamePlayer.id,
         name: gamePlayer.name,
         cards: hands[gamePlayer.id] || [],
+        avatar_url: gamePlayer.avatar_url,
+        avatar_id: gamePlayer.avatar_id,
         position: positions[index],
       };
     });
@@ -523,7 +529,11 @@ export default function GameBoard({ gameCode }) {
             position={player.position}
             isCurrentPlayer={player.id === currentPlayer?.id}
           />
-          <PlayerBadge name={player.name} position={player.position} />
+          <PlayerBadge
+            name={player.name}
+            position={player.position}
+            player={player}
+          />
         </div>
       ))}
       {/* Aktiver Spieler */}
@@ -533,7 +543,11 @@ export default function GameBoard({ gameCode }) {
           playCard={playCard}
           isCurrentPlayer={activePlayer.id === currentPlayer?.id}
         />
-        <PlayerBadge name={activePlayer.name} position="bottom" />
+        <PlayerBadge
+          name={activePlayer.name}
+          player={activePlayer}
+          position="bottom"
+        />
       </div>
       {/* Kartenstapel */}
       <div className="absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2">
@@ -599,42 +613,85 @@ export default function GameBoard({ gameCode }) {
       {/* Farbwahl-Popup */}
       {colorChoice && (
         <div className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-6">
-          <div className="absolute -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 z-7">
-            <img
-              src="/images/color_selection/color_selection.svg"
-              alt="Color Selection"
-              className="scale-[0.9]"
-            />
-          </div>{' '}
-          {/* Vier Buttons für die vier Farben die ausgewählt werden können */}
-          <div className="flex">
-            <button
-              className=" absolute left-[37.2%] top-[42.5%] scale-[0.9]"
-              onClick={() => chooseColor(2)}
+          <div className="absolute -translate-x-1/2 -translate-y-1/2 w-[550px] top-1/2 left-1/2 z-7">
+            <svg
+              viewBox="0 0 550 400"
+              className="w-full h-auto"
+              preserveAspectRatio="xMidYMid meet"
             >
-              <img src="/images/color_selection/red_button.svg" />
-            </button>
-            <button
-              className=" absolute left-[50.5%] top-[42.5%] scale-[0.9]"
-              onClick={() => chooseColor(4)}
-            >
-              {' '}
-              <img src="/images/color_selection/green_button.svg" />
-            </button>
+              <image
+                href="/images/color_selection/color_selection.svg"
+                x="0"
+                y="0"
+                width="100%"
+                height="100%"
+                preserveAspectRatio="xMidYMid meet"
+              />
+              {/* Rot */}
+              <g
+                role="button"
+                className="focus:outline-none"
+                tabIndex={0}
+                onClick={() => chooseColor(2)}
+              >
+                <rect
+                  x="55"
+                  y="140"
+                  width="210"
+                  height="95"
+                  fill="transparent"
+                />
+              </g>
+
+              {/* Grün */}
+              <g
+                role="button"
+                className="focus:outline-none"
+                tabIndex={0}
+                onClick={() => chooseColor(4)}
+              >
+                <rect
+                  x="280"
+                  y="140"
+                  width="210"
+                  height="95"
+                  fill="transparent"
+                />
+              </g>
+
+              {/* Blau */}
+              <g
+                role="button"
+                className="focus:outline-none"
+                tabIndex={0}
+                onClick={() => chooseColor(1)}
+              >
+                <rect
+                  x="57"
+                  y="250"
+                  width="210"
+                  height="95"
+                  fill="transparent"
+                />
+              </g>
+
+              {/* Gelb */}
+              <g
+                role="button"
+                className="focus:outline-none"
+                tabIndex={0}
+                onClick={() => chooseColor(3)}
+              >
+                <rect
+                  x="282"
+                  y="250"
+                  width="210"
+                  height="95"
+                  fill="transparent"
+                />
+              </g>
+            </svg>
           </div>
-          <button
-            className=" absolute left-[37.2%] top-[56.5%] scale-[0.9]"
-            onClick={() => chooseColor(1)}
-          >
-            <img src="/images/color_selection/blue_button.svg" />
-          </button>
-          <button
-            className=" absolute left-[50.5%] top-[56.5%] scale-[0.9]"
-            onClick={() => chooseColor(3)}
-          >
-            {' '}
-            <img src="/images/color_selection/yellow_button.svg" />
-          </button>
         </div>
       )}
       {/* Farbwahl-Popup */}
@@ -646,7 +703,6 @@ export default function GameBoard({ gameCode }) {
                 popupColor
               )}.svg`}
               alt="Color Selection"
-              className="scale-[0.9]"
             />
           </div>{' '}
         </div>

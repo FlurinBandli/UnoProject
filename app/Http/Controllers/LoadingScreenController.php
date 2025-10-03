@@ -39,7 +39,7 @@ class LoadingScreenController extends Controller
     // Get-Loadingscreen (all)
     public function show(Request $request, string $code)
     {
-        $game = Game::with(['users:id,name,profile_image', 'host:id,name,profile_image'])
+        $game = Game::with(['users:id,name,avatar_id', 'host:id,name,avatar_id'])
             ->where('game_code', strtoupper($code))
             ->firstOrFail();
 
@@ -63,7 +63,7 @@ class LoadingScreenController extends Controller
     public function ready(Request $request, Game $game)
     {
         $data = $request->validate([
-            'isReady' => ['required','boolean'],
+            'isReady' => ['required', 'boolean'],
         ]);
 
         $userId = (int)$request->User()->id;
@@ -107,7 +107,7 @@ class LoadingScreenController extends Controller
     public function kick(Request $request, Game $game)
     {
         $data = $request->validate([
-            'playerId' => ['required','integer','exists:users,id'],
+            'playerId' => ['required', 'integer', 'exists:users,id'],
         ]);
 
         abort_unless((int)$request->user()->id === (int)$game->host_id, 403, 'Nur der Host darf Spieler kicken.');
