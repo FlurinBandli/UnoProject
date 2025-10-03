@@ -39,7 +39,7 @@ class LoadingScreenController extends Controller
     // Get-Loadingscreen (all)
     public function show(Request $request, string $code)
     {
-        $game = Game::with(['users:id,name,profile_image', 'host:id,name,profile_image'])
+        $game = Game::with(['users:id,name,avatar_id', 'host:id,name,avatar_id'])
             ->where('game_code', strtoupper($code))
             ->firstOrFail();
 
