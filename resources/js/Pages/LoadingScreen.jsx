@@ -57,15 +57,12 @@ export default function LoadingScreen(props) {
                   className="flex justify-between items-center rounded-[30px] px-6 py-3 bg-white/5 backdrop-blur"
                 >
                   <div className="flex items-center gap-4">
-                    <img
-                      src={
-                        player.profile_image ||
-                        player.avatar_url ||
-                        '/images/avatar.png'
-                      }
-                      alt="Avatar"
-                      className="w-[64px] h-[64px] rounded-full object-cover border-[2px] border-white"
-                    />
+                    <div className="w-[65px] h-[65px] rounded-full overflow-hidden bg-gray-300 border-2 border-white">
+                      <img
+                         src={player?.avatar_url || "/images/avatar.png"}
+                         className="object-cover w-full h-full"
+                       />
+                    </div>
                     <span className="text-xl font-bold text-white truncate max-w-[220px]">
                       {player.name}
                       {isMe ? ' (Du)' : ''}

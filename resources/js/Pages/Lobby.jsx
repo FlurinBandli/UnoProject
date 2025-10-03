@@ -95,7 +95,6 @@ export default function Lobby({ game, auth }) {
     }, [auth?.user?.id]);
 
     const handleContinue = () => {
-        console.log(game);
         router.post(route('lobby.start', { game }), {}, {
             onSuccess: (page) => {
                 const url = page?.props?.url || route('loadingscreen.show', { code: game.game_code });

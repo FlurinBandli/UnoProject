@@ -129,19 +129,22 @@ class LoadingScreenController extends Controller
 
     public function players(Game $game): JsonResponse
     {
-
-        // Nutzer der Lobby als {id, name} liefern
-        $game->loadMissing(['users:id,name']);
+        // Nutzer des LoadingScreen als {id, name, avatar} liefern
+        $game->loadMissing([
+            'users:id,name,avatar_id',
+            'users.avatarImage:id,path,name',
+        ]);
 
         return response()->json([
             //Hole die Spieler Werte
             'players'  => $game->users->map(fn($user) => [
                 'id'   => $user->id,
                 'name' => $user->name,
+                'avatar_id' => $user->avatar_id,
+                'avatar_url' => $user->avatar_url,
             ])->values(),
-            'hostId'   => $game->host_id, //Hole den Host
-            'gameCode' => $game->game_code, // Hole den Game Code
-
+            'hostId'   => $game->host_id,
+            'gameCode' => $game->game_code,
         ]);
     }
 }

@@ -294,7 +294,7 @@ class LobbyController extends Controller
     }
     public function players(Game $game): JsonResponse
     {
-        // Nutzer der Lobby als {id, name} liefern
+        // Nutzer der Lobby als {id, name, avatar} liefern
         $game->loadMissing([
             'users:id,name,avatar_id',
             'users.avatarImage:id,path,name',
