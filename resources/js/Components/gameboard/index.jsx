@@ -13,6 +13,7 @@ export default function GameBoard({ gameCode }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentPlayer, setCurrentPlayer] = useState(null);
+  const [currentTurn, setCurrentTurn] = useState(null);
   const [hands, setHands] = useState({});
   const [direction, setDirection] = useState(true);
   const [topCard, setTopCard] = useState(null);
@@ -107,6 +108,7 @@ export default function GameBoard({ gameCode }) {
       console.log('event:', e);
       const gameState = e.gameState;
       if (gameState.currentPlayer) setCurrentPlayer(gameState.currentPlayer);
+      if (gameState.currentTurn) setCurrentTurn(gameState.currentTurn);
       if (gameState.hands) setHands(gameState.hands);
       if (gameState.hasDrawnCard !== undefined) {
         if (gameState.currentPlayer.id === authUserId) {
@@ -170,6 +172,7 @@ export default function GameBoard({ gameCode }) {
 
       setGameSessionId(data.gameSessionId);
       setCurrentPlayer(data.currentPlayer);
+      setCurrentTurn(data.currentTurn);
       setHands(data.hands);
       setDirection(data.direction);
       setTopCard(data.topCard);
@@ -277,6 +280,7 @@ export default function GameBoard({ gameCode }) {
         setHasDrawnCard(false);
         setHands(data.hands);
         setCurrentPlayer(data.currentPlayer);
+        setCurrentTurn(data.currentTurn);
         setDirection(data.direction);
         if (data.unoCallRequired) {
           startUnoCallTimer();
@@ -581,18 +585,50 @@ export default function GameBoard({ gameCode }) {
           />
         </button>
       )}
-      {/* Endstand Popup Placeholder
-          TODO mit richtiger Ranking Komponente ersetzen */}
+      {/* Endstand Popup */}
       {isGameOver && (
-        <div className="absolute inset-0 z-10 bg-black bg-opacity-50 backdrop-blur-sm">
-          <div className="absolute pl-3 text-2xl -translate-x-1/2 -translate-y-1/2 bg-white w-60 h-120 top-1/2 left-1/2 z-11">
-            {ranking[0].name} ist Erster!
-            <br />
-            {ranking[1].name} ist Zweiter!
-            <br />
-            {ranking[2] && <div> {ranking[2].name} ist Dritter!</div>}
-            <br />
-            {ranking[3] && <div> {ranking[3].name} ist Vierter! </div>}
+        <div className="fixed inset-0 z-50 bg-[#545454] w-full h-full">
+          <div className="grid [grid-template-columns:250px_150px] gap-y-[25px] justify-end text-[30px] font-normal text-[#D9D9D9] pr-[50px] pt-[50px] font-object">
+            <p className="m-0">Spielzeit</p>
+            <p className="m-0">Placeholder</p>
+            <p className="m-0">Runden</p>
+            <p className="m-0">
+              {Math.floor(currentTurn / gamePlayerOrder.length)}
+            </p>
+            <p className="m-0">Karten gespielt</p>
+            <p className="m-0">{currentTurn}</p>
+          </div>
+          <div className="flex items-end pt-[10px] pb-[50px] pl-[120px]">
+            {ranking.map((player, index) => (
+              <div key={player.id ?? index} className="mr-[15px]">
+                <p className="m-0 font-semibold text-[50px] text-white font-bricolage">
+                  {player.name}
+                </p>
+                <div
+                  className={[
+                    'flex items-center justify-center w-[190px] bg-white',
+                    index === 0 && 'h-[500px] mt-[10px]',
+                    index === 1 && 'h-[375px] mt-[10px]',
+                    index === 2 && 'h-[250px] mt-[10px]',
+                    index === 3 && 'h-[125px] mt-[10px]',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <p className=" cursor-pointer m-0 text-center font-semibold text-[100px] text-[#545454] font-bricolage">
+                    #{index + 1}
+                  </p>
+                </div>
+              </div>
+            ))}
+            <div className="flex justify-end right-[20px] absolute bottom-[50px]">
+              <button
+                className=" text-[30px] font-normal text-[#545454] h-[73px] w-[282px] rounded-[50px] px-[25px] py-[15px] bg-white mx-[60px] font-object"
+                onClick={() => (window.location.href = '/welcome')}
+              >
+                Spiel verlassen
+              </button>
+            </div>
           </div>
         </div>
       )}

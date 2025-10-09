@@ -279,6 +279,7 @@ class GameService
                 'hands' => $this->getFormattedHands(),
                 'topCard' => $this->formatCard($this->state->topCard),
                 'topCardHistory' => array_map(fn($card) => $this->formatCard($card), $this->state->topCardHistory),
+                'currentTurn' => $this->state->currentTurn,
                 'currentPlayer' => $this->state->currentPlayer,
                 'direction' => $this->state->direction,
             ];
@@ -304,6 +305,7 @@ class GameService
                 'message' => 'UNO! Bitte klicken',
                 'isGameOver' => false,
                 'unoCallRequired' => true,
+                'currentTurn' => $this->state->currentTurn,
                 'currentPlayer' => $this->state->currentPlayer,
                 'playedCard' => $this->formatCard($played),
                 'hands' => $this->getFormattedHands(),
@@ -324,6 +326,7 @@ class GameService
             'success' => true,
             'isGameOver' => false,
             'playedCard' => $this->formatCard($played),
+            'currentTurn' => $this->state->currentTurn,
             'currentPlayer' => $this->state->currentPlayer,
             'hands' => $this->getFormattedHands(),
             'topCard' => $this->formatCard($this->state->topCard),
