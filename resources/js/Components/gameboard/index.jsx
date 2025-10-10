@@ -587,20 +587,10 @@ export default function GameBoard({ gameCode }) {
       )}
       {/* Endstand Popup */}
       {isGameOver && (
-        <div className="fixed inset-0 z-50 bg-[#545454] w-full h-full">
-          <div className="grid [grid-template-columns:250px_150px] gap-y-[25px] justify-end text-[30px] font-normal text-[#D9D9D9] pr-[50px] pt-[50px] font-object">
-            <p className="m-0">Spielzeit</p>
-            <p className="m-0">Placeholder</p>
-            <p className="m-0">Runden</p>
-            <p className="m-0">
-              {Math.floor(currentTurn / gamePlayerOrder.length)}
-            </p>
-            <p className="m-0">Karten gespielt</p>
-            <p className="m-0">{currentTurn}</p>
-          </div>
-          <div className="flex items-end pt-[10px] pb-[50px] pl-[120px]">
+        <div className="fixed inset-0 z-50 bg-[#545454] w-full h-full flex flex-col justify-between">
+          <div className="flex items-end pt-[10px] pb-[50px] pl-[120px] h-full">
             {ranking.map((player, index) => (
-              <div key={player.id ?? index} className="mr-[15px]">
+              <div key={player.id ?? index} className="mr-[15px] ">
                 <p className="m-0 font-semibold text-[50px] text-white font-bricolage">
                   {player.name}
                 </p>
@@ -621,7 +611,17 @@ export default function GameBoard({ gameCode }) {
                 </div>
               </div>
             ))}
-            <div className="flex justify-end right-[20px] absolute bottom-[50px]">
+            <div className="flex justify-end right-[20px] absolute bottom-[50px] h-full flex flex-col justify-between">
+          <div className="grid [grid-template-columns:250px_150px] gap-y-[25px] mt-[50px] justify-end text-[30px] font-normal text-[#D9D9D9] pr-[50px] pt-[50px] font-object">
+            <p className="m-0">Spielzeit</p>
+            <p className="m-0">Placeholder</p>
+            <p className="m-0">Runden</p>
+            <p className="m-0">
+              {Math.floor(currentTurn / gamePlayerOrder.length)}
+            </p>
+            <p className="m-0">Karten gespielt</p>
+            <p className="m-0">{currentTurn}</p>
+          </div>
               <button
                 className=" text-[30px] font-normal text-[#545454] h-[73px] w-[282px] rounded-[50px] px-[25px] py-[15px] bg-white mx-[60px] font-object"
                 onClick={() => (window.location.href = '/welcome')}
