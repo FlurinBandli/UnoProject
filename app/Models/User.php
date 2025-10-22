@@ -25,7 +25,6 @@ class User extends Authenticatable
         'games_played',
         'games_won',
         'avatar_id',
-        'avatar_selected_at',
     ];
 
     /**

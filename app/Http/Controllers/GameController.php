@@ -34,7 +34,7 @@ class GameController extends Controller
             'game_code' => ['required', 'string', 'size:6', 'alpha_num'],
         ]);
 
-        $game = Game::with(['users:id,name'])
+        $game = Game::with(['users:id,name,avatar_id'])
             ->where('game_code', strtoupper($data['game_code']))
             ->firstOrFail();
 
