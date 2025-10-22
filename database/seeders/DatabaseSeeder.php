@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         User::factory()
-            ->count(10)
+            ->count(99)
             ->sequence(fn($sequence) => [
                 'name' => 'player' . ($sequence->index + 1),
                 'email' => 'player' . ($sequence->index + 1) . '@gmail.com',

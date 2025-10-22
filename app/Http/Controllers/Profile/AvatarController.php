@@ -30,27 +30,27 @@ class AvatarController extends Controller
 
     public function choose(Request $request)
     {
-        $validated = $request->validate([
-            'avatar_id' => [
-                'required',
-                'integer',
-                Rule::exists('images', 'id')->where(function ($q) {
-                    $q->where('type', 'avatar')
-                    ->orWhere('bild_value', 'avatar');
-                }),
-            ],
+        $data = $request->validate([
+            'avatar_id' => ['required', 'integer'],
         ]);
+
+        $avatarQuery = Image::query()
+            ->where('id', $data['avatar_id'])
+            ->where(function ($q) {
+                $q->where('type', 'avatar');
+                if (Schema::hasColumn('images', 'bild_value')) {
+                    $q->orWhere('bild_value', 'avatar');
+                }
+            });
+
+        $avatar = $avatarQuery->firstOrFail();
 
         $user = $request->user();
 
-        $data = ['avatar_id' => $validated['avatar_id']];
+        $user->forceFill([
+            'avatar_id' => $avatar->id,
+        ])->save();
 
-        if (Schema::hasColumn('users', 'avatar_selected_at')) {
-            $data['avatar_selected_at'] = now();
-        }
-
-        $user->forceFill($data)->save();
-
-        return redirect()->intended(route('welcome'));
+        return back(303)->with('status','avatar-updated');
     }
 }

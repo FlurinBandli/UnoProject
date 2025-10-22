@@ -1,79 +1,97 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, router } from '@inertiajs/react';
 import Navbar from '@/Components/Navbar';
 
 export default function Avatar({ avatars = [], selected = null }) {
-  const [index, setIndex] = useState(
-    selected
-      ? Math.max(
-          0,
-          avatars.findIndex((avatar) => avatar.id === selected)
-        )
-      : 0
-  );
+  const validAvatars = Array.isArray(avatars)
+    ? avatars.filter((a) => a && a.id && a.src)
+    : [];
+
+  const initialIndex = selected
+    ? Math.max(
+        0,
+        validAvatars.findIndex((a) => a.id === selected)
+      )
+    : 0;
+
+  const [index, setIndex] = useState(initialIndex);
   const [touchStartX, setTouchStartX] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const value = avatars[index]?.id ?? null;
+  useEffect(() => {
+    setIndex(initialIndex);
+  }, [initialIndex]);
 
-  const prev = () =>
-    setIndex((i) =>
-      avatars.length ? (i > 0 ? i - 1 : avatars.length - 1) : 0
-    );
-  const next = () =>
-    setIndex((i) =>
-      avatars.length ? (i < avatars.length - 1 ? i + 1 : 0) : 0
-    );
+  const value = validAvatars[index]?.id ?? null;
+
+  const prev = () => {
+    if (!validAvatars.length) return;
+    setIndex((i) => (i > 0 ? i - 1 : validAvatars.length - 1));
+  };
+
+  const next = () => {
+    if (!validAvatars.length) return;
+    setIndex((i) => (i < validAvatars.length - 1 ? i + 1 : 0));
+  };
 
   const onTouchStart = (e) => setTouchStartX(e.touches?.[0]?.clientX ?? null);
+
   const onTouchEnd = (e) => {
     if (touchStartX == null) return;
     const dx = (e.changedTouches?.[0]?.clientX ?? 0) - touchStartX;
-    if (Math.abs(dx) > 40) dx > 0 ? prev() : next();
+    if (Math.abs(dx) > 40) {
+      if (dx > 0) prev();
+      else next();
+    }
     setTouchStartX(null);
   };
 
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowLeft') prev();
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'Enter') submit();
+  };
+
   const submit = () => {
-    const avatar_id = avatars[index]?.id ?? null;
-    if (!avatar_id) return;
+    if (!value || submitting) return;
+    setSubmitting(true);
 
     const hasRoute = typeof route === 'function';
     const chooseUrl = hasRoute
-      ? route('profile.avatar.choose')
+      ? route('profile.avatar.choose', {}, false)
       : '/profile/avatar/choose';
-    const welcomeUrl = hasRoute ? route('welcome') : '/welcome';
-
+    const welcomeUrl = hasRoute ? route('welcome', {}, false) : '/welcome';
     const csrf = document
-      .querySelector('meta[name="csrf-token"]')
+      .querySelector('meta[name="csrf-token]')
       ?.getAttribute('content');
 
     router.post(
       chooseUrl,
-      { avatar_id, _token: csrf },
+      { avatar_id: value },
       {
-        headers: csrf ? { 'X-CSRF-TOKEN': csrf } : {},
-        onSuccess: () => router.visit(welcomeUrl),
-        onFinish: () => {
-          if (window.location.pathname.includes('/profile/avatar')) {
-            window.location.assign(welcomeUrl);
-          }
+        headers: {
+          'X-CSRF-TOKEN': csrf ?? '',
+          'X-Requested-With': 'XMLHttpRequest',
         },
+        onSuccess: () => router.visit(welcomeUrl),
+        onFinish: () => setSubmitting(false),
       }
     );
   };
 
-  if (!avatars.length) {
+  if (!validAvatars.length) {
     return (
       <>
         <Head title="Avatar" />
-        <div className="grid min-h-screen text-white place-items-center/80">
+        <div className="grid min-h-screen text-white/80 place-items-center">
           Keine Avatare gefunden.
         </div>
       </>
     );
   }
 
-  const prevIndex = (index - 1 + avatars.length) % avatars.length;
-  const nextIndex = (index + 1) % avatars.length;
+  const prevIndex = (index - 1 + validAvatars.length) % validAvatars.length;
+  const nextIndex = (index + 1) % validAvatars.length;
 
   return (
     <>
@@ -92,7 +110,12 @@ export default function Avatar({ avatars = [], selected = null }) {
           variant="minimal"
           hideIcons={true}
         />
-        <div className="z-10 flex flex-col items-center justify-center flex-1 mb-[-13rem]">
+        <div
+          className="z-10 flex flex-col items-center justify-center flex-1 mb-[-13rem] outline-none"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+        >
+          {/* Avatar Slider */}
           <div
             className="flex items-center justify-center w-full gap-0 px-8 mb-16"
             onTouchStart={onTouchStart}
@@ -103,7 +126,7 @@ export default function Avatar({ avatars = [], selected = null }) {
               <img
                 src="/images/left_arrow.png"
                 alt="Zurück"
-                className="w-20 h-25"
+                className="w-20 h-[80px]"
               />
             </button>
             {/* Avatar Display */}
@@ -115,19 +138,21 @@ export default function Avatar({ avatars = [], selected = null }) {
                 className="flex items-center justify-center w-[15%] overflow-hidden h-[15%] rounded-3xl bg-neutral-900 opacity-80"
               >
                 <img
-                  src={avatars[prevIndex]?.src}
-                  alt={avatars[prevIndex]?.label}
+                  src={validAvatars[prevIndex]?.src}
+                  alt={validAvatars[prevIndex]?.label}
                   className="object-cover w-full h-full filter brightness-50"
                 />
               </button>
+
               {/* Current Avatar */}
               <div className="flex items-center justify-center w-[20%] h-[35%] overflow-hidden rounded-3xl bg-neutral-800">
                 <img
-                  src={avatars[index]?.src}
-                  alt={avatars[index]?.label}
+                  src={validAvatars[index]?.src}
+                  alt={validAvatars[index]?.label}
                   className="object-cover w-full h-full"
                 />
               </div>
+
               {/* Next Avatar */}
               <button
                 type="button"
@@ -135,12 +160,13 @@ export default function Avatar({ avatars = [], selected = null }) {
                 className="flex items-center justify-center w-[15%] overflow-hidden h-[15%] rounded-3xl bg-neutral-800 opacity-80"
               >
                 <img
-                  src={avatars[nextIndex]?.src}
-                  alt={avatars[nextIndex]?.label}
+                  src={validAvatars[nextIndex]?.src}
+                  alt={validAvatars[nextIndex]?.label}
                   className="object-cover w-full h-full filter brightness-50"
                 />
               </button>
             </div>
+
             {/* Right Arrow */}
             <button type="button" onClick={next} className="focus:outline-none">
               <img
@@ -150,15 +176,16 @@ export default function Avatar({ avatars = [], selected = null }) {
               />
             </button>
           </div>
-          {/* Button */}
+
+          {/* Select Button */}
           <div className="flex justify-center mt-[5rem] w-full">
             <button
               onClick={submit}
-              disabled={!value}
+              disabled={!value || submitting}
               className="p-0 bg-transparent border-none focus:outline-none"
               style={{
-                opacity: value ? 1 : 0.5,
-                cursor: value ? 'pointer' : 'not-allowed',
+                opacity: !value || submitting ? 0.5 : 1,
+                cursor: !value || submitting ? 'not-allowed' : 'pointer',
                 height: '100px',
                 width: '800px',
                 alignItems: 'center',

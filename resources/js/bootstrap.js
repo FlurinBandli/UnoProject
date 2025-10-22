@@ -11,6 +11,7 @@ import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 import axios from 'axios';
 
+window.axios = axios;
 window.Pusher = Pusher;
 
 const token = document.head.querySelector('meta[name="csrf-token"]');
@@ -18,9 +19,8 @@ if (token) {
     axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
 }
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+axios.defaults.xsrfCookieName = 'XSRF-TOKEN';
 axios.defaults.withCredentials = true;
-
-window.axios = axios;
 
 window.Echo = new Echo({
     broadcaster: 'reverb',
